@@ -226,12 +226,14 @@ body:has(.site) { background: #e9edf3; }
 
 /* Featured projects: four tiles, or blocks that open on a phone. White at rest, night blue when pointed at or open. */
 .site :is(.project-tiles, .project-rows) li {
+  /* Bluer than --night, which looks black when white surrounds it. */
+  --night-tile: #14265c;
   --tile: #fff; --title: var(--night); --edge: var(--border-strong);
   border: 1px solid var(--edge); background: var(--tile); color: var(--foreground); transition: background-color 0.2s ease, border-color 0.2s ease;
   & :is(h3, h3 button, p, dt, dd, small) { transition: color 0.2s ease; }
 }
 .site .project-tiles li:has(:focus-visible), .site .project-rows li:has([aria-expanded="true"]) {
-  --tile: var(--night); --dark-logo: brightness(0) invert(1); --edge: var(--night); --title: var(--sky); --border: rgb(140 196 255 / 0.22); --muted-foreground: var(--on-night); --foreground: #fff;
+  --tile: var(--night-tile); --dark-logo: brightness(0) invert(1); --edge: var(--night-tile); --title: var(--sky); --border: rgb(140 196 255 / 0.22); --muted-foreground: var(--on-night); --foreground: #fff;
   & :focus-visible { outline-color: var(--sky); }
 }
 .site .project-tiles {
@@ -360,7 +362,7 @@ body:has(.site) { background: #e9edf3; }
   .site .project-tiles li:not(:hover, :has(:focus-visible)) .tile-link svg { opacity: 0; transform: translateX(-10px); }
   .site .project-tiles li:hover .project-media img { transform: scale(1.03); }
   .site .project-tiles li:hover {
-    --tile: var(--night); --dark-logo: brightness(0) invert(1); --edge: var(--night); --title: var(--sky); --border: rgb(140 196 255 / 0.22); --muted-foreground: var(--on-night); --foreground: #fff;
+    --tile: var(--night-tile); --dark-logo: brightness(0) invert(1); --edge: var(--night-tile); --title: var(--sky); --border: rgb(140 196 255 / 0.22); --muted-foreground: var(--on-night); --foreground: #fff;
   }
   .site .home-experience li a:hover { color: var(--night); }
   .site .home-experience li a:hover::before { transform: none; }
