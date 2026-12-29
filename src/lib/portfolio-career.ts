@@ -1,0 +1,293 @@
+import { c } from "./copy";
+import type { PhotoItem, TimelineItem, TrainingItem } from "./portfolio-content";
+import portrait from "@/assets/arthur-effa-portrait.png.asset.json";
+import jciaPresentation from "@/assets/jcia-2025-presentation.jpg.asset.json";
+import jciaPanel from "@/assets/jcia-2025-panel.jpg.asset.json";
+import jciaGroupe from "@/assets/jcia-2025-groupe.jpg.asset.json";
+import garouaGroupe from "@/assets/garoua-2026-groupe.jpg.asset.json";
+import garouaCfpMbs from "@/assets/garoua-2026-cfp-mbs.jpg.asset.json";
+import garouaSession from "@/assets/garoua-2026-session.jpg.asset.json";
+import garouaAtelier from "@/assets/garoua-2026-atelier.jpg.asset.json";
+import kribiAccompagnement from "@/assets/kribi-2024-accompagnement.jpg.asset.json";
+import soutenance from "@/assets/soutenance-2026.jpg.asset.json";
+import minerva from "@/assets/minerva-hq.webp.asset.json";
+import droo from "@/assets/droo-mobility.webp.asset.json";
+import safewings from "@/assets/safewings-gestock.webp.asset.json";
+import sentinelle from "@/assets/sentinelle-uptime.webp.asset.json";
+
+export const jciaPhotos: PhotoItem[] = [
+  {
+    url: jciaPresentation.url,
+    width: 965,
+    height: 575,
+    alt: c(
+      "Arthur Effa présentant sur scène lors des Journées Camerounaises de l’Intelligence Artificielle (JCIA 2025)",
+      "Arthur Effa presenting on stage at the Cameroonian Artificial Intelligence Days (JCIA 2025)",
+    ),
+    caption: c("Présentation sur scène · JCIA 2025", "Stage presentation · JCIA 2025"),
+  },
+  {
+    url: jciaPanel.url,
+    width: 1060,
+    height: 570,
+    alt: c(
+      "Arthur Effa à la table des panélistes lors des JCIA 2025 à l’ENSPY",
+      "Arthur Effa on the panellists table at JCIA 2025 at ENSPY",
+    ),
+    caption: c("Table ronde des panélistes · ENSPY", "Panellists roundtable · ENSPY"),
+  },
+  {
+    url: jciaGroupe.url,
+    width: 1020,
+    height: 517,
+    alt: c(
+      "Photo de groupe des Journées Camerounaises de l’Intelligence Artificielle (JCIA 2025)",
+      "Group photo at the Cameroonian Artificial Intelligence Days (JCIA 2025)",
+    ),
+    caption: c("Photo officielle · JCIA 2025", "Official group photo · JCIA 2025"),
+  },
+];
+
+export const garouaPhotos: PhotoItem[] = [
+  {
+    url: garouaGroupe.url,
+    width: 1600,
+    height: 1000,
+    alt: c(
+      "Photo de groupe lors de la formation en intelligence artificielle de Garoua",
+      "Group photo at the artificial intelligence training in Garoua",
+    ),
+    caption: c("Photo de groupe · Garoua", "Group photo · Garoua"),
+  },
+  {
+    url: garouaCfpMbs.url,
+    width: 1222,
+    height: 1536,
+    alt: c(
+      "Arthur Effa et un homme devant la bannière de la formation au CFP-MBS, à Garoua",
+      "Arthur Effa and another man by the training banner at CFP-MBS in Garoua",
+    ),
+    caption: c("Devant le CFP-MBS · Garoua", "At CFP-MBS · Garoua"),
+  },
+  {
+    url: garouaSession.url,
+    width: 1080,
+    height: 608,
+    alt: c(
+      "Participants et intervenants réunis en salle pendant la formation de Garoua",
+      "Participants and speakers gathered in the training room in Garoua",
+    ),
+    caption: c("Session de formation · Garoua", "Training session · Garoua"),
+  },
+  {
+    url: garouaAtelier.url,
+    width: 1600,
+    height: 1000,
+    alt: c(
+      "Participants travaillant sur leurs ordinateurs pendant un atelier pratique à Garoua",
+      "Participants working on their laptops during a practical workshop in Garoua",
+    ),
+    caption: c("Atelier pratique · Garoua", "Practical workshop · Garoua"),
+  },
+];
+
+export const kribiPhoto: PhotoItem = {
+  url: kribiAccompagnement.url,
+  width: 1600,
+  height: 1116,
+  alt: c(
+    "Accompagnement d'un collaborateur devant un ordinateur portable au Port Autonome de Kribi",
+    "Supporting a colleague at a laptop at the Port Autonome de Kribi",
+  ),
+  caption: c(
+    "Accompagnement d'un collaborateur · Port Autonome de Kribi",
+    "Supporting a colleague · Port Autonome de Kribi",
+  ),
+};
+
+export const soutenancePhoto: PhotoItem = {
+  url: soutenance.url,
+  width: 700,
+  height: 1044,
+  alt: c("Arthur Effa en tenue de cérémonie à l’occasion de sa soutenance", "Arthur Effa in ceremonial attire at his graduation defence"),
+  caption: c("Soutenance · Diplôme d’ingénieur", "Graduation defence · Engineering degree"),
+};
+
+export const minervaScreen: PhotoItem = {
+  url: minerva.url, width: 1477, height: 872,
+  alt: c("Minerva HQ : aperçu de la gestion des prévisions de trésorerie", "Minerva HQ: cash flow forecast interface"),
+  caption: c("Minerva HQ · Prévisions de trésorerie", "Minerva HQ · Cash flow forecasts"),
+};
+export const drooScreen: PhotoItem = {
+  url: droo.url, width: 1883, height: 906,
+  alt: c("Page d’accueil de Droo Mobility", "Droo Mobility homepage"),
+  caption: c("Droo Mobility · Site de présentation", "Droo Mobility · Presentation website"),
+};
+export const safewingsScreen: PhotoItem = {
+  url: safewings.url, width: 1882, height: 918,
+  alt: c("Page de connexion de Safewings Gestock", "Safewings Gestock sign-in page"),
+  caption: c("Safewings Gestock · Connexion au SaaS", "Safewings Gestock · SaaS sign-in"),
+};
+// Client domains, dates and incident details are blurred out of this screenshot.
+export const sentinelleScreen: PhotoItem = {
+  url: sentinelle.url, width: 1899, height: 881,
+  alt: c(
+    "Tableau de supervision Sentinelle Uptime, noms de domaine et incidents masqués",
+    "Sentinelle Uptime monitoring dashboard with domain names and incidents hidden",
+  ),
+  caption: c("Sentinelle Uptime · Tableau de supervision", "Sentinelle Uptime · Monitoring dashboard"),
+};
+
+export const portraitPhoto: PhotoItem = {
+  url: portrait.url,
+  width: 1538,
+  height: 1022,
+  alt: c("Portrait d’Arthur Effa", "Portrait of Arthur Effa"),
+  caption: c("Portrait", "Portrait"),
+};
+
+export const training: TrainingItem[] = [
+  {
+    id: "garoua-2026",
+    title: "Garoua · 2026",
+    kind: c("Formation IA", "AI training"),
+    text: c(
+      "300 jeunes formés à l’IA générative pour créer, financer, développer et promouvoir leurs projets.",
+      "300 young people trained in generative AI to create, fund, develop and promote their projects.",
+    ),
+    photos: garouaPhotos,
+  },
+  {
+    id: "bcs-2025",
+    title: "BCS · 2025",
+    kind: c("Formation IA", "AI training"),
+    text: c(
+      "Environ 50 managers et cadres formés à l’IA générative ; accompagnement des équipes sur plusieurs jours.",
+      "Approximately 50 managers and executives trained in generative AI; multi-day team support.",
+    ),
+  },
+  {
+    id: "eisam-2026",
+    title: "EISAM · 2026",
+    kind: c("Conférence", "Conference"),
+    text: c(
+      "Conférence sur l’IA et les mathématiques, devant 150 participants.",
+      "Conference on AI and mathematics, attended by 150 participants.",
+    ),
+  },
+  {
+    id: "enspy-jcia-2025",
+    title: "ENSPY · JCIA 2025",
+    kind: c("Panel", "Panel"),
+    text: c(
+      "Panéliste aux Journées Camerounaises de l’Intelligence Artificielle.",
+      "Panellist at the Cameroonian Artificial Intelligence Days.",
+    ),
+    photos: jciaPhotos,
+  },
+];
+export const timeline: TimelineItem[] = [
+  {
+    "id": "exp-01",
+    "date": "Depuis juillet 2026",
+    "desc": {
+      "en": "Leading a five-person team, AI products, monitoring and supporting colleagues.",
+      "fr": "Pilotage d’une équipe de cinq personnes, produits IA, supervision et accompagnement des collaborateurs."
+    },
+    "role": {
+      "en": "Head of information systems",
+      "fr": "Responsable des systèmes d’information"
+    },
+    "dateEn": "Since July 2026",
+    "company": "IPS Engineering Africa"
+  },
+  {
+    "id": "exp-02",
+    "date": "Janvier – Juillet 2026",
+    "desc": {
+      "en": "Safewings Gestock: multi-tenant SaaS for insurance brokers, AI agents and data security.",
+      "fr": "Safewings Gestock : SaaS multi-tenant pour courtiers en assurance, agents IA et sécurité des données."
+    },
+    "role": {
+      "en": "Software engineering internship · Graduation project",
+      "fr": "Stage ingénieur logiciel · Projet de fin d’études"
+    },
+    "dateEn": "January – July 2026",
+    "company": "IPS Engineering Africa",
+    "projectId": "safewings-gestock"
+  },
+  {
+    "id": "exp-04",
+    "date": "Décembre 2025",
+    "desc": {
+      "en": "Specialised GPT agents and business plan production automation.",
+      "fr": "Agents GPT spécialisés et automatisation de la production des business plans."
+    },
+    "role": {
+      "en": "AI consultant and trainer",
+      "fr": "Consultant IA et formateur"
+    },
+    "dateEn": "December 2025",
+    "company": "Business Consulting and Services",
+    "projectId": "agents-business-plans"
+  },
+  {
+    "id": "exp-05",
+    "date": "Juillet – Septembre 2025",
+    "desc": {
+      "en": "Revenue collection and allocation application; tested and documented REST APIs.",
+      "fr": "Application de collecte et ventilation des recettes ; API REST testées et documentées."
+    },
+    "role": {
+      "en": "Junior backend developer intern",
+      "fr": "Stagiaire développeur backend junior"
+    },
+    "dateEn": "July – September 2025",
+    "company": "OVA Consulting",
+    "projectId": "ova-recettes"
+  },
+  {
+    "id": "exp-06",
+    "date": "2025",
+    "desc": {
+      "en": "Maritime logistics prototype integrating OCR and NLP.",
+      "fr": "Prototype de gestion logistique maritime intégrant OCR et NLP."
+    },
+    "role": {
+      "en": "Design and co-development",
+      "fr": "Conception et co-développement"
+    },
+    "dateEn": "2025",
+    "company": "SEAVANTIS",
+    "projectId": "seavantis"
+  },
+  {
+    "id": "exp-07",
+    "date": "2024 – 2025",
+    "desc": {
+      "en": "Accounting, administrative task and agency workflow analysis; automation and optimisation.",
+      "fr": "Analyse des tâches comptables, administratives et des flux de l’agence ; automatisations et optimisation."
+    },
+    "role": {
+      "en": "Process analyst",
+      "fr": "Analyste des processus"
+    },
+    "dateEn": "2024 – 2025",
+    "company": "BCS · Publicity and Design"
+  },
+  {
+    "id": "exp-08",
+    "date": "Juillet – Août 2024",
+    "desc": {
+      "en": "PAKAZURE digital assistants, automated reports and colleague support.",
+      "fr": "Assistants numériques PAKAZURE, rapports automatisés et support aux collaborateurs."
+    },
+    "role": {
+      "en": "Digital integration intern",
+      "fr": "Stagiaire en intégration numérique"
+    },
+    "dateEn": "July – August 2024",
+    "company": "Port Autonome de Kribi",
+    "projectId": "pakazure"
+  }
+];

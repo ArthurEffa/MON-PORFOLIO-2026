@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798475731897,
+      "tag": "0000_portfolio_content_and_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798477084464,
+      "tag": "0001_remove_direct_read_on_portfolio_media_files",
+      "breakpoints": true
+    }
+  ]
+}
