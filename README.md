@@ -1,29 +1,104 @@
-# Welcome to your Lovable project
+# Portfolio 2026 · Arthur Effa
 
-This project was built with [Lovable](https://lovable.dev).
+Portfolio bilingue (français / anglais) d'Arthur Junior Effa Mekinda, ingénieur logiciel spécialisé en intelligence artificielle, à Douala. Il présente ses projets, son parcours et ses CV, et comprend un espace d'administration pour gérer le contenu sans toucher au code.
 
-## Build with Lovable
+**Site en ligne :** [arthureffa.lovable.app](https://arthureffa.lovable.app) · **LinkedIn :** [arthur-effa](https://www.linkedin.com/in/arthur-effa/)
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+## Projets présentés
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+| Projet | Description | Année |
+|---|---|---|
+| [Minerva HQ](https://hq.minervax.co) | Workspace IA d'un SaaS de gestion financière | 2026 |
+| [Safewings Gestock](https://gestock.saas.safewings-insur.cm/login) | SaaS multi-tenant pour courtiers en assurance de la zone CIMA, avec agents IA | 2026 |
+| Agents IA pour le consulting | Production de business plans ramenée de trois jours à une demi-journée | 2025 |
+| [Droo Mobility](https://droomobility.co) | Application mobile de VTC : conception et pilotage d'une équipe de cinq personnes | 2026 |
+| [Sentinelle Uptime](https://sentinelleuptime.lovable.app) | Supervision proactive des services | 2026 |
+| Digital Twin Assistant | Assistants IA pour les opérations du Port Autonome de Kribi | 2024 |
+| Collecte & ventilation des recettes | API REST documentée, avec gestion des accès | 2025 |
+| Stocks de matériel & gasoil | Cadrage et maquettes d'une solution de gestion de stocks | 2026 |
+| SEAVANTIS | Prototype d'automatisation des documents du commerce maritime | 2025 |
 
-## Development
+## Fonctionnalités
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+**Site public**
+- Pages Accueil, Projets, Parcours et Contact, avec une étude de cas par projet
+- Filtres des projets (IA, logiciel, pilotage, systèmes d'information) et langue conservés dans l'URL : `?filter=ia`, `?lang=en`
+- CV à télécharger et galerie photo
+
+**Administration** (`/admin`, réservée au propriétaire)
+- Gestion du profil, des expériences, projets, compétences, formations, contenus complémentaires, médias et paramètres
+- Import de médias dans un stockage privé
+- Traduction anglaise proposée par IA, à relire avant enregistrement
+
+## Technologies
+
+| Domaine | Outils |
+|---|---|
+| Interface | React 19, TypeScript, Tailwind CSS 4, Radix UI |
+| Application | TanStack Start (rendu serveur), TanStack Router, TanStack Query, Vite |
+| Données | Supabase (PostgreSQL et stockage), Drizzle, Zod |
+| Authentification et IA | Lovable Auth, passerelle IA Lovable |
+| Qualité | Vitest, Testing Library, Oxlint, Prettier |
+
+## Installation
+
+Prérequis : [Node.js](https://nodejs.org) et [pnpm](https://pnpm.io/fr/installation). Le projet se gère avec pnpm, pas avec npm : `npm install` échoue sur un conflit de dépendances.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+git clone https://github.com/ArthurEffa/MON-PORFOLIO-2026.git
+cd MON-PORFOLIO-2026
+pnpm install --frozen-lockfile
+cp .env.example .env
 ```
 
-## Built with
+Renseignez ensuite `.env`, puis lancez le site :
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+```sh
+pnpm dev
+```
+
+L'adresse locale s'affiche dans le terminal (par défaut `http://localhost:8080`).
+
+### Variables d'environnement
+
+| Variables | Rôle |
+|---|---|
+| `SUPABASE_URL`, `SUPABASE_PROJECT_ID`, `SUPABASE_PUBLISHABLE_KEY` | Accès au contenu publié |
+| `LOVABLE_AUTH_CLIENT_ID`, `LOVABLE_AUTH_TENANT_ID` | Connexion à l'administration |
+| `VITE_...` | Mêmes valeurs, exposées au navigateur |
+
+Ces variables suffisent pour les pages publiques. La connexion à l'administration, la lecture des médias privés et la traduction demandent aussi des secrets serveur (`LOVABLE_AUTH_CLIENT_SECRET`, `LOVABLE_AUTH_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `LOVABLE_API_KEY`). Ne les commitez jamais et ne leur donnez jamais le préfixe `VITE_`.
+
+## Commandes
+
+| Commande | Action |
+|---|---|
+| `pnpm dev` | Lancer le serveur de développement |
+| `pnpm build` | Construire la version de production |
+| `pnpm preview` | Prévisualiser cette version |
+| `pnpm test` | Lancer les tests |
+| `pnpm lint` | Analyser le code |
+| `pnpm format` | Formater le code |
+
+## Organisation du code
+
+```text
+src/
+├── routes/         Pages publiques, administration et API
+├── components/     Composants du site, dont admin/ et ui/
+├── lib/            Modèle de contenu, contenu de secours et fonctions serveur
+├── integrations/   Authentification, Supabase et services Lovable
+├── assets/         Références des images et des CV
+└── test/           Tests
+drizzle/            Schéma et migrations de la base
+db/                 Script SQL du contenu initial
+public/             Favicon, image de partage et robots.txt
+```
+
+Le contenu affiché vient de la base de données. Sa structure est définie dans `src/lib/portfolio-content.ts`.
+
+## Branches
+
+- `main` : version stable
+- `dev` : intégration des changements
+- `feature/…`, `docs/…` : une branche par tâche, créée depuis `dev` puis fusionnée dans `dev`
