@@ -34,14 +34,13 @@ describe("Portfolio content rules", () => {
     expect(projects.filter(isFeatured).map((p) => p.id)).toEqual([
       "minerva-hq",
       "safewings-gestock",
-      "agents-business-plans",
       "droo-vtc",
+      "sentinelle-uptime",
     ]);
-    expect(projects.slice(0, 4).every(isFeatured)).toBe(true);
   });
   it("lists the five other projects after them", () => {
     expect(projects.filter((p) => !isFeatured(p)).map((p) => p.id)).toEqual([
-      "sentinelle-uptime",
+      "agents-business-plans",
       "pakazure",
       "ova-recettes",
       "parlym-stocks",

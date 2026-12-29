@@ -14,7 +14,8 @@ import { AuthSessionProvider } from "@lovable.dev/lovable-auth-js";
 import { lovable } from "@/integrations/lovable-client";
 import { loadSession } from "@/integrations/auth/session";
 
-import { Header, Footer, useReveal } from "@/components/portfolio";
+import { Header, Footer } from "@/components/portfolio";
+import { useReveal } from "@/components/portfolio-hooks";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -150,11 +151,11 @@ function RootComponent() {
         {adminSurface ? (
           <Outlet />
         ) : (
-          <>
+          <div className="site">
             <Header />
             <Outlet />
             <Footer />
-          </>
+          </div>
         )}
       </AuthSessionProvider>
     </QueryClientProvider>

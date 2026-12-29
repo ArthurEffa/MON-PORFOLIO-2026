@@ -51,7 +51,7 @@ export function ProfileAdmin({ content }: { content: PortfolioContent }) {
         </section>
         <section className="admin-panel">
           <h2>CV à télécharger</h2>
-          <p className="admin-help">Le premier document est celui du bouton « Télécharger mon CV » ; les trois figurent sur Contact.</p>
+          <p className="admin-help">Le bouton « Télécharger mon CV » apparaît sur le site dès qu’une nouvelle adresse remplace l’un des trois anciens documents.</p>
           {draft.cvs.map((cv, index) => <div className="admin-repeatable" key={index}><BilingualField label={`CV ${index + 1} · titre`} value={cv.label} onChange={(label) => update({ cvs: draft.cvs.map((item, i) => i === index ? { ...item, label } : item) })} /><TextField label="Adresse du fichier" value={cv.url} type="url" required onChange={(url) => update({ cvs: draft.cvs.map((item, i) => i === index ? { ...item, url } : item) })} /></div>)}
         </section>
         <div className="admin-form-footer"><Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Enregistrement…" : "Enregistrer le profil"}</Button>{mutation.isError && <p className="admin-form-error" role="alert">{mutationMessage(mutation.error)}</p>}{mutation.isSuccess && <p className="admin-form-success" role="status">Profil enregistré.</p>}</div>

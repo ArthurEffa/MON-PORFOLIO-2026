@@ -1,6 +1,7 @@
 import type { SiteSettings, Project, TimelineItem } from "./portfolio-content";
 export type { Project } from "./portfolio-content";
-export { projects } from "./portfolio-projects";
+import { projects } from "./portfolio-projects";
+export { projects };
 import { c, type Copy, type Lang } from "./copy";
 export { c, type Copy, type Lang } from "./copy";
 export {
@@ -86,7 +87,9 @@ export const expertise = inOrder(expertiseSource, [
   "formation",
 ]);
 export const isAI = (project: Project) => project.tags.includes("ia");
-export const isFeatured = (project: Project) => project.featured === true;
+// The consulting agents have no image to show and give their place to Sentinelle Uptime.
+export const isFeatured = (project: Project) =>
+  project.id === "sentinelle-uptime" || (project.featured === true && project.id !== "agents-business-plans");
 // The filters of the projects page, in display order.
 export const projectFilters = [
   { id: "ia", label: c("IA", "AI") },
@@ -99,8 +102,9 @@ export function filterProjects(items: Project[], filter: string | undefined): Pr
     ? items.filter((project) => filter !== undefined && project.tags.includes(filter))
     : items;
 }
-// The main visual of a project, when one was supplied.
-export const projectCover = (project: Project) => project.photo ?? project.photos?.[0];
+// The main visual of a project. A row without a linked image uses the screenshot kept in the code.
+export const projectCover = (project: Project) =>
+  project.photo ?? project.photos?.[0] ?? projects.find((item) => item.id === project.id)?.photo;
 // Each date is shown in the language of the page only.
 export const timelineDate = (item: TimelineItem, lang: Lang) =>
   lang === "en" && item.dateEn ? item.dateEn : item.date;

@@ -1,13 +1,14 @@
-import { Link, useSearch, useNavigate, useLocation } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
   Menu,
   Download,
-  Linkedin,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { useLang } from "@/components/portfolio-hooks";
+import { availableCvs } from "@/lib/portfolio-cv";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { portfolioQueryOptions } from "@/lib/portfolio-query";
 import {
@@ -18,125 +19,71 @@ import {
   SheetClose,
   SheetDescription,
 } from "@/components/ui/sheet";
-import { projectCover, type PhotoItem, type Project, type Lang } from "@/lib/portfolio";
-export function useLang(): Lang {
-  const s = useSearch({ strict: false });
-  return s.lang === "en" ? "en" : "fr";
-}
-export function useHydrated() {
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  return ready;
-}
-// Blocks below the fold settle in as they are reached. The animation leaves the markup
-// untouched, so it is safe while the page is still hydrating.
-export function useReveal() {
-  const pathname = useLocation({ select: (location) => location.pathname });
-  useEffect(() => {
-    // The home page shows its content at once, with no entrance effect.
-    if (pathname === "/") return;
-    if (!("IntersectionObserver" in window)) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const limit = window.innerHeight;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
-        entry.target.animate(
-          [
-            { opacity: 0, transform: "translateY(12px)" },
-            { opacity: 1, transform: "none" },
-          ],
-          { duration: 550, easing: "cubic-bezier(0.22, 0.7, 0.2, 1)" },
-        );
-      }
-    });
-    for (const block of document.querySelectorAll("[data-reveal]")) {
-      if (block.getBoundingClientRect().top > limit) observer.observe(block);
-    }
-    return () => observer.disconnect();
-  }, [pathname]);
-}
+import { projectCover, type PhotoItem, type Project } from "@/lib/portfolio";
+export { useLang, useHydrated } from "@/components/portfolio-hooks";
+
 const navigation = [
   { to: "/realisations", fr: "Projets", en: "Projects" },
   { to: "/parcours", fr: "Parcours", en: "Background" },
   { to: "/contact", fr: "Contact", en: "Contact" },
 ] as const;
 
-// The header and the closing contact block download the same document.
-export function CvButton({ variant, className }: { variant: "primary" | "secondary"; className?: string }) {
+// Shown once the owner has supplied a CV in the administration; leads to the choice on Contact.
+export function CvButton({ variant }: { variant: "primary" | "secondary" }) {
   const l = useLang();
   const { data } = useSuspenseQuery(portfolioQueryOptions());
-  const cv = data.profile.cvs[0];
-  if (!cv) return null;
-  const classes = ["button", variant === "secondary" ? "secondary" : "", className ?? ""].filter(Boolean).join(" ");
+  if (availableCvs(data.profile).length === 0) return null;
   return (
-    <a className={classes} href={cv.url} download target="_blank" rel="noopener noreferrer">
+    <Link to="/contact" hash="cv" search={(p) => p} className={variant === "secondary" ? "button secondary" : "button"}>
       {l === "fr" ? "Télécharger mon CV" : "Download my CV"}
-      <Download size={16} aria-hidden="true" />
-    </a>
+      <Download size={18} aria-hidden="true" />
+    </Link>
+  );
+}
+
+function LanguageButton() {
+  const l = useLang();
+  const navigate = useNavigate();
+  return (
+    <button type="button" className="lang-switch" aria-label={l === "fr" ? "Switch to English" : "Passer en français"} onClick={() => navigate({ to: ".", search: (p) => ({ ...p, lang: l === "fr" ? "en" : "fr" }) })}>
+      <span data-on={l === "fr"}>FR</span>
+      <span data-on={l === "en"}>EN</span>
+    </button>
   );
 }
 
 export function Header() {
-  const lang = useLang();
-  const navigate = useNavigate();
+  const l = useLang();
   const { data } = useSuspenseQuery(portfolioQueryOptions());
   const profile = data.profile;
-  const pathname = useLocation({ select: (location) => location.pathname });
-  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 24);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
+    document.documentElement.lang = l;
+  }, [l]);
   return (
-    <header className="site-header" data-solid={scrolled || pathname !== "/"}>
-      <div className="container header-inner">
-        <Link to="/" search={(p) => p} className="wordmark" aria-label={lang === "fr" ? `${profile.name} — Accueil` : `${profile.name} — Home`}>
-          AE
-        </Link>
-        <nav className="desktop-nav" aria-label={lang === "fr" ? "Navigation principale" : "Main navigation"}>
-          {navigation.map((n) => (
-            <Link key={n.to} to={n.to} search={(p) => p}>
-              {lang === "fr" ? n.fr : n.en}
-            </Link>
-          ))}
-          {profile.cvs[0] && <a href={profile.cvs[0].url} download target="_blank" rel="noopener noreferrer" aria-label={lang === "fr" ? "Télécharger mon CV" : "Download my CV"}>CV</a>}
+    <header className="top-bar">
+      <div className="container">
+        <Link to="/" search={(p) => p} className="top-name" aria-label={l === "fr" ? `${profile.name}, accueil` : `${profile.name}, home`}>{profile.name}</Link>
+        <nav className="top-links" aria-label={l === "fr" ? "Navigation principale" : "Main navigation"}>
+          {navigation.map((n) => <Link key={n.to} to={n.to} search={(p) => p}>{n[l]}</Link>)}
+          <LanguageButton />
+          <CvButton variant="primary" />
         </nav>
-        <div className="header-actions">
-          <div className="desktop-tools">
-          <button className="language" aria-label={lang === "fr" ? "Switch to English" : "Passer en français"} onClick={() => navigate({ to: ".", search: (p) => ({ ...p, lang: lang === "fr" ? "en" : "fr" }) })}>
-            <span data-on={lang === "fr"}>FR</span>
-            <span data-on={lang === "en"}>EN</span>
-          </button>
-          <a className="icon-link" href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label={`LinkedIn — ${profile.name}`}>
-            <Linkedin size={18} aria-hidden="true" />
-          </a>
-          </div>
-          <Sheet>
-            <SheetTrigger className="mobile-menu" aria-label={lang === "fr" ? "Ouvrir le menu" : "Open menu"}><Menu size={22} aria-hidden="true" /></SheetTrigger>
-            <SheetContent>
-              <SheetTitle>{profile.name}</SheetTitle>
-              <SheetDescription>{lang === "fr" ? "Menu du site" : "Site menu"}</SheetDescription>
-              <nav className="mobile-links" aria-label={lang === "fr" ? "Navigation mobile" : "Mobile navigation"}>
-                {navigation.map((n) => <SheetClose asChild key={n.to}><Link to={n.to} search={(p) => p}>{lang === "fr" ? n.fr : n.en}<ArrowRight size={18} aria-hidden="true" /></Link></SheetClose>)}
-              </nav>
-              <div className="mobile-cv"><CvButton variant="secondary" /></div>
-              <div className="mobile-tools"><button className="language" aria-label={lang === "fr" ? "Switch to English" : "Passer en français"} onClick={() => navigate({ to: ".", search: (p) => ({ ...p, lang: lang === "fr" ? "en" : "fr" }) })}>
-            <span data-on={lang === "fr"}>FR</span>
-            <span data-on={lang === "en"}>EN</span>
-          </button>
-          <a className="icon-link" href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label={`LinkedIn — ${profile.name}`}>
-            <Linkedin size={18} aria-hidden="true" />
-          </a></div>
-            </SheetContent>
-          </Sheet>
-        </div>
+        <Sheet>
+          <SheetTrigger className="menu-button" aria-label={l === "fr" ? "Ouvrir le menu" : "Open menu"}><Menu size={28} aria-hidden="true" /></SheetTrigger>
+          <SheetContent className="menu-panel" closeLabel={l === "fr" ? "Fermer le menu" : "Close menu"}>
+            <SheetTitle className="menu-name">{profile.name}</SheetTitle>
+            <SheetDescription className="sr-only">{l === "fr" ? "Menu du site" : "Site menu"}</SheetDescription>
+            <nav className="menu-links" aria-label={l === "fr" ? "Navigation mobile" : "Mobile navigation"}>
+              <SheetClose asChild><Link to="/" search={(p) => p}>{l === "fr" ? "Accueil" : "Home"}</Link></SheetClose>
+              {navigation.map((n) => <SheetClose asChild key={n.to}><Link to={n.to} search={(p) => p}>{n[l]}</Link></SheetClose>)}
+            </nav>
+            <div className="menu-tools">
+              {availableCvs(profile).length > 0 && <SheetClose asChild><Link to="/contact" hash="cv" search={(p) => p} className="button">{l === "fr" ? "Télécharger mon CV" : "Download my CV"}<Download size={18} aria-hidden="true" /></Link></SheetClose>}
+              <LanguageButton />
+              <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
     </header>
   );
@@ -147,14 +94,11 @@ export function Footer() {
   const { data } = useSuspenseQuery(portfolioQueryOptions());
   const profile = data.profile;
   return (
-    <footer className="site-footer">
-      <div className="container footer-inner">
-        <p><b>{profile.fullName}</b> · {profile.location[l]} · © 2026</p>
-        <div>
-          <a href={`mailto:${profile.email}`}>{profile.email}</a>
-          <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a href="#top">{l === "fr" ? "Haut de page" : "Back to top"} ↑</a>
-        </div>
+    <footer className="bottom-bar">
+      <div className="container">
+        <p>{profile.fullName}, {profile.location[l]}. © 2026</p>
+        <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="#top">{l === "fr" ? "Haut de page" : "Back to top"}</a>
       </div>
     </footer>
   );
@@ -213,14 +157,21 @@ export function ContactBanner() {
   const l = useLang();
   const { data } = useSuspenseQuery(portfolioQueryOptions());
   const profile = data.profile;
+  const cvs = availableCvs(profile);
   return (
-    <section className="contact-banner">
+    <section className="closing ledger">
       <div className="container">
-        <div><h2>{l === "fr" ? "Parlons de votre prochain recrutement." : "Let’s talk about your next hire."}</h2><p>{profile.contactIntro[l]}</p></div>
-        <div className="banner-actions">
-          <a href={`mailto:${profile.email}`} className="banner-email">{profile.email}</a>
-          <CvButton variant="secondary" />
+        <div data-reveal="rise">
+          <h2>{l === "fr" ? "Parlons de votre prochain recrutement." : "Let’s talk about your next hire."}</h2>
+          <p>{profile.contactIntro[l]}</p>
+          <a href={`mailto:${profile.email}`} className="closing-email">{profile.email}</a>
         </div>
+        {cvs.length > 0 && <div data-reveal="rise">
+          <h3>{l === "fr" ? "Choisissez le CV selon le poste" : "Pick the CV for the role"}</h3>
+          <ul className="cv-rows">
+            {cvs.map((cv) => <li key={cv.url}><a href={cv.url} download target="_blank" rel="noopener noreferrer"><span>{cv.label[l]}<small>PDF, {l === "fr" ? "en français" : "in French"}</small></span><Download size={22} aria-hidden="true" /></a></li>)}
+          </ul>
+        </div>}
       </div>
     </section>
   );
@@ -228,7 +179,7 @@ export function ContactBanner() {
 export function CVLinks() {
   const l = useLang();
   const { data } = useSuspenseQuery(portfolioQueryOptions());
-  const cvs = data.profile.cvs;
+  const cvs = availableCvs(data.profile);
   return (
     <ul className="cv-links">
       {cvs.map((cv) => <li key={cv.url}><a href={cv.url} download target="_blank" rel="noopener noreferrer"><span>{cv.label[l]}<small>PDF · {l === "fr" ? "en français" : "in French"}</small></span><Download size={18} aria-hidden="true" /></a></li>)}
