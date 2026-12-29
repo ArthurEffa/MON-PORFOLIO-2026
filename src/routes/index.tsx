@@ -4,7 +4,7 @@ import { ContactBanner, CvButton, ArrowRight } from "@/components/portfolio";
 import { useLang } from "@/components/portfolio-hooks";
 import { AiWatermark } from "@/components/ai-watermark";
 import { Portrait } from "@/components/portfolio-media";
-import { ProjectStack } from "@/components/portfolio-projects";
+import { FeaturedProjects } from "@/components/portfolio-projects";
 import { PublicError, PublicNotFound } from "@/components/public-state";
 import { portfolioQueryOptions } from "@/lib/portfolio-query";
 import { c, isFeatured, langOf, meta, portraitPhoto, timelineDate } from "@/lib/portfolio";
@@ -58,12 +58,12 @@ function Home() {
         </ul>
       </section>
 
-      <section className="home-projects container" aria-labelledby="featured-title">
-        <div className="home-heading">
+      <section className="home-projects" aria-labelledby="featured-title">
+        <div className="container home-heading">
           <h2 id="featured-title">{l === "fr" ? "Projets phares" : "Featured projects"}</h2>
           <Link to="/realisations" search={(p) => p} className="text-arrow">{l === "fr" ? "Voir tous les projets" : "View all projects"}<ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
-        <ProjectStack items={content.projects.filter(isFeatured)} />
+        <FeaturedProjects items={content.projects.filter(isFeatured)} />
       </section>
 
       {settings.sections.experiences && <section className="home-experience" aria-labelledby="work-title">
