@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
+  ArrowUpRight,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
@@ -52,6 +53,17 @@ function LanguageButton() {
   );
 }
 
+// The slanted arrow is the usual sign for a link that leaves the site.
+function LinkedinLink({ url }: { url: string }) {
+  const l = useLang();
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="outside-link">
+      LinkedIn<ArrowUpRight size={18} aria-hidden="true" />
+      <span className="sr-only">{l === "fr" ? "(nouvel onglet)" : "(new tab)"}</span>
+    </a>
+  );
+}
+
 export function Header() {
   const l = useLang();
   const { data } = useSuspenseQuery(portfolioQueryOptions());
@@ -65,6 +77,7 @@ export function Header() {
         <Link to="/" search={(p) => p} className="top-name" aria-label={l === "fr" ? `${profile.name}, accueil` : `${profile.name}, home`}>{profile.name}</Link>
         <nav className="top-links" aria-label={l === "fr" ? "Navigation principale" : "Main navigation"}>
           {navigation.map((n) => <Link key={n.to} to={n.to} search={(p) => p}>{n[l]}</Link>)}
+          <LinkedinLink url={profile.linkedinUrl} />
           <LanguageButton />
           <CvButton variant="primary" />
         </nav>
@@ -80,7 +93,7 @@ export function Header() {
             <div className="menu-tools">
               {availableCvs(profile).length > 0 && <SheetClose asChild><Link to="/contact" hash="cv" search={(p) => p} className="button">{l === "fr" ? "Télécharger mon CV" : "Download my CV"}<Download size={18} aria-hidden="true" /></Link></SheetClose>}
               <LanguageButton />
-              <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <LinkedinLink url={profile.linkedinUrl} />
             </div>
           </SheetContent>
         </Sheet>
@@ -97,7 +110,7 @@ export function Footer() {
     <footer className="bottom-bar">
       <div className="container">
         <p>{profile.fullName}, {profile.location[l]}. © 2026</p>
-        <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <LinkedinLink url={profile.linkedinUrl} />
         <a href="#top">{l === "fr" ? "Haut de page" : "Back to top"}</a>
       </div>
     </footer>

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ContactBanner, CvButton, ArrowRight } from "@/components/portfolio";
 import { useLang } from "@/components/portfolio-hooks";
-import { FlowLines } from "@/components/flow-lines";
+import { AiWatermark } from "@/components/ai-watermark";
 import { Portrait } from "@/components/portfolio-media";
 import { ProjectStack } from "@/components/portfolio-projects";
 import { PublicError, PublicNotFound } from "@/components/public-state";
@@ -33,7 +33,7 @@ function Home() {
   return (
     <main id="top">
       <section className="home-hero">
-        <FlowLines />
+        <AiWatermark />
         <div className="home-hero-text">
           <h1>{profile.intro[l]}</h1>
           <p>{l === "fr" ? `${profile.name}, ingénieur logiciel à Douala.` : `${profile.name}, software engineer in Douala.`}{profile.proof && ` ${profile.proof[l].split(" · ")[0]}.`}</p>
