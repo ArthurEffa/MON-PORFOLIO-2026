@@ -21,8 +21,8 @@ export const jciaPhotos: PhotoItem[] = [
     width: 965,
     height: 575,
     alt: c(
-      "Arthur Effa présentant sur scène lors des Journées Camerounaises de l’Intelligence Artificielle (JCIA 2025)",
-      "Arthur Effa presenting on stage at the Cameroonian Artificial Intelligence Days (JCIA 2025)",
+      "Arthur EFFA présentant sur scène lors des Journées Camerounaises de l’Intelligence Artificielle (JCIA 2025)",
+      "Arthur EFFA presenting on stage at the Cameroonian Artificial Intelligence Days (JCIA 2025)",
     ),
     caption: c("Présentation sur scène · JCIA 2025", "Stage presentation · JCIA 2025"),
   },
@@ -31,8 +31,8 @@ export const jciaPhotos: PhotoItem[] = [
     width: 1060,
     height: 570,
     alt: c(
-      "Arthur Effa à la table des panélistes lors des JCIA 2025 à l’ENSPY",
-      "Arthur Effa on the panellists table at JCIA 2025 at ENSPY",
+      "Arthur EFFA à la table des panélistes lors des JCIA 2025 à l’ENSPY",
+      "Arthur EFFA on the panellists table at JCIA 2025 at ENSPY",
     ),
     caption: c("Table ronde des panélistes · ENSPY", "Panellists roundtable · ENSPY"),
   },
@@ -64,8 +64,8 @@ export const garouaPhotos: PhotoItem[] = [
     width: 1222,
     height: 1536,
     alt: c(
-      "Arthur Effa et un homme devant la bannière de la formation au CFP-MBS, à Garoua",
-      "Arthur Effa and another man by the training banner at CFP-MBS in Garoua",
+      "Arthur EFFA et un homme devant la bannière de la formation au CFP-MBS, à Garoua",
+      "Arthur EFFA and another man by the training banner at CFP-MBS in Garoua",
     ),
     caption: c("Devant le CFP-MBS · Garoua", "At CFP-MBS · Garoua"),
   },
@@ -109,7 +109,7 @@ export const soutenancePhoto: PhotoItem = {
   url: soutenance.url,
   width: 700,
   height: 1044,
-  alt: c("Arthur Effa en tenue de cérémonie à l’occasion de sa soutenance", "Arthur Effa in ceremonial attire at his graduation defence"),
+  alt: c("Arthur EFFA en tenue de cérémonie à l’occasion de sa soutenance", "Arthur EFFA in ceremonial attire at his graduation defence"),
   caption: c("Soutenance · Diplôme d’ingénieur", "Graduation defence · Engineering degree"),
 };
 
@@ -142,7 +142,7 @@ export const portraitPhoto: PhotoItem = {
   url: portrait.url,
   width: 1538,
   height: 1022,
-  alt: c("Portrait d’Arthur Effa", "Portrait of Arthur Effa"),
+  alt: c("Portrait d’Arthur EFFA", "Portrait of Arthur EFFA"),
   caption: c("Portrait", "Portrait"),
 };
 

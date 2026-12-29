@@ -31,7 +31,7 @@ function AdminLayout() {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <Link to="/admin" className="admin-brand">
-          <strong>Arthur Effa</strong>
+          <strong>Arthur EFFA</strong>
           <span>Administration</span>
         </Link>
         <nav aria-label="Modules d’administration" className="admin-nav">

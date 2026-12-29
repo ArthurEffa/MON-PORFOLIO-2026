@@ -1,6 +1,6 @@
-# Portfolio 2026 · Arthur Effa
+# Portfolio 2026 · Arthur EFFA
 
-Portfolio bilingue (français / anglais) d'Arthur Junior Effa Mekinda, ingénieur logiciel spécialisé en intelligence artificielle, à Douala. Il présente ses projets, son parcours et ses CV, et comprend un espace d'administration pour gérer le contenu sans toucher au code.
+Portfolio bilingue (français / anglais) d'Arthur Junior EFFA Mekinda, ingénieur logiciel spécialisé en intelligence artificielle, à Douala. Il présente ses projets, son parcours et ses CV, et comprend un espace d'administration pour gérer le contenu sans toucher au code.
 
 **Site en ligne :** [arthureffa.lovable.app](https://arthureffa.lovable.app) · **LinkedIn :** [arthur-effa](https://www.linkedin.com/in/arthur-effa/)
 

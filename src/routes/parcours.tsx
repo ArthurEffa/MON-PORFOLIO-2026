@@ -10,7 +10,7 @@ export const Route = createFileRoute("/parcours")({
   loader: ({ context }) => context.queryClient.ensureQueryData(portfolioQueryOptions()),
   head: ({ loaderData, match }) => meta(
     c("Parcours", "Background"),
-    c("Le parcours d’Arthur Effa : expériences, formations IA dispensées, diplôme d’ingénieur en génie logiciel et compétences.", "Arthur Effa’s background: experience, AI training delivered, software engineering degree and skills."),
+    c("Le parcours d’Arthur EFFA : expériences, formations IA dispensées, diplôme d’ingénieur en génie logiciel et compétences.", "Arthur EFFA’s background: experience, AI training delivered, software engineering degree and skills."),
     langOf(match.search),
     loaderData?.settings,
   ),

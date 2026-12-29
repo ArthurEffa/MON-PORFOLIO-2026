@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/acces-refuse")({
   head: () => ({
     meta: [
-      { title: "Accès refusé | Arthur Effa" },
+      { title: "Accès refusé | Arthur EFFA" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

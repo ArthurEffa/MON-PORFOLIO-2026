@@ -12,7 +12,7 @@ import { c, isFeatured, langOf, meta, portraitPhoto, timelineDate } from "@/lib/
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(portfolioQueryOptions()),
   head: ({ loaderData, match }) => meta(
-    c("Arthur Effa — Ingénieur logiciel, IA intégrée aux logiciels de gestion", "Arthur Effa — Software engineer, AI built into management software"),
+    c("Arthur EFFA — Ingénieur logiciel, IA intégrée aux logiciels de gestion", "Arthur EFFA — Software engineer, AI built into management software"),
     loaderData?.settings.seoDescription ?? c("Ingénieur logiciel à Douala.", "Software engineer in Douala."),
     langOf(match.search),
     loaderData?.settings,

@@ -5,8 +5,8 @@ import cvProduct from "@/assets/cv-product.asset.json";
 import cvSupport from "@/assets/cv-support.asset.json";
 
 export const defaultProfile: ProfileContent = {
-  name: "Arthur Effa",
-  fullName: "Arthur Junior Effa Mekinda",
+  name: "Arthur EFFA",
+  fullName: "Arthur Junior EFFA Mekinda",
   "title": {
     "en": "Software engineer · AI",
     "fr": "Ingénieur logiciel · IA"
@@ -186,8 +186,8 @@ export const defaultSettings: SiteSettings = {
   siteUrl: "https://arthureffa.lovable.app",
   ogImageUrl: "https://arthureffa.lovable.app/og-share.jpg",
   seoTitle: c(
-    "Arthur Effa | Ingénieur logiciel, IA et projets IT",
-    "Arthur Effa | Software engineering, AI and IT projects",
+    "Arthur EFFA | Ingénieur logiciel, IA et projets IT",
+    "Arthur EFFA | Software engineering, AI and IT projects",
   ),
   seoDescription: c(
     "Ingénieur logiciel à Douala : agents IA intégrés aux logiciels de gestion, applications métier et pilotage de projets IT.",

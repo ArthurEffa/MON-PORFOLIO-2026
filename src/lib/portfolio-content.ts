@@ -278,3 +278,9 @@ export type CollectionRow = {
   published: boolean;
   data: ContentJson;
 };
+
+// The owner writes the family name in capitals; stored texts may still have the old spelling.
+export function withFamilyName<T>(content: T): T {
+  const spelled: T = JSON.parse(JSON.stringify(content).replace(/\b(Arthur|Junior) Effa\b/g, "$1 EFFA"));
+  return spelled;
+}

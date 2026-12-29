@@ -91,14 +91,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Arthur Effa | Ingénieur logiciel, IA et projets IT" },
+      { title: "Arthur EFFA | Ingénieur logiciel, IA et projets IT" },
       {
         name: "description",
         content:
           "Ingénieur logiciel à Douala : agents IA intégrés aux logiciels de gestion, applications métier et pilotage de projets IT.",
       },
-      { name: "author", content: "Arthur Junior Effa Mekinda" },
-      { property: "og:title", content: "Arthur Effa | Ingénieur logiciel, IA et projets IT" },
+      { name: "author", content: "Arthur Junior EFFA Mekinda" },
+      { property: "og:title", content: "Arthur EFFA | Ingénieur logiciel, IA et projets IT" },
       {
         property: "og:description",
         content:

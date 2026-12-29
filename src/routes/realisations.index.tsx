@@ -10,7 +10,7 @@ export const Route = createFileRoute("/realisations/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(portfolioQueryOptions()),
   head: ({ loaderData, match }) => meta(
     c("Projets", "Projects"),
-    c("Les projets d’Arthur Effa : agents IA, SaaS de gestion, application mobile, supervision et cadrage de projets IT.", "Arthur Effa’s projects: AI agents, management SaaS, mobile app, monitoring and IT project scoping."),
+    c("Les projets d’Arthur EFFA : agents IA, SaaS de gestion, application mobile, supervision et cadrage de projets IT.", "Arthur EFFA’s projects: AI agents, management SaaS, mobile app, monitoring and IT project scoping."),
     langOf(match.search),
     loaderData?.settings,
   ),

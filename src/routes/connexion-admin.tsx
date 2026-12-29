@@ -21,7 +21,7 @@ export const Route = createFileRoute("/connexion-admin")({
   }),
   head: () => ({
     meta: [
-      { title: "Administration | Arthur Effa" },
+      { title: "Administration | Arthur EFFA" },
       { name: "description", content: "Connexion sécurisée à l’administration du portfolio." },
       { name: "robots", content: "noindex, nofollow" },
     ],
@@ -41,7 +41,7 @@ function AdminSignIn() {
   return (
     <main className="admin-login">
       <section className="admin-login-card" aria-labelledby="admin-login-title">
-        <span className="admin-kicker">Arthur Effa · Portfolio</span>
+        <span className="admin-kicker">Arthur EFFA · Portfolio</span>
         <h1 id="admin-login-title">Administration</h1>
         <p>Connectez-vous avec le compte Google autorisé pour gérer le contenu du site.</p>
         {message && <p className="admin-form-error" role="alert">{message}</p>}

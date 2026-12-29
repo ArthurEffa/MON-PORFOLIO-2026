@@ -12,7 +12,7 @@ export const Route = createFileRoute("/contact")({
   loader: ({ context }) => context.queryClient.ensureQueryData(portfolioQueryOptions()),
   head: ({ loaderData, match }) => meta(
     c("Contact", "Contact"),
-    c("Contacter Arthur Effa, ingénieur logiciel à Douala : e-mail, LinkedIn et téléphone.", "Contact Arthur Effa, software engineer in Douala: email, LinkedIn and phone."),
+    c("Contacter Arthur EFFA, ingénieur logiciel à Douala : e-mail, LinkedIn et téléphone.", "Contact Arthur EFFA, software engineer in Douala: email, LinkedIn and phone."),
     langOf(match.search),
     loaderData?.settings,
   ),

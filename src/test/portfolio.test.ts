@@ -117,6 +117,6 @@ describe("Portfolio content rules", () => {
     expect(expertise[0]?.id).toBe("ia");
     expect(expertise).toHaveLength(6);
   });
-  it("points to Arthur Effa's LinkedIn profile", () =>
+  it("points to Arthur EFFA's LinkedIn profile", () =>
     expect(linkedinUrl).toBe("https://www.linkedin.com/in/arthur-effa/"));
 });

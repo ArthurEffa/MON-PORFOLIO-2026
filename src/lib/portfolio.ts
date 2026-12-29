@@ -115,7 +115,7 @@ export const ogImageUrl = `${siteUrl}/og-share.jpg`;
 export const langOf = (search: { lang?: string }): Lang => (search.lang === "en" ? "en" : "fr");
 // Page title, description and share tags, in the language of the page.
 export function meta(title: Copy, description: Copy, lang: Lang, settings?: SiteSettings) {
-  const fullTitle = title[lang].includes("Arthur Effa") ? title[lang] : `${title[lang]} | Arthur Effa`;
+  const fullTitle = title[lang].includes("Arthur EFFA") ? title[lang] : `${title[lang]} | Arthur EFFA`;
   const publicUrl = settings?.siteUrl ?? siteUrl;
   const shareImage = settings?.ogImageUrl ?? ogImageUrl;
   return {
@@ -131,7 +131,7 @@ export function meta(title: Copy, description: Copy, lang: Lang, settings?: Site
       { property: "og:image:height", content: "630" },
       {
         property: "og:image:alt",
-        content: lang === "fr" ? "Arthur Effa — Ingénieur logiciel, IA et projets IT" : "Arthur Effa — Software engineer, AI and IT projects",
+        content: lang === "fr" ? "Arthur EFFA — Ingénieur logiciel, IA et projets IT" : "Arthur EFFA — Software engineer, AI and IT projects",
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: shareImage },
