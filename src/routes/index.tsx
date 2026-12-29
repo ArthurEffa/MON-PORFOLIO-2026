@@ -22,6 +22,12 @@ export const Route = createFileRoute("/")({
   notFoundComponent: PublicNotFound,
 });
 
+const figures = [
+  { value: c("+300", "300+"), label: c("personnes formées à l’IA générative", "people trained in generative AI") },
+  { value: c("9", "9"), label: c("projets conçus ou développés, dont 5 avec de l’IA", "projects designed or built, 5 of them with AI") },
+  { value: c("3", "3"), label: c("logiciels menés jusqu’aux tests bêta", "software products taken through to beta testing") },
+];
+
 function Home() {
   const l = useLang();
   const { data: content } = useSuspenseQuery(portfolioQueryOptions());
@@ -45,20 +51,11 @@ function Home() {
         <figure className="home-hero-photo"><Portrait photo={profile.portrait ?? portraitPhoto} /></figure>
       </section>
 
-      <section className="home-figures ledger">
-        <div className="container">
-          <div className="time-saved">
-            <h2 data-reveal="rise">{l === "fr" ? "Un business plan en une demi-journée au lieu de trois jours" : "A business plan in half a day instead of three days"}</h2>
-            <dl>
-              <div><dt>{l === "fr" ? "Avant" : "Before"}</dt><dd>{l === "fr" ? "Trois jours" : "Three days"}</dd><i data-reveal="bar" /></div>
-              <div data-short><dt>{l === "fr" ? "Avec mes agents GPT" : "With my GPT agents"}</dt><dd>{l === "fr" ? "Une demi-journée" : "Half a day"}</dd><i data-reveal="bar" /></div>
-            </dl>
-          </div>
-          <div className="other-figures">
-            <p data-reveal="rise"><b>{l === "fr" ? "Plus de 300 personnes" : "More than 300 people"}</b> {l === "fr" ? "formées à l’IA générative." : "trained in generative AI."}</p>
-            <p data-reveal="rise"><b>{l === "fr" ? "1,5 fois plus vite" : "1.5 times faster"}</b> {l === "fr" ? "pour les tâches internes, après la formation des équipes." : "for internal tasks after training the teams."}</p>
-          </div>
-        </div>
+      <section className="home-figures" aria-labelledby="figures-title">
+        <h2 id="figures-title" className="sr-only">{l === "fr" ? "Résultats en chiffres" : "Results in figures"}</h2>
+        <ul>
+          {figures.map((figure) => <li key={figure.value.fr}><p data-reveal="rise"><b>{figure.value[l]}</b>{figure.label[l]}</p></li>)}
+        </ul>
       </section>
 
       <section className="home-projects container" aria-labelledby="featured-title">
