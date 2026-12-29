@@ -1,0 +1,14 @@
+# Reprend les "overrides" de package.json, que pnpm ne lit pas a cet endroit
+overrides:
+  rolldown: 1.2.1
+  shell-quote: ">=1.11.0"
+  cross-spawn: 7.1.2
+
+# Ignore les versions publiees depuis moins de 24 h (en minutes)
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - "@lovable.dev/*"
+
+# Le script d'installation d'esbuild n'est pas necessaire au projet
+allowBuilds:
+  esbuild: false
