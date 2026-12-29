@@ -97,8 +97,8 @@ export const defaultProfile: ProfileContent = {
         "fr": "Formation"
       },
       "value": {
-        "en": "Engineering degree in software engineering — École Nationale Supérieure Polytechnique de Douala, 2023–2026",
-        "fr": "Diplôme d’ingénieur en génie logiciel — École Nationale Supérieure Polytechnique de Douala, 2023–2026"
+        "en": "Engineering degree in software engineering, École Nationale Supérieure Polytechnique de Douala, 2023–2026",
+        "fr": "Diplôme d’ingénieur en génie logiciel, École Nationale Supérieure Polytechnique de Douala, 2023–2026"
       }
     },
     {

@@ -131,7 +131,7 @@ export function meta(title: Copy, description: Copy, lang: Lang, settings?: Site
       { property: "og:image:height", content: "630" },
       {
         property: "og:image:alt",
-        content: lang === "fr" ? "Arthur EFFA — Ingénieur logiciel, IA et projets IT" : "Arthur EFFA — Software engineer, AI and IT projects",
+        content: lang === "fr" ? "Arthur EFFA | Ingénieur logiciel, IA et projets IT" : "Arthur EFFA | Software engineer, AI and IT projects",
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: shareImage },

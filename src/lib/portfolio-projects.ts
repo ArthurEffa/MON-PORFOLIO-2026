@@ -36,8 +36,8 @@ export const projects: Project[] = [
   },
   "actions": [
     {
-      "en": "I built an agent that creates invoices and accounting entries from instructions or supporting documents, calculating net amounts, VAT and withholding tax.",
-      "fr": "J’ai développé un agent qui crée factures et écritures à partir de consignes ou de justificatifs, en calculant HT, TVA et retenues à la source."
+      "en": "I contributed to the AI agent that creates invoices and accounting entries from instructions or supporting documents, calculating net amounts, VAT and withholding tax.",
+      "fr": "J’ai participé à l’agent IA qui crée factures et écritures à partir de consignes ou de justificatifs, en calculant HT, TVA et retenues à la source."
     },
     {
       "en": "I coordinated the video tutorials published on YouTube.",
@@ -66,7 +66,7 @@ export const projects: Project[] = [
   "name": "Safewings Gestock",
   "role": {
     "en": "Software engineering intern · Graduation project",
-    "fr": "Stagiaire — Ingénieur logiciel · Projet de fin d’études"
+    "fr": "Stagiaire, Ingénieur logiciel · Projet de fin d’études"
   },
   "tags": [
     "ia",
@@ -286,7 +286,7 @@ export const projects: Project[] = [
   "name": "Digital Twin Assistant",
   "role": {
     "en": "Digital integration intern · July–August 2024",
-    "fr": "Stagiaire — Intégration numérique · Juillet–août 2024"
+    "fr": "Stagiaire, Intégration numérique · Juillet–août 2024"
   },
   "tags": [
     "ia",
@@ -341,7 +341,7 @@ export const projects: Project[] = [
   "name": "Collecte & ventilation des recettes",
   "role": {
     "en": "Junior backend developer intern · July–September 2025",
-    "fr": "Stagiaire — Développeur backend junior · Juillet–septembre 2025"
+    "fr": "Stagiaire, Développeur backend junior · Juillet–septembre 2025"
   },
   "tags": [
     "logiciel",

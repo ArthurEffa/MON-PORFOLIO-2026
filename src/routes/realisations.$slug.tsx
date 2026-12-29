@@ -4,6 +4,7 @@ import { useLang, CapturePlaceholder, ContactBanner, ArrowRight } from "@/compon
 import { PublicError, PublicNotFound } from "@/components/public-state";
 import { portfolioQueryOptions } from "@/lib/portfolio-query";
 import { c, langOf, meta, projectCover, toComplete } from "@/lib/portfolio";
+import { projectTechnologies } from "@/lib/technologies";
 
 export const Route = createFileRoute("/realisations/$slug")({
   loader: async ({ context, params }) => {
@@ -55,7 +56,7 @@ function CaseStudy() {
           <section data-reveal><h2>{l === "fr" ? "Le problème" : "The problem"}</h2><p className={p.problem ? undefined : "to-complete"}>{p.problem ? p.problem[l] : toComplete}</p></section>
           <section data-reveal><h2>{l === "fr" ? "Ce que j’ai fait" : "What I did"}</h2><ul className="case-actions">{p.actions.slice(0, 3).map((action) => <li key={action.fr}>{action[l]}</li>)}</ul></section>
           <section data-reveal><h2>{l === "fr" ? "Résultat" : "Result"}</h2><p className="case-result">{p.result[l]}</p></section>
-          {p.tools.length > 0 && <section data-reveal><h2>{l === "fr" ? "Technologies" : "Technologies"}</h2><ul className="tags">{p.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul></section>}
+          {p.tools.length > 0 && <section data-reveal><h2>{l === "fr" ? "Technologies" : "Technologies"}</h2><ul className="tags">{projectTechnologies(p).map(({ name }) => <li key={name}>{name}</li>)}</ul></section>}
         </div>
         {gallery.length > 0 && <div className="container case-gallery">{gallery.map((photo) => <figure key={photo.url}><img src={photo.url} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" /><figcaption>{photo.caption[l]}</figcaption></figure>)}</div>}
       </article>
