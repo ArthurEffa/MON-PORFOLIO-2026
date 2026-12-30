@@ -37,10 +37,7 @@ body:has(.site) { background: #fff; }
   & .button {
     font-size: 16px;
     min-height: 52px;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s var(--ease);
   }
-  & .button:active { transform: scale(0.97); }
-  & .button svg, & .text-arrow svg { transition: transform 0.2s var(--ease); }
   & :focus-visible { outline: 3px solid var(--primary); }
   & .closing :focus-visible { outline-color: var(--sky); }
 }
@@ -67,7 +64,7 @@ body:has(.site) { background: #fff; }
 }
 
 /* Header and menu */
-.site .outside-link, .menu-panel .outside-link { display: inline-flex; align-items: center; gap: 4px; & svg { flex: none; transition: transform 0.2s ease; } }
+.site .outside-link, .menu-panel .outside-link { display: inline-flex; align-items: center; gap: 4px; & svg { flex: none; } }
 .site .top-bar {
   position: fixed;
   inset: 0 0 auto;
@@ -83,11 +80,8 @@ body:has(.site) { background: #fff; }
   display: flex;
   align-items: center;
   gap: 8px;
-  /* Under the mouse, the links look like the other buttons. */
   & > a:not(.button) { padding: 10px 14px; font-weight: 500; }
-  & > :is(a:not(.button), .lang-switch) { border-radius: var(--radius); transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--ease); }
-  & > :is(a:not(.button), .lang-switch):active { transform: scale(0.97); }
-  & > a[aria-current="location"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; text-decoration-color: var(--primary); }
+  & > :is(a:not(.button), .lang-switch) { border-radius: var(--radius); }
 }
 .lang-switch {
   display: inline-flex;
@@ -150,21 +144,20 @@ body:has(.site) { background: #fff; }
   inset: 0 54% 0 0;
   overflow: hidden;
   pointer-events: none;
-  & svg { display: block; width: 100%; height: 100%; fill: var(--primary); fill-opacity: 0.042; animation: appear 1.2s ease backwards; }
+  & svg { display: block; width: 100%; height: 100%; fill: var(--primary); fill-opacity: 0.042; }
 }
 .site .home-hero-text {
   position: relative;
   align-self: center;
   padding: 32px 20px 40px var(--gutter);
-  & h1 { font-size: clamp(40px, min(4.6vw, 8.2svh), 72px); line-height: 1; letter-spacing: -0.04em; animation: lift 0.8s var(--ease) backwards; }
-  & > p { max-width: 46ch; margin-top: 28px; font-size: 19px; color: var(--foreground); animation: lift 0.8s var(--ease) 0.08s backwards; }
+  & h1 { font-size: clamp(40px, min(4.6vw, 8.2svh), 72px); line-height: 1; letter-spacing: -0.04em; }
+  & > p { max-width: 46ch; margin-top: 28px; font-size: 19px; color: var(--foreground); }
 }
-.site .home-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; animation: lift 0.8s var(--ease) 0.16s backwards; }
+.site .home-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .site .home-hero .button.secondary { background: var(--background); }
 .site .home-hero-photo {
   position: relative;
   overflow: hidden;
-  animation: unveil 1s var(--ease) backwards;
   & img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 46% 30%; }
 }
 
@@ -229,7 +222,7 @@ body:has(.site) { background: #fff; }
 }
 .site .project-media {
   overflow: hidden; aspect-ratio: 1.85;
-  & img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; transition: transform 0.5s var(--ease); }
+  & img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
   &[data-empty="true"] { display: grid; place-items: center; padding: 20px; }
 }
 .site [data-project="minerva-hq"] .project-media img { object-position: 50% 3%; }
@@ -308,10 +301,10 @@ html:has(.site) { scroll-padding-top: 71px; }
   & .skill-block > h3, & .diplomas h3 { font-size: clamp(28px, 3vw, 42px); line-height: 1.1; }
   & .diplomas { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: clamp(32px, 6vw, 96px); }
   & .diplomas > img { width: 100%; height: auto; aspect-ratio: 0.92; object-fit: cover; object-position: 50% 0; }
-  /* The graduation photo stands behind the next section: its last 96 of 1134 pixels, the hands and the trophy, go over the edge. */
-  & .diplomas:has(> .cutout) { align-items: end; & > div { padding-bottom: 40px; } }
-  & .diplomas > .cutout { --photo: clamp(460px, 43vw, 620px); position: relative; z-index: 1; justify-self: center; width: auto; max-width: 100%; height: var(--photo); aspect-ratio: 656 / 1134; object-fit: contain; }
-  &:has(> .diplomas:last-child > .cutout) { padding-bottom: 0; & .cutout { margin-bottom: calc(var(--photo) * -96 / 1134); } }
+  /* The graduation photo stands behind the next section: it is cut at the edge, at 1038 of its 1134 pixels, and the hands go over it. */
+  & .diplomas:has(> .cutout) { align-items: end; & > div:not(.cutout) { padding-bottom: 40px; } }
+  & .diplomas > .cutout { --photo: clamp(460px, 43vw, 620px); position: relative; z-index: 1; justify-self: center; height: calc(var(--photo) * 1038 / 1134); aspect-ratio: 656 / 1038; & img { display: block; width: 100%; height: auto; } & > div { height: 100%; clip-path: inset(-40px -40px 0); } & > img { position: absolute; top: calc(100% * 1032 / 1038); } }
+  &:has(> .diplomas:last-child > .cutout) { padding-bottom: 0; }
   & .diplomas ul { margin-top: clamp(24px, 2.6vw, 36px); }
   & .diplomas li { display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: center; gap: 24px; padding-block: 20px; }
   & .school-logo { display: grid; place-items: center; }
@@ -429,12 +422,7 @@ html:has(.site) { scroll-padding-top: 71px; }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .site .button:hover svg, .site .text-arrow:hover svg { transform: translateX(4px); }
-  .site .button:has(.lucide-download):hover svg, .site .cv-rows a:hover svg { transform: translateY(3px); }
-  .site .outside-link:hover svg { transform: translate(2px, -2px); }
-  .site .top-links > :is(a:not(.button), .lang-switch):hover { background: var(--primary); color: #fff; text-decoration-color: currentColor; & span { color: inherit; } }
   .site .cv-rows a:hover { color: var(--sky); }
-  .site .shots > li:hover .project-media img { transform: scale(1.03); }
   .site .shots > li:hover h3 a { color: var(--primary); }
   .site .contact-list dd > a:hover, .site .copy-button:hover { color: var(--sky); text-decoration-color: currentColor; }
   .site .jobs h3 a:hover { color: var(--primary); text-decoration-color: currentColor; }
@@ -455,21 +443,6 @@ html:has(.site) { scroll-padding-top: 71px; }
   .site :is(.home-projects, .home-skills)::before { width: 145px; height: 130px; background-size: 190px; background-position: 0 -62px; }
   .site .jobs, .site .home-skills .skill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site .bottom-bar p { flex: 1 0 100%; }
-}
-
-@keyframes lift { from { opacity: 0; transform: translateY(32px); } }
-@keyframes unveil { from { clip-path: inset(0 0 100% 0); } }
-@keyframes appear { from { opacity: 0; } }
-
-/* Page changes: a short crossfade, while the clicked capture grows into the project page. */
-.site .case-cover img { view-transition-name: project-cover; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
-::view-transition-group(project-cover) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
-@media (prefers-reduced-motion: reduce) {
-  .site .home-hero *, .site .home-hero-photo { animation: none !important; }
-  .site .button:active { transform: none; }
-  .site .project-media img { transform: none !important; transition: none; }
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
 @media (max-width: 700px) {

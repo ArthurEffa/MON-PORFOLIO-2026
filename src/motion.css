@@ -1,0 +1,97 @@
+/* Motion of the public site: a bit slow, never showy. Blocks that arrive on scroll are played by useReveal. */
+.site, .menu-panel { --ease-soft: cubic-bezier(0.22, 0.7, 0.2, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); }
+
+@keyframes lift { from { opacity: 0; transform: translateY(24px); } }
+@keyframes swap { from { opacity: 0; transform: translateY(5px); } }
+
+/* Opening of the home page and of a project page */
+/* Home: everything one can see is uncovered in place, from top to bottom, word by word for the title; nothing slides.
+   All of it starts together and is in place at 1.3s. The text has some room around it for accents and descenders. */
+@keyframes unveil-text { from { clip-path: inset(-10% -5% 110%); } to { clip-path: inset(-10% -5% -20%); } }
+@keyframes unveil { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+.site { --ease-line: cubic-bezier(0.65, 0, 0.35, 1); }
+.site .home-hero h1 span { display: inline-block; animation: unveil-text 0.9s var(--ease-line) backwards; }
+.site .home-hero-text > p { animation: unveil-text 1s var(--ease-line) 0.25s backwards; }
+.site .home-hero-actions { animation: unveil-text 1s var(--ease-line) 0.3s backwards; }
+.site .home-hero-photo { animation: unveil 1.3s var(--ease-line) backwards; }
+.site .top-bar :is(.top-name, .top-links > *, .menu-button) { animation: unveil-text 0.9s var(--ease-line) 0.1s backwards; }
+.site .case-head > * { animation: lift 0.9s var(--ease-soft) backwards; }
+.site .case-head > :nth-child(2) { animation-delay: 0.07s; }
+.site .case-head > :nth-child(3) { animation-delay: 0.14s; }
+.site .case-head > :nth-child(n + 4) { animation-delay: 0.2s; }
+
+/* Buttons and menu links: the colour comes in from the left and leaves by the right. */
+.site .button, .site .top-links > :is(a:not(.button), .lang-switch) {
+  position: relative; overflow: clip; isolation: isolate;
+  transition: color 0.3s ease, border-color 0.3s ease, transform 0.16s var(--ease);
+  &::before {
+    content: ""; position: absolute; inset: -2px; z-index: -1; background: var(--fill, var(--primary));
+    transform: scaleX(0); transform-origin: right; transition: transform 0.45s var(--ease-soft);
+  }
+}
+.site .button { --fill: var(--foreground); }
+.site .button.secondary { --fill: var(--primary); }
+.site .button svg, .site .text-arrow svg, .site .outside-link svg, .site .project-lines svg { transition: transform 0.3s var(--ease-soft); }
+.site .project-media img { transition: transform 0.8s var(--ease-soft); }
+
+/* The line under the current section of the menu */
+.site .top-links > a:not(.button)::after {
+  content: ""; position: absolute; inset: auto 14px 6px; height: 3px; background: var(--primary);
+  transform: scaleX(0); transform-origin: left; transition: transform 0.4s var(--ease-soft), background-color 0.3s ease;
+}
+.site .top-links > a[aria-current="location"]::after { transform: none; }
+
+/* Every control answers the finger or the click. */
+.site :is(.copy-button, .photo-toggle, .menu-button), .menu-panel :is(a, button) { transition: transform 0.16s var(--ease), color 0.2s ease, opacity 0.2s ease; }
+.site :is(.button, .copy-button, .photo-toggle, .menu-button):active, .site .top-links > :is(a, .lang-switch):active, .menu-panel :is(a, button):active { transform: scale(0.97); }
+.site .shots .project-media { transition: transform 0.2s var(--ease); }
+.site .shots > li:has(.shot-link:active) .project-media { transform: scale(0.985); }
+.site .copy-button :is(svg, b) { animation: swap 0.2s var(--ease) backwards; }
+.site .copy-button b { display: inline-block; font-weight: inherit; }
+
+@media (hover: hover) and (pointer: fine) {
+  .site .button:hover, .site .top-links > :is(a:not(.button), .lang-switch):hover {
+    color: #fff;
+    &::before { transform: none; transform-origin: left; }
+  }
+  .site .button:hover { background: var(--primary); border-color: var(--fill); }
+  .site .button.secondary:hover { background: transparent; }
+  .site .top-links > a:not(.button):hover::after { background: #fff; }
+  .site .lang-switch:hover span { color: inherit; }
+  .site .button:hover svg, .site .text-arrow:hover svg { transform: translateX(4px); }
+  .site .button:has(.lucide-download):hover svg, .site .cv-rows a:hover svg { transform: translateY(3px); }
+  .site .outside-link:hover svg, .site .button:has(.lucide-external-link):hover svg { transform: translate(2px, -2px); }
+  .site .shots > li:hover .project-media img { transform: scale(1.03); }
+}
+
+/* Mobile menu: opens calmly, closes faster. */
+.menu-panel.menu-panel { transition: none; }
+.menu-panel.menu-panel[data-state="open"] { animation-duration: 0.42s; animation-timing-function: var(--ease-drawer); }
+.menu-panel.menu-panel[data-state="closed"] { animation-duration: 0.3s; animation-timing-function: var(--ease-drawer); }
+[data-state="open"]:has(+ .menu-panel) { animation-duration: 0.42s; }
+[data-state="closed"]:has(+ .menu-panel) { animation-duration: 0.3s; }
+
+/* Page changes: a short crossfade, while the clicked capture grows into the project page. */
+.site .case-cover img { view-transition-name: project-cover; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
+::view-transition-group(project-cover) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+
+/* These two follow the scroll. Browsers without scroll timelines show them in place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes settle { from { transform: scale(0.95); } }
+    @keyframes stand-up { from { transform: translateY(46%); } }
+    @keyframes take-hold { from { clip-path: inset(0 0 100% 0); } }
+    .site .case-cover img { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    .site .cutout { view-timeline: --graduate block; }
+    .site .cutout > div img { animation: stand-up linear both; animation-timeline: --graduate; animation-range: cover 8% cover 44%; }
+    .site .cutout > img { animation: take-hold linear both; animation-timeline: --graduate; animation-range: cover 44% cover 54%; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site :is(.home-hero, .case-head, .copy-button, .top-bar) *, .site .home-hero-photo { animation: none !important; }
+  .site :is(a, button, .project-media, .project-media img):is(*, :active) { transform: none !important; }
+  .site :is(.button, .top-links > *)::before { transition: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ContactBanner, CvButton, ProjectLines, SectionLink, ArrowRight } from "@/components/portfolio";
@@ -40,7 +41,7 @@ function Home() {
       <section className="home-hero">
         <AiWatermark />
         <div className="home-hero-text">
-          <h1>{profile.intro[l]}</h1>
+          <h1>{profile.intro[l].split(" ").map((word, index) => <Fragment key={index}>{index > 0 && " "}<span style={{ animationDelay: `${(index * 0.045).toFixed(3)}s` }}>{word}</span></Fragment>)}</h1>
           <p>{l === "fr" ? `${profile.name}, ingénieur logiciel à Douala.` : `${profile.name}, software engineer in Douala.`}{profile.proof && ` ${profile.proof[l].split(" · ")[0]}.`}</p>
           <div className="home-hero-actions">
             <SectionLink section="projets" className="button">{l === "fr" ? "Voir mes projets" : "View my projects"}<ArrowRight size={18} aria-hidden="true" /></SectionLink>
@@ -58,13 +59,13 @@ function Home() {
       </section>
 
       <section id="projets" className="home-projects" aria-labelledby="featured-title">
-        <div className="container"><h2 id="featured-title">{l === "fr" ? "Projets" : "Projects"}</h2></div>
+        <div className="container"><h2 id="featured-title" data-reveal="rise">{l === "fr" ? "Projets" : "Projects"}</h2></div>
         <FeaturedProjects items={content.projects.filter(isFeatured)} />
-        {others.length > 0 && <div className="other-projects"><div className="container"><h3>{l === "fr" ? "Autres projets" : "Other projects"}</h3><ProjectLines items={others} /></div></div>}
+        {others.length > 0 && <div className="other-projects"><div className="container"><h3 data-reveal="rise">{l === "fr" ? "Autres projets" : "Other projects"}</h3><ProjectLines items={others} /></div></div>}
       </section>
 
       {(settings.sections.experiences || settings.sections.training) && <section id="experience" className="home-work" aria-labelledby="work-title">
-        <div className="container"><h2 id="work-title">{l === "fr" ? "Expérience" : "Experience"}</h2></div>
+        <div className="container"><h2 id="work-title" data-reveal="rise">{l === "fr" ? "Expérience" : "Experience"}</h2></div>
         {settings.sections.experiences && <Experience jobs={content.timeline} projects={content.projects} />}
         {settings.sections.training && content.training.length > 0 && <Training items={content.training} />}
       </section>}

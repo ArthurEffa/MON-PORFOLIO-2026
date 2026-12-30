@@ -140,7 +140,7 @@ export function ProjectLines({ items }: { items: Project[] }) {
   return (
     <ul className="project-lines">
       {items.map((project) => (
-        <li key={project.id}>
+        <li key={project.id} data-reveal="rise">
           <Link to="/realisations/$slug" params={{ slug: project.id }} search={(p) => p}>
             <b>{project.name}</b>
             <span>{project.org}</span>
@@ -165,7 +165,7 @@ function CopyButton({ value, name }: { value: string; name: string }) {
   return (
     <button type="button" className="copy-button" onClick={copy} onBlur={() => setState("ready")}>
       {state === "copied" ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-      <span role="status">{labels[state]}</span><span className="sr-only"> {name}</span>
+      <span role="status"><b key={state}>{labels[state]}</b></span><span className="sr-only"> {name}</span>
     </button>
   );
 }
@@ -178,28 +178,28 @@ export function ContactBanner() {
   return (
     <section id="contact" className="closing" aria-labelledby="contact-title">
       <div className="container">
-        <h2 id="contact-title">Contact</h2>
-        <p>
+        <h2 id="contact-title" data-reveal="rise">Contact</h2>
+        <p data-reveal="rise">
           <span>{l === "fr" ? "Vous recrutez un ingénieur logiciel spécialisé en IA ?" : "Hiring a software engineer who specialises in AI?"}</span>{" "}
           <span>{l === "fr" ? "Écrivez-moi ou appelez-moi directement." : "Write to me or call me directly."}</span>
         </p>
       </div>
       <dl className="contact-list">
-        <div>
+        <div data-reveal="fade">
           <dt>E-mail</dt>
           <dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd>
           <dd><CopyButton value={profile.email} name={l === "fr" ? "l’adresse e-mail" : "the email address"} /></dd>
         </div>
-        <div>
+        <div data-reveal="fade">
           <dt>{l === "fr" ? "Téléphone" : "Phone"}</dt>
           <dd><a href={`tel:${profile.phone.replaceAll(" ", "")}`}>{profile.phone}</a></dd>
           <dd><CopyButton value={profile.phone} name={l === "fr" ? "le numéro de téléphone" : "the phone number"} /></dd>
         </div>
-        <div>
+        <div data-reveal="fade">
           <dt>WhatsApp</dt>
           <dd><OutsideLink url={`https://wa.me/${profile.phone.replace(/\D/g, "")}`}>{l === "fr" ? "M’envoyer un message" : "Send me a message"}</OutsideLink></dd>
         </div>
-        <div>
+        <div data-reveal="fade">
           <dt>LinkedIn</dt>
           <dd><OutsideLink url={profile.linkedinUrl}>{profile.linkedinUrl.replace(/^https?:\/\/(www\.)?linkedin\.com\/|\/$/g, "")}</OutsideLink></dd>
         </div>

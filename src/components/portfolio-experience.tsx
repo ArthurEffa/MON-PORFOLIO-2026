@@ -63,8 +63,8 @@ export function Experience({ jobs, projects }: { jobs: TimelineItem[]; projects:
   if (!current) return null;
   return (
     <ol className="container jobs">
-      <li className="job-current"><CompanyLogo entry={current} /><div><JobTitle entry={current} /><p>{current.place}<span>{current.date}</span></p></div></li>
-      {others.map((entry) => <li key={entry.id}><CompanyLogo entry={entry} /><div><JobTitle entry={entry} /><p>{entry.place}<span>{entry.date}</span></p></div></li>)}
+      <li className="job-current" data-reveal="rise"><CompanyLogo entry={current} /><div><JobTitle entry={current} /><p>{current.place}<span>{current.date}</span></p></div></li>
+      {others.map((entry) => <li key={entry.id} data-reveal="rise"><CompanyLogo entry={entry} /><div><JobTitle entry={entry} /><p>{entry.place}<span>{entry.date}</span></p></div></li>)}
     </ol>
   );
 }
@@ -80,16 +80,15 @@ export function Training({ items }: { items: TrainingItem[] }) {
   const others = items.filter((item) => !item.photos?.length);
   return (
     <div className="home-training">
-      <div className="container"><h3>{l === "fr" ? "Je forme aussi les équipes à l’IA" : "I also train teams in AI"}</h3></div>
+      <div className="container"><h3 data-reveal="rise">{l === "fr" ? "Je forme aussi les équipes à l’IA" : "I also train teams in AI"}</h3></div>
       <div className="container shots">
         {[...shown, kribiSupport].map((item) => (
           <article key={item.id}>
             <PhotoCarousel photos={item.photos} />
-            <h4>{item.title.replaceAll(" · ", ", ")}</h4>
-            <p>{shortLine(item.id, item.text)[l]}</p>
+            <div data-reveal="rise"><h4>{item.title.replaceAll(" · ", ", ")}</h4><p>{shortLine(item.id, item.text)[l]}</p></div>
           </article>
         ))}
-        {others.length > 0 && <div className="training-others">{others.map((item) => <article key={item.id}><h4>{item.title.replaceAll(" · ", ", ")}</h4><p>{shortLine(item.id, item.text)[l]}</p></article>)}</div>}
+        {others.length > 0 && <div className="training-others">{others.map((item) => <article key={item.id} data-reveal="rise"><h4>{item.title.replaceAll(" · ", ", ")}</h4><p>{shortLine(item.id, item.text)[l]}</p></article>)}</div>}
       </div>
     </div>
   );

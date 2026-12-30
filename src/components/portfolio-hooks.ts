@@ -31,38 +31,43 @@ export function useCurrentSection(ids: readonly string[]) {
   return current;
 }
 
-const easeOut = "cubic-bezier(0.23, 1, 0.32, 1)";
-type Entrance = { frames: Keyframe[]; duration: number; delay: number };
-const rise: Entrance = { frames: [{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }], duration: 700, delay: 0 };
+const easeSoft = "cubic-bezier(0.22, 0.7, 0.2, 1)";
+type Entrance = { frames: Keyframe[]; duration: number };
+const rise: Entrance = { frames: [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], duration: 900 };
 const entrances: Record<string, Entrance> = {
-  image: { frames: [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }], duration: 900, delay: 0 },
-  bar: { frames: [{ transform: "scaleX(0)" }, { transform: "none" }], duration: 1200, delay: 250 },
+  image: { frames: [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }], duration: 1100 },
+  fade: { frames: [{ opacity: 0 }, { opacity: 1 }], duration: 900 },
 };
 
-// Blocks below the fold arrive as they are reached. They stay visible in the markup, so
-// nothing is lost when scripts fail or while the page is still hydrating.
+// Blocks below the fold wait on their first frame and play once they are well inside the screen.
+// They are visible in the markup, so nothing is lost when scripts fail.
 export function useReveal() {
   const pathname = useRouterState({ select: (state) => state.resolvedLocation?.pathname });
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const limit = window.innerHeight;
+    const waiting = new Map<Element, Animation>();
     const observer = new IntersectionObserver((entries) => {
       const arriving = entries.filter((entry) => entry.isIntersecting);
-      for (const [index, entry] of arriving.entries()) {
-        observer.unobserve(entry.target);
-        const entrance = entrances[entry.target.getAttribute("data-reveal") ?? ""] ?? rise;
-        entry.target.animate(entrance.frames, {
-          duration: entrance.duration,
-          delay: entrance.delay + Math.min(index, 5) * 70,
-          easing: easeOut,
-          fill: "backwards",
-        });
+      for (const [index, { target }] of arriving.entries()) {
+        observer.unobserve(target);
+        const animation = waiting.get(target);
+        animation?.effect?.updateTiming({ delay: Math.min(index, 5) * 80 });
+        animation?.play();
       }
-    });
+    }, { rootMargin: "0px 0px -12% 0px" });
+    const limit = window.innerHeight;
     for (const block of document.querySelectorAll("[data-reveal]")) {
-      if (block.getBoundingClientRect().top > limit) observer.observe(block);
+      if (block.getBoundingClientRect().top <= limit) continue;
+      const { frames, duration } = entrances[block.getAttribute("data-reveal") ?? ""] ?? rise;
+      const animation = block.animate(frames, { duration, easing: easeSoft, fill: "backwards" });
+      animation.pause();
+      waiting.set(block, animation);
+      observer.observe(block);
     }
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      for (const animation of waiting.values()) animation.cancel();
+    };
   }, [pathname]);
 }
