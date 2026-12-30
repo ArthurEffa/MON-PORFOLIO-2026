@@ -2,11 +2,9 @@ import { describe, it, expect } from "vitest";
 import {
   projects,
   expertise,
-  filterProjects,
   isAI,
   isFeatured,
   projectCover,
-  projectFilters,
   timeline,
   timelineDate,
   training,
@@ -88,12 +86,6 @@ describe("Portfolio content rules", () => {
   });
   it("describes each project with at most three actions", () => {
     for (const p of projects) expect(p.actions.length).toBeLessThanOrEqual(3);
-  });
-  it("offers the four project filters and falls back to every project", () => {
-    expect(projectFilters.map((f) => f.id)).toEqual(["ia", "logiciel", "pilotage", "si"]);
-    expect(filterProjects(projects, "pilotage").map((p) => p.id)).toEqual(["minerva-hq", "droo-vtc", "parlym-stocks"]);
-    expect(filterProjects(projects, "unknown")).toEqual(projects);
-    expect(filterProjects(projects, undefined)).toHaveLength(9);
   });
   it("links each experience to an existing project only", () => {
     for (const item of timeline) {

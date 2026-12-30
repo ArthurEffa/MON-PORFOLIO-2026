@@ -35,7 +35,7 @@ function CaseStudy() {
     <main id="top">
       <article>
         <header className="container case-head">
-          <Link to="/realisations" search={(s) => s} className="back-link">← {l === "fr" ? "Tous les projets" : "All projects"}</Link>
+          <Link to="/" hash="projets" search={(s) => s} className="back-link">← {l === "fr" ? "Tous les projets" : "All projects"}</Link>
           <h1>{p.name}</h1>
           <p className="case-lead">{p.subtitle[l]}</p>
           <dl className="case-meta">

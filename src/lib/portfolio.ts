@@ -90,18 +90,6 @@ export const isAI = (project: Project) => project.tags.includes("ia");
 // The consulting agents have no image to show and give their place to Sentinelle Uptime.
 export const isFeatured = (project: Project) =>
   project.id === "sentinelle-uptime" || (project.featured === true && project.id !== "agents-business-plans");
-// The filters of the projects page, in display order.
-export const projectFilters = [
-  { id: "ia", label: c("IA", "AI") },
-  { id: "logiciel", label: c("Logiciel", "Software") },
-  { id: "pilotage", label: c("Pilotage", "Leadership") },
-  { id: "si", label: c("Systèmes d’information", "Information systems") },
-];
-export function filterProjects(items: Project[], filter: string | undefined): Project[] {
-  return projectFilters.some((entry) => entry.id === filter)
-    ? items.filter((project) => filter !== undefined && project.tags.includes(filter))
-    : items;
-}
 // The main visual of a project. A row without a linked image uses the screenshot kept in the code.
 export const projectCover = (project: Project) =>
   project.photo ?? project.photos?.[0] ?? projects.find((item) => item.id === project.id)?.photo;

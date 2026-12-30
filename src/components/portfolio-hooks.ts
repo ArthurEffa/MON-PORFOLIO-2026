@@ -12,6 +12,25 @@ export function useHydrated() {
   return ready;
 }
 
+// The section in the middle of the screen, so that the menu can point at it.
+export function useCurrentSection(ids: readonly string[]) {
+  const pathname = useRouterState({ select: (state) => state.resolvedLocation?.pathname });
+  const [current, setCurrent] = useState<string>();
+  useEffect(() => {
+    setCurrent(undefined);
+    if (pathname !== "/") return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) setCurrent((id) => (isIntersecting ? target.id : id === target.id ? undefined : id));
+    }, { rootMargin: "-55% 0px -45% 0px" });
+    for (const id of ids) {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    }
+    return () => observer.disconnect();
+  }, [pathname, ids]);
+  return current;
+}
+
 const easeOut = "cubic-bezier(0.23, 1, 0.32, 1)";
 type Entrance = { frames: Keyframe[]; duration: number; delay: number };
 const rise: Entrance = { frames: [{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }], duration: 700, delay: 0 };
