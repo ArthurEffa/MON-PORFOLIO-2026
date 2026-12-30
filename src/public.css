@@ -83,7 +83,10 @@ body:has(.site) { background: #fff; }
   display: flex;
   align-items: center;
   gap: 8px;
-  & > a:not(.button) { padding: 10px 14px; font-weight: 500; border-radius: var(--radius); transition: background-color 0.2s ease; }
+  /* Under the mouse, the links look like the other buttons. */
+  & > a:not(.button) { padding: 10px 14px; font-weight: 500; }
+  & > :is(a:not(.button), .lang-switch) { border-radius: var(--radius); transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--ease); }
+  & > :is(a:not(.button), .lang-switch):active { transform: scale(0.97); }
   & > a[aria-current="location"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; text-decoration-color: var(--primary); }
 }
 .lang-switch {
@@ -305,13 +308,13 @@ html:has(.site) { scroll-padding-top: 71px; }
   & .skill-block > h3, & .diplomas h3 { font-size: clamp(28px, 3vw, 42px); line-height: 1.1; }
   & .diplomas { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: clamp(32px, 6vw, 96px); }
   & .diplomas > img { width: 100%; height: auto; aspect-ratio: 0.92; object-fit: cover; object-position: 50% 0; }
-  & .diplomas ul { margin-top: clamp(24px, 2.6vw, 36px); }
-  & .diplomas li { display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: center; gap: 24px; padding-block: 20px; }
-  & .school-logo { display: grid; place-items: center; }
   /* The graduation photo stands behind the next section: its last 96 of 1134 pixels, the hands and the trophy, go over the edge. */
   & .diplomas:has(> .cutout) { align-items: end; & > div { padding-bottom: 40px; } }
   & .diplomas > .cutout { --photo: clamp(460px, 43vw, 620px); position: relative; z-index: 1; justify-self: center; width: auto; max-width: 100%; height: var(--photo); aspect-ratio: 656 / 1134; object-fit: contain; }
   &:has(> .diplomas:last-child > .cutout) { padding-bottom: 0; & .cutout { margin-bottom: calc(var(--photo) * -96 / 1134); } }
+  & .diplomas ul { margin-top: clamp(24px, 2.6vw, 36px); }
+  & .diplomas li { display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: center; gap: 24px; padding-block: 20px; }
+  & .school-logo { display: grid; place-items: center; }
   & .school-logo img { width: 60px; height: 60px; object-fit: contain; }
 }
 
@@ -429,7 +432,7 @@ html:has(.site) { scroll-padding-top: 71px; }
   .site .button:hover svg, .site .text-arrow:hover svg { transform: translateX(4px); }
   .site .button:has(.lucide-download):hover svg, .site .cv-rows a:hover svg { transform: translateY(3px); }
   .site .outside-link:hover svg { transform: translate(2px, -2px); }
-  .site .top-links > a:not(.button):hover { background: var(--secondary); }
+  .site .top-links > :is(a:not(.button), .lang-switch):hover { background: var(--primary); color: #fff; text-decoration-color: currentColor; & span { color: inherit; } }
   .site .cv-rows a:hover { color: var(--sky); }
   .site .shots > li:hover .project-media img { transform: scale(1.03); }
   .site .shots > li:hover h3 a { color: var(--primary); }
@@ -525,11 +528,11 @@ html:has(.site) { scroll-padding-top: 71px; }
     & .skill-grid li { padding-top: 14px; }
     & .skill-block, & .diplomas { margin-top: 56px; }
     & .skill-block > h3, & .diplomas h3 { font-size: 22px; }
+    & .diplomas:has(> .cutout) { gap: 12px; & > div { padding-bottom: 0; } }
+    & .diplomas > .cutout { --photo: 410px; }
     & .diplomas ul { margin-top: 18px; }
     & .diplomas li { grid-template-columns: 44px minmax(0, 1fr); gap: 16px; padding-block: 14px; }
     & .school-logo img { width: 44px; height: 44px; }
-    & .diplomas:has(> .cutout) { gap: 12px; & > div { padding-bottom: 0; } }
-    & .diplomas > .cutout { --photo: 410px; }
     & .school-logo svg { width: 28px; height: 28px; }
   }
   .site .closing { & > .container { padding-block: 56px 32px; } & h2 + p { margin-top: 12px; font-size: 16px; } }
