@@ -42,6 +42,28 @@ const entrances: Record<string, Entrance> = {
   each: { frames: [{ opacity: 0, transform: "translateY(10px) scale(0.9)" }, { opacity: 1, transform: "none" }], duration: 450 },
 };
 
+// The first child lands, everything holds still for a moment, then the second comes out from its side:
+// from above, from the left or from the right, as they are laid out.
+const hold = 200;
+const land: Entrance = { frames: [{ opacity: 0, transform: "scale(0.96)" }, { opacity: 1, transform: "none" }], duration: 350 };
+function comeFrom(first: Element, second: Element): Entrance {
+  const from = first.getBoundingClientRect();
+  const to = second.getBoundingClientRect();
+  const start = from.bottom <= to.top + 1 ? "translateY(-10px)" : `translateX(${from.left < to.left ? -12 : 12}px)`;
+  return { frames: [{ opacity: 0, transform: start }, { opacity: 1, transform: "none" }], duration: 500 };
+}
+
+// What moves in a block, when each part starts, and the gap with the same part of the previous block.
+type Part = { element: Element; entrance: Entrance; delay: number; gap: number };
+function parts(block: Element): Part[] {
+  const kind = block.getAttribute("data-reveal") ?? "";
+  const [first, second] = block.children;
+  if (kind === "follow" && first && second) return [{ element: first, entrance: land, delay: 0, gap: 0 }, { element: second, entrance: comeFrom(first, second), delay: land.duration + hold, gap: 30 }];
+  const entrance = entrances[kind] ?? rise;
+  if (kind === "each") return [...block.children].map((element, step) => ({ element, entrance, delay: 200 + step * 50, gap: 40 }));
+  return [{ element: block, entrance, delay: 0, gap: 40 }];
+}
+
 // Blocks below the fold wait on their first frame and play just before they enter the screen, so a quick scroll does not land on an empty page.
 // They are visible in the markup, so nothing is lost when scripts fail.
 export function useReveal() {
@@ -49,15 +71,13 @@ export function useReveal() {
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const waiting = new Map<Element, Animation[]>();
+    const waiting = new Map<Element, { animation: Animation; delay: number; gap: number }[]>();
     const observer = new IntersectionObserver((entries) => {
       const arriving = entries.filter((entry) => entry.isIntersecting);
       for (const [index, { target }] of arriving.entries()) {
         observer.unobserve(target);
-        const animations = waiting.get(target) ?? [];
-        const lead = Math.min(index, 5) * 40 + (animations.length > 1 ? 200 : 0);
-        for (const [step, animation] of animations.entries()) {
-          animation.effect?.updateTiming({ delay: lead + step * 50 });
+        for (const { animation, delay, gap } of waiting.get(target) ?? []) {
+          animation.effect?.updateTiming({ delay: delay + Math.min(index, 5) * gap });
           animation.play();
         }
       }
@@ -65,18 +85,16 @@ export function useReveal() {
     const limit = window.innerHeight;
     for (const block of document.querySelectorAll("[data-reveal]")) {
       if (block.getBoundingClientRect().top <= limit) continue;
-      const kind = block.getAttribute("data-reveal") ?? "";
-      const { frames, duration } = entrances[kind] ?? rise;
-      waiting.set(block, (kind === "each" ? [...block.children] : [block]).map((element) => {
-        const animation = element.animate(frames, { duration, easing: easeSoft, fill: "backwards" });
+      waiting.set(block, parts(block).map(({ element, entrance, delay, gap }) => {
+        const animation = element.animate(entrance.frames, { duration: entrance.duration, easing: easeSoft, fill: "backwards" });
         animation.pause();
-        return animation;
+        return { animation, delay, gap };
       }));
       observer.observe(block);
     }
     return () => {
       observer.disconnect();
-      for (const animation of [...waiting.values()].flat()) animation.cancel();
+      for (const { animation } of [...waiting.values()].flat()) animation.cancel();
     };
   }, [pathname]);
 }

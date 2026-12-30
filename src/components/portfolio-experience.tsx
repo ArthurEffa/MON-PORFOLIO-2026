@@ -63,8 +63,8 @@ export function Experience({ jobs, projects }: { jobs: TimelineItem[]; projects:
   if (!current) return null;
   return (
     <ol className="container jobs">
-      <li className="job-current" data-reveal="rise"><CompanyLogo entry={current} /><div><JobTitle entry={current} /><p>{current.place}<span>{current.date}</span></p></div></li>
-      {others.map((entry) => <li key={entry.id} data-reveal="rise"><CompanyLogo entry={entry} /><div><JobTitle entry={entry} /><p>{entry.place}<span>{entry.date}</span></p></div></li>)}
+      <li className="job-current" data-reveal="follow"><CompanyLogo entry={current} /><div><JobTitle entry={current} /><p>{current.place}<span>{current.date}</span></p></div></li>
+      {others.map((entry) => <li key={entry.id} data-reveal="follow"><CompanyLogo entry={entry} /><div><JobTitle entry={entry} /><p>{entry.place}<span>{entry.date}</span></p></div></li>)}
     </ol>
   );
 }
