@@ -41,18 +41,7 @@ body:has(.site) { background: #e9edf3; }
   & .button:active { transform: scale(0.97); }
   & .button svg, & .text-arrow svg { transition: transform 0.2s var(--ease); }
   & :focus-visible { outline: 3px solid var(--primary); }
-  & .ledger :focus-visible { outline-color: var(--sky); }
-}
-
-/* Dark sections: the uneven columns, rows and double rule of an account book. */
-.site .ledger {
-  --c: rgb(140 196 255 / 0.09);
-  background-color: var(--night);
-  background-image:
-    linear-gradient(90deg, transparent 8%, var(--c) 8% calc(8% + 1px), transparent calc(8% + 1px) 46%, var(--c) 46% calc(46% + 1px), transparent calc(46% + 1px) 54%, var(--c) 54% calc(54% + 1px), transparent calc(54% + 1px) 78%, var(--c) 78% calc(78% + 1px), transparent calc(78% + 1px) 92%, var(--c) 92% calc(92% + 1px), transparent calc(92% + 1px)),
-    repeating-linear-gradient(180deg, transparent 0 55px, var(--c) 55px 56px, transparent 56px 111px, var(--c) 111px 112px, transparent 112px 223px, var(--c) 223px 224px, transparent 224px 228px, var(--c) 228px 229px, transparent 229px 280px);
-  color: #fff;
-  & p { color: var(--on-night); }
+  & .closing :focus-visible { outline-color: var(--sky); }
 }
 
 .site .todo, .menu-panel .todo {
@@ -357,34 +346,19 @@ html:has(.site) { scroll-padding-top: 71px; }
 }
 
 /* Closing contact block and footer */
-.site .closing > div {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: clamp(48px, 7vw, 112px);
-  padding-block: clamp(64px, 9vw, 128px);
-  & h2 + p { margin-top: 20px; font-size: 19px; }
-  & h3 { font-size: 24px; }
+.site .closing {
+  background: var(--night); color: #fff;
+  & > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 96px); padding-block: clamp(64px, 8vw, 112px); }
+  & h2 + p { max-width: 40ch; margin-top: 20px; color: var(--on-night); font-size: 19px; line-height: 1.5; & span { display: block; text-wrap: balance; } }
+  & h3 { margin-top: 40px; font-size: 24px; }
 }
-.site .contact-lines {
-  align-self: end;
-  & li { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 64px; border-top: 1px solid rgb(140 196 255 / 0.25); }
-  & span { color: var(--on-night); }
-  & a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 600; }
-}
-.site .copy-email { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; font-weight: 500; cursor: pointer; & svg { color: var(--sky); } }
-.site .closing-email {
-  display: inline-block;
-  margin-top: 32px;
-  padding-block: 8px;
-  color: var(--sky);
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(19px, 2.5vw, 36px);
-  letter-spacing: -0.03em;
-  overflow-wrap: anywhere;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 8px;
+.site .contact-list {
+  & > div { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; min-height: 84px; padding-block: 12px; border-bottom: 1px solid rgb(140 196 255 / 0.25); }
+  & > div:first-child { border-top: 1px solid rgb(140 196 255 / 0.25); }
+  & dt { color: var(--on-night); font-size: 16px; }
+  & dd > a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-family: var(--font-display); font-size: clamp(19px, 1.8vw, 25px); font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; text-decoration: underline transparent 1px; text-underline-offset: 6px; transition: color 0.2s ease, text-decoration-color 0.2s ease; }
+  & svg { flex: none; color: var(--sky); }
+  & .copy-button { display: inline-flex; align-items: center; gap: 8px; min-width: 88px; min-height: 44px; font-size: 16px; font-weight: 500; cursor: pointer; }
 }
 .site .cv-rows {
   margin-top: 16px;
@@ -413,6 +387,7 @@ html:has(.site) { scroll-padding-top: 71px; }
   .site .project-tiles li:hover {
     --tile: var(--night-tile); --dark-logo: brightness(0) invert(1); --edge: var(--night-tile); --title: var(--sky); --border: rgb(140 196 255 / 0.22); --muted-foreground: var(--on-night); --foreground: #fff;
   }
+  .site .contact-list dd > a:hover, .site .copy-button:hover { color: var(--sky); text-decoration-color: currentColor; }
   .site .job-lines h3 a:hover { color: var(--primary); text-decoration-color: currentColor; }
 }
 
@@ -465,3 +440,4 @@ html:has(.site) { scroll-padding-top: 71px; }
     & .job-panel a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; color: var(--primary); font-weight: 600; text-decoration: underline 1px; text-underline-offset: 5px; }
   }
 }
+@media (max-width: 600px) { .site .contact-list > div { grid-template-columns: minmax(0, 1fr) auto; & dt { grid-column: 1; } & dd:first-of-type { grid-column: 1; } & dd + dd { grid-area: 1 / 2 / 3 / 3; } } }

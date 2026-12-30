@@ -72,7 +72,7 @@ function LanguageButton() {
 }
 
 // The slanted arrow is the usual sign for a link that leaves the site.
-function LinkedinLink({ url, children = "LinkedIn" }: { url: string; children?: ReactNode }) {
+function OutsideLink({ url, children = "LinkedIn" }: { url: string; children?: ReactNode }) {
   const l = useLang();
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" className="outside-link">
@@ -96,7 +96,7 @@ export function Header() {
         <Link to="/" search={(p) => p} className="top-name" aria-label={l === "fr" ? `${profile.name}, accueil` : `${profile.name}, home`}>{profile.name}</Link>
         <nav className="top-links" aria-label={l === "fr" ? "Navigation principale" : "Main navigation"}>
           {navigation.map((n) => <SectionLink key={n.id} section={n.id} current={current === n.id}>{n[l]}</SectionLink>)}
-          <LinkedinLink url={profile.linkedinUrl} />
+          <OutsideLink url={profile.linkedinUrl} />
           <LanguageButton />
           <CvButton variant="primary" />
         </nav>
@@ -112,7 +112,7 @@ export function Header() {
             <div className="menu-tools">
               {availableCvs(profile).length > 0 && <SheetClose asChild><SectionLink section="contact" className="button">{l === "fr" ? "Télécharger mon CV" : "Download my CV"}<Download size={18} aria-hidden="true" /></SectionLink></SheetClose>}
               <LanguageButton />
-              <LinkedinLink url={profile.linkedinUrl} />
+              <OutsideLink url={profile.linkedinUrl} />
             </div>
           </SheetContent>
         </Sheet>
@@ -129,7 +129,7 @@ export function Footer() {
     <footer className="bottom-bar">
       <div className="container">
         <p>{profile.fullName}, {profile.location[l]}. © 2026</p>
-        <LinkedinLink url={profile.linkedinUrl} />
+        <OutsideLink url={profile.linkedinUrl} />
         <a href="#top">{l === "fr" ? "Haut de page" : "Back to top"}</a>
       </div>
     </footer>
@@ -162,16 +162,22 @@ export function ProjectLines({ items }: { items: Project[] }) {
     </ul>
   );
 }
-function CopyEmail({ email }: { email: string }) {
+// The word stays the same width while it changes, so the row does not move.
+function CopyButton({ value, name }: { value: string; name: string }) {
   const l = useLang();
   const [state, setState] = useState<"ready" | "copied" | "failed">("ready");
   const labels = {
-    ready: l === "fr" ? "Copier l’adresse" : "Copy address",
-    copied: l === "fr" ? "Adresse copiée" : "Address copied",
-    failed: l === "fr" ? "Copie impossible, sélectionnez l’adresse" : "Copy failed, please select the address",
+    ready: l === "fr" ? "Copier" : "Copy",
+    copied: l === "fr" ? "Copié" : "Copied",
+    failed: l === "fr" ? "Échec" : "Failed",
   };
-  const copy = () => navigator.clipboard.writeText(email).then(() => setState("copied"), () => setState("failed"));
-  return <button type="button" className="copy-email" onClick={copy}>{state === "copied" ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}<span role="status">{labels[state]}</span></button>;
+  const copy = () => navigator.clipboard.writeText(value).then(() => setState("copied"), () => setState("failed"));
+  return (
+    <button type="button" className="copy-button" onClick={copy} onBlur={() => setState("ready")}>
+      {state === "copied" ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+      <span role="status">{labels[state]}</span><span className="sr-only"> {name}</span>
+    </button>
+  );
 }
 
 export function ContactBanner() {
@@ -180,19 +186,36 @@ export function ContactBanner() {
   const profile = data.profile;
   const cvs = availableCvs(profile);
   return (
-    <section id="contact" className="closing ledger" aria-labelledby="contact-title">
+    <section id="contact" className="closing" aria-labelledby="contact-title">
       <div className="container">
-        <div data-reveal="rise">
-          <h2 id="contact-title">{l === "fr" ? "Parlons de votre prochain recrutement." : "Let’s talk about your next hire."}</h2>
-          <p>{profile.contactIntro[l]}</p>
-          <a href={`mailto:${profile.email}`} className="closing-email">{profile.email}</a>
-          <CopyEmail email={profile.email} />
+        <div>
+          <h2 id="contact-title">Contact</h2>
+          <p>
+            <span>{l === "fr" ? "Vous recrutez un ingénieur logiciel spécialisé en IA ?" : "Hiring a software engineer who specialises in AI?"}</span>{" "}
+            <span>{l === "fr" ? "Écrivez-moi ou appelez-moi directement." : "Write to me or call me directly."}</span>
+          </p>
         </div>
-        <div className="contact-lines" data-reveal="rise">
-          <ul>
-            <li><span>LinkedIn</span><LinkedinLink url={profile.linkedinUrl}>arthur-effa</LinkedinLink></li>
-            <li><span>{l === "fr" ? "Téléphone" : "Phone"}</span><a href={`tel:${profile.phone.replaceAll(" ", "")}`}>{profile.phone}</a></li>
-          </ul>
+        <div>
+          <dl className="contact-list">
+            <div>
+              <dt>E-mail</dt>
+              <dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd>
+              <dd><CopyButton value={profile.email} name={l === "fr" ? "l’adresse e-mail" : "the email address"} /></dd>
+            </div>
+            <div>
+              <dt>{l === "fr" ? "Téléphone" : "Phone"}</dt>
+              <dd><a href={`tel:${profile.phone.replaceAll(" ", "")}`}>{profile.phone}</a></dd>
+              <dd><CopyButton value={profile.phone} name={l === "fr" ? "le numéro de téléphone" : "the phone number"} /></dd>
+            </div>
+            <div>
+              <dt>WhatsApp</dt>
+              <dd><OutsideLink url={`https://wa.me/${profile.phone.replace(/\D/g, "")}`}>{l === "fr" ? "M’envoyer un message" : "Send me a message"}</OutsideLink></dd>
+            </div>
+            <div>
+              <dt>LinkedIn</dt>
+              <dd><OutsideLink url={profile.linkedinUrl}>{profile.linkedinUrl.replace(/^https?:\/\/(www\.)?linkedin\.com\/|\/$/g, "")}</OutsideLink></dd>
+            </div>
+          </dl>
           {cvs.length > 0 && <>
             <h3>{l === "fr" ? "Choisissez le CV selon le poste" : "Pick the CV for the role"}</h3>
             <ul className="cv-rows">
