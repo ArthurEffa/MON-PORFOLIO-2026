@@ -1,9 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Minus, Plus } from "lucide-react";
-import { useState, type MouseEvent } from "react";
-import { flushSync } from "react-dom";
+import type { MouseEvent } from "react";
 import { ToComplete } from "@/components/portfolio-media";
-import { useLang } from "@/components/portfolio-hooks";
+import { useLang, useOpenRow } from "@/components/portfolio-hooks";
 import { projectCover, type Project } from "@/lib/portfolio";
 import { projectTechnologies } from "@/lib/technologies";
 
@@ -80,14 +79,8 @@ function ProjectRow({ project, open, onToggle }: { project: Project; open: boole
   );
 }
 
-// One project open at a time. The row that was tapped stays under the finger while the other one closes.
 function ProjectRows({ items }: { items: Project[] }) {
-  const [openId, setOpenId] = useState(items[0]?.id);
-  const toggle = (id: string, button: HTMLElement) => {
-    const before = button.getBoundingClientRect().top;
-    flushSync(() => setOpenId((current) => (current === id ? undefined : id)));
-    window.scrollBy({ top: button.getBoundingClientRect().top - before, behavior: "instant" });
-  };
+  const { openId, toggle } = useOpenRow(items[0]?.id);
   return (
     <ol className="container project-rows">
       {items.map((project) => <ProjectRow key={project.id} project={project} open={project.id === openId} onToggle={(event) => toggle(project.id, event.currentTarget)} />)}

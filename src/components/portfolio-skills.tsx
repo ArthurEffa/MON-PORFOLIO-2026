@@ -8,6 +8,7 @@ export function Skills({ content }: { content: PortfolioContent }) {
   const l = useLang();
   const { profile, settings } = content;
   const lead = profile.aboutWork[1];
+  const photo = content.soutenancePhoto;
   const extras = settings.sections.complementary ? content.complementary : [];
   return (
     <section id="competences" className="home-skills" aria-labelledby="skills-title">
@@ -18,7 +19,10 @@ export function Skills({ content }: { content: PortfolioContent }) {
       </div>
       <div className="container skill-block">
         <h3>{l === "fr" ? "Diplômes" : "Education"}</h3>
-        <ul className="skill-grid">{content.education.map((item) => <li key={item.id}><h4>{item.title[l]}</h4><SchoolName name={item.school} /><p className="skill-tools">{item.year}</p></li>)}</ul>
+        <div className="diplomas">
+          {photo && <img src={photo.url} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" />}
+          <ul>{content.education.map((item) => <li key={item.id}><h4>{item.title[l]}</h4><SchoolName name={item.school} /><p className="skill-tools">{item.year}</p></li>)}</ul>
+        </div>
       </div>
       <div className="container skill-block">
         <h3>{l === "fr" ? "Langues" : "Languages"}</h3>
