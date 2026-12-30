@@ -2,6 +2,7 @@ import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/components/portfolio-hooks";
 import type { PhotoItem } from "@/lib/portfolio-content";
+import { photoSource } from "@/lib/photo-source";
 
 // Photos of one event that move on by themselves. The line of the current photo fills up, and the next one comes when it is full.
 export function PhotoCarousel({ photos }: { photos: PhotoItem[] }) {
@@ -51,8 +52,8 @@ export function PhotoCarousel({ photos }: { photos: PhotoItem[] }) {
         onTouchCancel={() => setHeld(false)}
         onScroll={({ currentTarget }) => setCurrent(Math.round(currentTarget.scrollLeft / currentTarget.clientWidth) % count)}
       >
-        {photos.map((photo) => <img key={photo.url} src={photo.url} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" />)}
-        {count > 1 && first && <img src={first.url} alt="" width={first.width} height={first.height} loading="lazy" />}
+        {photos.map((photo) => <img key={photo.url} src={photoSource(photo)} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" />)}
+        {count > 1 && first && <img src={photoSource(first)} alt="" width={first.width} height={first.height} loading="lazy" />}
       </div>
       <div className="photo-controls">
         {count > 1 && photos.map((photo, index) => (

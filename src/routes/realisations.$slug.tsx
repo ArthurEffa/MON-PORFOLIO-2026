@@ -6,6 +6,7 @@ import { PublicError, PublicNotFound } from "@/components/public-state";
 import { portfolioQueryOptions } from "@/lib/portfolio-query";
 import { c, langOf, meta, projectCover } from "@/lib/portfolio";
 import { contributions, noCapture, roles, shortLine } from "@/lib/portfolio-short";
+import { photoSource } from "@/lib/photo-source";
 import { projectTechnologies } from "@/lib/technologies";
 
 export const Route = createFileRoute("/realisations/$slug")({
@@ -50,7 +51,7 @@ function CaseStudy() {
           </div>}
           {!cover && !noCapture.has(p.id) && <ToComplete>{l === "fr" ? "une capture ou un schéma de ce projet." : "a screenshot or diagram of this project."}</ToComplete>}
         </header>
-        {cover && <figure className="case-cover"><img src={cover.url} alt={cover.alt[l]} width={cover.width} height={cover.height} fetchPriority="high" /></figure>}
+        {cover && <figure className="case-cover"><img src={photoSource(cover)} alt={cover.alt[l]} width={cover.width} height={cover.height} fetchPriority="high" /></figure>}
 
         <div className="container case-body" data-cover={Boolean(cover)}>
           <dl>
@@ -66,7 +67,7 @@ function CaseStudy() {
             <section className="case-result"><h2>{l === "fr" ? "Résultat" : "Result"}</h2><p>{p.result[l]}</p></section>
           </div>
         </div>
-        {gallery.length > 0 && <div className="container shots case-gallery">{gallery.map((photo) => <figure key={photo.url}><img src={photo.url} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" /><figcaption>{photo.caption[l].replaceAll(" · ", ", ")}</figcaption></figure>)}</div>}
+        {gallery.length > 0 && <div className="container shots case-gallery">{gallery.map((photo) => <figure key={photo.url}><img src={photoSource(photo)} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" /><figcaption>{photo.caption[l].replaceAll(" · ", ", ")}</figcaption></figure>)}</div>}
       </article>
 
       {next && <nav className="container next-project" aria-labelledby="next-title">
