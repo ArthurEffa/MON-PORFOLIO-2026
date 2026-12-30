@@ -83,12 +83,12 @@ export function Training({ items }: { items: TrainingItem[] }) {
       <div className="container"><h3 data-reveal="rise">{l === "fr" ? "Je forme aussi les équipes à l’IA" : "I also train teams in AI"}</h3></div>
       <div className="container shots">
         {[...shown, kribiSupport].map((item) => (
-          <article key={item.id}>
+          <article key={item.id} data-reveal="photos">
             <PhotoCarousel photos={item.photos} />
-            <div data-reveal="rise"><h4>{item.title.replaceAll(" · ", ", ")}</h4><p>{shortLine(item.id, item.text)[l]}</p></div>
+            <div><h4>{item.title.replaceAll(" · ", ", ")}</h4><p>{shortLine(item.id, item.text)[l]}</p></div>
           </article>
         ))}
-        {others.length > 0 && <div className="training-others">{others.map((item) => <article key={item.id} data-reveal="rise"><h4>{item.title.replaceAll(" · ", ", ")}</h4><p>{shortLine(item.id, item.text)[l]}</p></article>)}</div>}
+        {others.length > 0 && <div className="training-others">{others.map((item) => <article key={item.id} data-reveal="fade"><h4>{item.title.replaceAll(" · ", ", ")}</h4><p>{shortLine(item.id, item.text)[l]}</p></article>)}</div>}
       </div>
     </div>
   );

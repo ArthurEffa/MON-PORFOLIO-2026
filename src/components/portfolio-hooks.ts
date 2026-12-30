@@ -70,6 +70,12 @@ function parts(block: Element): Part[] {
     const words = [...block.children].map((element) => ({ element, entrance: show, delay: draw.duration + hold, gap: 40 }));
     return [{ element: block, entrance: draw, delay: 0, gap: 15, pseudo: "::before" }, ...words];
   }
+  const [photo, controls] = first?.children ?? [];
+  if (kind === "photos" && photo && controls && second) {
+    // A training: as a project, its photo first, then the words come out from under it, with the lines of the slideshow.
+    const next = uncover.duration + hold;
+    return [{ element: photo, entrance: uncover, delay: 0, gap: 40 }, { element: controls, entrance: show, delay: next, gap: 40 }, { element: second, entrance: comeFrom(photo, second), delay: next, gap: 40 }];
+  }
   const [name, logos] = second?.children ?? [];
   if (kind === "capture" && first && name && logos) {
     const next = uncover.duration + hold;
@@ -78,6 +84,13 @@ function parts(block: Element): Part[] {
   }
   const entrance = entrances[kind] ?? rise;
   return [{ element: block, entrance, delay: 0, gap: 40 }];
+}
+
+// The first photo of a training is loaded before it is uncovered, so it never pops in halfway. A slow one is not waited for long.
+function ready(block: Element): Promise<unknown> | null {
+  const photo = block.getAttribute("data-reveal") === "photos" ? block.querySelector("img") : null;
+  if (!photo || photo.complete) return null;
+  return Promise.race([photo.decode().catch(() => null), new Promise((resolve) => { setTimeout(resolve, 1500); })]);
 }
 
 // Blocks below the fold wait on their first frame and play just before they enter the screen, so a quick scroll does not land on an empty page.
@@ -92,10 +105,15 @@ export function useReveal() {
       const arriving = entries.filter((entry) => entry.isIntersecting);
       for (const [index, { target }] of arriving.entries()) {
         observer.unobserve(target);
-        for (const { animation, delay, gap } of waiting.get(target) ?? []) {
-          animation.effect?.updateTiming({ delay: delay + Math.min(index, 5) * gap });
-          animation.play();
-        }
+        const play = () => {
+          for (const { animation, delay, gap } of waiting.get(target) ?? []) {
+            animation.effect?.updateTiming({ delay: delay + Math.min(index, 5) * gap });
+            animation.play();
+          }
+        };
+        const loading = ready(target);
+        if (loading) void loading.then(play);
+        else play();
       }
     }, { rootMargin: "0px 0px 10% 0px" });
     const limit = window.innerHeight;
@@ -111,6 +129,7 @@ export function useReveal() {
     return () => {
       observer.disconnect();
       for (const { animation } of [...waiting.values()].flat()) animation.cancel();
+      waiting.clear();
     };
   }, [pathname]);
 }

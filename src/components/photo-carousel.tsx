@@ -47,7 +47,6 @@ export function PhotoCarousel({ photos }: { photos: PhotoItem[] }) {
         ref={track}
         className="photo-track"
         data-from={from}
-        data-reveal="image"
         onPointerEnter={(event) => setHeld(event.pointerType === "mouse")}
         onPointerLeave={() => setHeld(false)}
         onTouchStart={(event) => { setHeld(true); touchStart.current = event.touches[0]?.clientX ?? null; }}
