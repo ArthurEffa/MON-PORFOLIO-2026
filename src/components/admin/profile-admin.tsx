@@ -40,10 +40,8 @@ export function ProfileAdmin({ content }: { content: PortfolioContent }) {
         </section>
         <section className="admin-panel">
           <h2>Pages du portfolio</h2>
-          <BilingualField label="Récit de Parcours · première phrase" value={draft.aboutIntro} textarea required onChange={(aboutIntro) => update({ aboutIntro })} />
           <BilingualField label="Phrase de contact" value={draft.contactIntro} textarea required onChange={(contactIntro) => update({ contactIntro })} />
           <BilingualField label="Contexte de contact" value={draft.contactContext} textarea required onChange={(contactContext) => update({ contactContext })} />
-          {draft.aboutWork.map((text, index) => <BilingualField key={index} label={`Récit de Parcours · paragraphe ${index + 1}`} value={text} textarea onChange={(value) => update({ aboutWork: draft.aboutWork.map((item, i) => i === index ? value : item) })} />)}
         </section>
         <section className="admin-panel">
           <h2>Chiffres clés de l’accueil</h2>

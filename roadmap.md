@@ -28,7 +28,7 @@
 
 ## Refonte recruteurs
 - [x] Corrections de contenu (mentions des CV, diplôme, dates, Droo, Garoua, chiffres)
-- [x] Quatre pages : Accueil, Projets, Parcours, Contact ; /a-propos redirige vers /parcours
+- [x] Une page d'accueil avec les sections Projets, Expérience, Compétences et Contact, et une page par projet
 - [x] Études de cas sur un modèle unique, cartes de projets, nouvelle typographie
 - [x] Administration : projet phare, « Le problème », dates FR/EN, projet lié
 - [x] Vérifications à 375, 768 et 1280 px

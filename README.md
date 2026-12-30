@@ -1,6 +1,6 @@
 # Portfolio 2026 · Arthur EFFA
 
-Portfolio bilingue (français / anglais) d'Arthur Junior EFFA Mekinda, ingénieur logiciel spécialisé en intelligence artificielle, à Douala. Il présente ses projets, son parcours et ses CV, et comprend un espace d'administration pour gérer le contenu sans toucher au code.
+Portfolio bilingue (français / anglais) d'Arthur Junior EFFA Mekinda, ingénieur logiciel spécialisé en intelligence artificielle. Il présente ses projets, son expérience, ses compétences et ses contacts, et comprend un espace d'administration pour gérer le contenu sans toucher au code.
 
 **Site en ligne :** [arthureffa.lovable.app](https://arthureffa.lovable.app) · **LinkedIn :** [arthur-effa](https://www.linkedin.com/in/arthur-effa/)
 
@@ -11,7 +11,7 @@ Portfolio bilingue (français / anglais) d'Arthur Junior EFFA Mekinda, ingénieu
 | [Minerva HQ](https://hq.minervax.co) | Workspace IA d'un SaaS de gestion financière | 2026 |
 | [Safewings Gestock](https://gestock.saas.safewings-insur.cm/login) | SaaS multi-tenant pour courtiers en assurance de la zone CIMA, avec agents IA | 2026 |
 | Agents IA pour le consulting | Production de business plans ramenée de trois jours à une demi-journée | 2025 |
-| [Droo Mobility](https://droomobility.co) | Application mobile de VTC : conception et pilotage d'une équipe de cinq personnes | 2026 |
+| [Droo Mobility](https://droomobility.co) | Application mobile de VTC : conception et pilotage de l'équipe | 2026 |
 | [Sentinelle Uptime](https://sentinelleuptime.lovable.app) | Supervision proactive des services | 2026 |
 | Digital Twin Assistant | Assistants IA pour les opérations du Port Autonome de Kribi | 2024 |
 | Collecte & ventilation des recettes | API REST documentée, avec gestion des accès | 2025 |
@@ -21,9 +21,8 @@ Portfolio bilingue (français / anglais) d'Arthur Junior EFFA Mekinda, ingénieu
 ## Fonctionnalités
 
 **Site public**
-- Pages Accueil, Projets, Parcours et Contact, avec une étude de cas par projet
-- Filtres des projets (IA, logiciel, pilotage, systèmes d'information) et langue conservés dans l'URL : `?filter=ia`, `?lang=en`
-- CV à télécharger et galerie photo
+- Une page d'accueil avec les sections Projets, Expérience, Compétences et Contact, et une page par projet
+- Langue conservée dans l'URL : `?lang=en`
 
 **Administration** (`/admin`, réservée au propriétaire)
 - Gestion du profil, des expériences, projets, compétences, formations, contenus complémentaires, médias et paramètres

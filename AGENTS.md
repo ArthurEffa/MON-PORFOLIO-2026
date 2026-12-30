@@ -48,6 +48,6 @@ Common findings:
 
 ## Portfolio architecture
 - `src/lib/portfolio-content.ts` is the shared content contract. Public pages read Lovable Cloud through `getPublicPortfolio`, with `portfolio.ts` and `portfolio-career.ts` as fallback content; admin writes use server-checked `createServerFn` handlers and `user_roles`. Keep private `portfolio-media` files behind `/api/media/$id` with its published-row check, and shared presentation in `src/components/portfolio.tsx`.
-- The public site is one home page with the sections `#projets`, `#experience`, `#competences` and `#contact`, plus one page per project. `/realisations`, `/parcours`, `/a-propos` and `/contact` only redirect to their section.
+- The public site is one home page with the sections `#projets`, `#experience`, `#competences` and `#contact`, plus one page per project.
 - Serve the original CVs using Lovable Asset pointers; show a marked placeholder, never a generated image, until the owner supplies authentic project media.
 - Add content fields to the JSON `data` of a row as optional keys, because the published site reads the same database with its previous code.

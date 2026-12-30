@@ -166,6 +166,7 @@ export type ProfileContent = {
   role: Copy;
   intro: Copy;
   proof?: Copy | undefined;
+  // Kept because the published site still reads them; no longer shown or edited here.
   aboutIntro: Copy;
   aboutWork: Copy[];
   contactIntro: Copy;

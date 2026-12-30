@@ -11,12 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/_admin'
-import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as AccesRefuseRouteImport } from './routes/acces-refuse'
 import { Route as ConnexionAdminRouteImport } from './routes/connexion-admin'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as ParcoursRouteImport } from './routes/parcours'
-import { Route as RealisationsIndexRouteImport } from './routes/realisations.index'
 import { Route as RealisationsSlugRouteImport } from './routes/realisations.$slug'
 import { Route as AdminAdminIndexRouteImport } from './routes/_admin/admin.index'
 import { Route as AdminAdminModuleRouteImport } from './routes/_admin/admin.$module'
@@ -32,11 +28,6 @@ const AdminRoute = AdminRouteImport.update({
   id: '/_admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AProposRoute = AProposRouteImport.update({
-  id: '/a-propos',
-  path: '/a-propos',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AccesRefuseRoute = AccesRefuseRouteImport.update({
   id: '/acces-refuse',
   path: '/acces-refuse',
@@ -45,21 +36,6 @@ const AccesRefuseRoute = AccesRefuseRouteImport.update({
 const ConnexionAdminRoute = ConnexionAdminRouteImport.update({
   id: '/connexion-admin',
   path: '/connexion-admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ParcoursRoute = ParcoursRouteImport.update({
-  id: '/parcours',
-  path: '/parcours',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RealisationsIndexRoute = RealisationsIndexRouteImport.update({
-  id: '/realisations/',
-  path: '/realisations/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RealisationsSlugRoute = RealisationsSlugRouteImport.update({
@@ -90,13 +66,9 @@ const ApiMediaIdRoute = ApiMediaIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/a-propos': typeof AProposRoute
   '/acces-refuse': typeof AccesRefuseRoute
   '/connexion-admin': typeof ConnexionAdminRoute
-  '/contact': typeof ContactRoute
-  '/parcours': typeof ParcoursRoute
   '/realisations/$slug': typeof RealisationsSlugRoute
-  '/realisations/': typeof RealisationsIndexRoute
   '/admin/$module': typeof AdminAdminModuleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/media/$id': typeof ApiMediaIdRoute
@@ -104,13 +76,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/a-propos': typeof AProposRoute
   '/acces-refuse': typeof AccesRefuseRoute
   '/connexion-admin': typeof ConnexionAdminRoute
-  '/contact': typeof ContactRoute
-  '/parcours': typeof ParcoursRoute
   '/realisations/$slug': typeof RealisationsSlugRoute
-  '/realisations': typeof RealisationsIndexRoute
   '/admin/$module': typeof AdminAdminModuleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/media/$id': typeof ApiMediaIdRoute
@@ -120,13 +88,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_admin': typeof AdminRouteWithChildren
-  '/a-propos': typeof AProposRoute
   '/acces-refuse': typeof AccesRefuseRoute
   '/connexion-admin': typeof ConnexionAdminRoute
-  '/contact': typeof ContactRoute
-  '/parcours': typeof ParcoursRoute
   '/realisations/$slug': typeof RealisationsSlugRoute
-  '/realisations/': typeof RealisationsIndexRoute
   '/_admin/admin/$module': typeof AdminAdminModuleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/media/$id': typeof ApiMediaIdRoute
@@ -136,13 +100,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/a-propos'
     | '/acces-refuse'
     | '/connexion-admin'
-    | '/contact'
-    | '/parcours'
     | '/realisations/$slug'
-    | '/realisations/'
     | '/admin/$module'
     | '/api/auth/$'
     | '/api/media/$id'
@@ -150,13 +110,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/a-propos'
     | '/acces-refuse'
     | '/connexion-admin'
-    | '/contact'
-    | '/parcours'
     | '/realisations/$slug'
-    | '/realisations'
     | '/admin/$module'
     | '/api/auth/$'
     | '/api/media/$id'
@@ -165,13 +121,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_admin'
-    | '/a-propos'
     | '/acces-refuse'
     | '/connexion-admin'
-    | '/contact'
-    | '/parcours'
     | '/realisations/$slug'
-    | '/realisations/'
     | '/_admin/admin/$module'
     | '/api/auth/$'
     | '/api/media/$id'
@@ -181,13 +133,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
-  AProposRoute: typeof AProposRoute
   AccesRefuseRoute: typeof AccesRefuseRoute
   ConnexionAdminRoute: typeof ConnexionAdminRoute
-  ContactRoute: typeof ContactRoute
-  ParcoursRoute: typeof ParcoursRoute
   RealisationsSlugRoute: typeof RealisationsSlugRoute
-  RealisationsIndexRoute: typeof RealisationsIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiMediaIdRoute: typeof ApiMediaIdRoute
 }
@@ -208,13 +156,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/a-propos': {
-      id: '/a-propos'
-      path: '/a-propos'
-      fullPath: '/a-propos'
-      preLoaderRoute: typeof AProposRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/acces-refuse': {
       id: '/acces-refuse'
       path: '/acces-refuse'
@@ -227,27 +168,6 @@ declare module '@tanstack/react-router' {
       path: '/connexion-admin'
       fullPath: '/connexion-admin'
       preLoaderRoute: typeof ConnexionAdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/parcours': {
-      id: '/parcours'
-      path: '/parcours'
-      fullPath: '/parcours'
-      preLoaderRoute: typeof ParcoursRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/realisations/': {
-      id: '/realisations/'
-      path: '/realisations'
-      fullPath: '/realisations/'
-      preLoaderRoute: typeof RealisationsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/realisations/$slug': {
@@ -303,13 +223,9 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
-  AProposRoute: AProposRoute,
   AccesRefuseRoute: AccesRefuseRoute,
   ConnexionAdminRoute: ConnexionAdminRoute,
-  ContactRoute: ContactRoute,
-  ParcoursRoute: ParcoursRoute,
   RealisationsSlugRoute: RealisationsSlugRoute,
-  RealisationsIndexRoute: RealisationsIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiMediaIdRoute: ApiMediaIdRoute,
 }

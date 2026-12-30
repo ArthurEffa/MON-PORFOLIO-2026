@@ -1,23 +1,36 @@
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
+import type { ReactNode } from "react";
+import { useLang } from "@/components/portfolio";
 
-export function PublicError({ error, reset }: ErrorComponentProps) {
-  const router = useRouter();
+function StatePage({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
-    <main className="container page-intro">
-      <h1>Cette page n’a pas pu être chargée</h1>
-      <p>{error instanceof Error ? "Le contenu est momentanément indisponible." : "Une erreur est survenue."}</p>
-      <Button onClick={() => { void router.invalidate(); reset(); }}>Réessayer</Button>
+    <main className="state-page">
+      <div className="container">
+        <h1>{title}</h1>
+        <p>{text}</p>
+        <div>{children}</div>
+      </div>
     </main>
   );
 }
 
 export function PublicNotFound() {
+  const l = useLang();
   return (
-    <main className="container page-intro">
-      <h1>Page introuvable</h1>
-      <p>La page demandée n’existe pas ou n’est plus publiée.</p>
-      <Link to="/" className="button">Retour à l’accueil</Link>
-    </main>
+    <StatePage title={l === "fr" ? "Page introuvable" : "Page not found"} text={l === "fr" ? "Cette page n’existe pas ou n’est plus en ligne." : "This page does not exist or is no longer online."}>
+      <Link to="/" search={(p) => p} className="button">{l === "fr" ? "Retour à l’accueil" : "Back to home"}</Link>
+      <Link to="/" hash="projets" search={(p) => p} className="button secondary">{l === "fr" ? "Voir mes projets" : "View my projects"}</Link>
+    </StatePage>
+  );
+}
+
+export function PublicError({ reset }: ErrorComponentProps) {
+  const router = useRouter();
+  const l = useLang();
+  return (
+    <StatePage title={l === "fr" ? "Page non chargée" : "Page not loaded"} text={l === "fr" ? "Le contenu est momentanément indisponible." : "The content is temporarily unavailable."}>
+      <button type="button" className="button" onClick={() => { void router.invalidate(); reset(); }}>{l === "fr" ? "Réessayer" : "Try again"}</button>
+      <a href="/" className="button secondary">{l === "fr" ? "Retour à l’accueil" : "Back to home"}</a>
+    </StatePage>
   );
 }
