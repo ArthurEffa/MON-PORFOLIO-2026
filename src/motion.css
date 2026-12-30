@@ -31,7 +31,6 @@
 .site .button { --fill: var(--foreground); }
 .site .button.secondary { --fill: var(--primary); }
 .site .button svg, .site .text-arrow svg, .site .outside-link svg, .site .project-lines svg { transition: transform 0.45s var(--ease-soft); }
-.site .project-media img { transition: transform 0.9s var(--ease-soft); }
 
 /* The line under the current section of the menu */
 .site .top-links > a:not(.button)::after {
@@ -43,6 +42,16 @@
 /* Every control answers the finger or the click. */
 .site :is(.copy-button, .photo-toggle, .menu-button), .menu-panel :is(a, button) { transition: transform 0.16s var(--ease), color 0.2s ease, opacity 0.2s ease; }
 .site :is(.button, .copy-button, .photo-toggle, .menu-button):active, .site .top-links > :is(a, .lang-switch):active, .menu-panel :is(a, button):active { transform: scale(0.97); }
+/* Projects: the capture stays still; the overlapping logos move apart, towards the name, so that each one is seen whole. */
+.site .tech-logos li {
+  --from-end: 0; transition: transform 0.22s var(--ease);
+  &:nth-last-child(2) { --from-end: 1; } &:nth-last-child(3) { --from-end: 2; } &:nth-last-child(4) { --from-end: 3; }
+  &:nth-last-child(5) { --from-end: 4; } &:nth-last-child(6) { --from-end: 5; } &:nth-last-child(n + 7) { --from-end: 6; }
+}
+/* Under this width, six logos would reach the text. */
+@media (min-width: 1200px) {
+  .site .shots > li:has(.shot-link:is(:hover, :focus-visible)) .tech-logos li { transform: translateX(calc(var(--from-end) * -12px)); }
+}
 .site .shots .project-media { transition: transform 0.2s var(--ease); }
 .site .shots > li:has(.shot-link:active) .project-media { transform: scale(0.985); }
 .site .copy-button :is(svg, b) { animation: swap 0.2s var(--ease) backwards; }
@@ -60,7 +69,6 @@
   .site .button:hover svg, .site .text-arrow:hover svg { transform: translateX(4px); }
   .site .button:has(.lucide-download):hover svg, .site .cv-rows a:hover svg { transform: translateY(3px); }
   .site .outside-link:hover svg, .site .button:has(.lucide-external-link):hover svg { transform: translate(2px, -2px); }
-  .site .shots > li:hover .project-media img { transform: scale(1.03); }
 }
 
 /* Mobile menu: opens calmly, closes faster. */
@@ -91,6 +99,6 @@
 @media (prefers-reduced-motion: reduce) {
   .site :is(.home-hero, .case-head, .copy-button) *, .site .home-hero-photo { animation: none !important; }
   .site :is(a, button, .project-media, .project-media img):is(*, :active) { transform: none !important; }
-  .site :is(.button, .top-links > *)::before { transition: none; }
+  .site :is(.button, .top-links > *)::before, .site .tech-logos li { transition: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

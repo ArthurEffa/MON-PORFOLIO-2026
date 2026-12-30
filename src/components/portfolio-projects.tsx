@@ -30,12 +30,12 @@ export function FeaturedProjects({ items }: { items: Project[] }) {
       {items.map((project) => (
         <li key={project.id} data-project={project.id}>
           <ProjectMedia project={project} />
-          <div className="shot-caption" data-reveal="rise">
-            <div>
+          <div className="shot-caption">
+            <div data-reveal="rise">
               <h3><Link to="/realisations/$slug" params={{ slug: project.id }} search={(p) => p} className="shot-link" onClick={carryCover}>{project.name}</Link></h3>
               <p>{shortLine(project.id, project.subtitle)[l]}</p>
             </div>
-            <ul className="tech-logos" aria-label="Technologies">
+            <ul className="tech-logos" aria-label="Technologies" data-reveal="each">
               {projectTechnologies(project).map(({ name, logo }) => logo && <li key={name}><img src={logo} alt={name} title={name} width={20} height={20} loading="lazy" /></li>)}
             </ul>
           </div>
