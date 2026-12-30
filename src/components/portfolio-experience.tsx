@@ -1,19 +1,18 @@
 import { Link } from "@tanstack/react-router";
-import { Minus, Plus } from "lucide-react";
-import type { MouseEvent } from "react";
 import bcs from "@/assets/logo-bcs.png";
 import ips from "@/assets/logo-ips.png";
 import ova from "@/assets/logo-ova.png";
 import kribi from "@/assets/logo-port-kribi.png";
 import publicity from "@/assets/logo-publicity-design.png";
 import { PhotoCarousel } from "@/components/photo-carousel";
-import { useLang, useOpenRow } from "@/components/portfolio-hooks";
+import { useLang } from "@/components/portfolio-hooks";
 import { timelineDate, type Project } from "@/lib/portfolio";
 import { kribiPhoto } from "@/lib/portfolio-career";
+import { shortLine } from "@/lib/portfolio-short";
 import type { TimelineItem, TrainingItem } from "@/lib/portfolio-content";
 
 type Lang = ReturnType<typeof useLang>;
-type Entry = { id: string; company: string; date: string; role: string; place: string; text: string; result?: string | undefined; project?: Project | undefined };
+type Entry = { id: string; company: string; date: string; role: string; place: string; project?: Project | undefined };
 
 // Official logos. A company without one shows its name.
 const logos = new Map([
@@ -28,86 +27,49 @@ const logos = new Map([
 const kribiSupport = {
   id: "kribi-2024",
   title: "Port Autonome de Kribi · 2024",
-  text: { fr: "Accompagnement des collaborateurs dans la prise en main des assistants numériques.", en: "Helping colleagues get started with the digital assistants." },
+  text: { fr: "Prise en main des assistants numériques", en: "Getting started with digital assistants" },
   photos: [kribiPhoto],
 };
 
 function fromJob(item: TimelineItem, projects: Project[], l: Lang): Entry {
-  const project = projects.find((entry) => entry.id === item.projectId);
   const [role = ""] = item.role[l].split(" · ");
-  const result = project?.result[l];
   return {
     id: item.id,
     company: item.company,
     date: timelineDate(item, l),
     role,
     place: item.company.replace(" · ", ", "),
-    text: item.desc[l],
-    // Only a measured result is worth a second line here; the others are on the project page.
-    result: result && /\d/.test(result) ? result : undefined,
-    project,
+    project: projects.find((entry) => entry.id === item.projectId),
   };
 }
 
-function CompanyLogo({ company }: { company: string }) {
-  const logo = logos.get(company);
-  return logo ? <img src={logo} alt="" loading="lazy" /> : null;
+function CompanyLogo({ entry }: { entry: Entry }) {
+  const logo = logos.get(entry.company);
+  return <div className="job-logo">{logo ? <img src={logo} alt="" loading="lazy" /> : <b aria-hidden="true">{entry.place}</b>}</div>;
 }
 
-function JobText({ entry }: { entry: Entry }) {
-  return <><p>{entry.text}</p>{entry.result && <p><strong>{entry.result}</strong></p>}</>;
-}
-
-function JobLine({ entry }: { entry: Entry }) {
+// The job title leads to the project done there, when it has a page.
+function JobTitle({ entry }: { entry: Entry }) {
   const l = useLang();
-  const { project } = entry;
-  return (
-    <li>
-      <p className="job-date">{entry.date}</p>
-      <div>
-        <h3>{project ? <Link to="/realisations/$slug" params={{ slug: project.id }} search={(p) => p}>{entry.role}<span className="sr-only">, {l === "fr" ? "voir le projet" : "view the project"} {project.name}</span></Link> : entry.role}</h3>
-        <JobText entry={entry} />
-      </div>
-      <p className="job-company"><CompanyLogo company={entry.company} />{entry.place}</p>
-    </li>
-  );
+  const { project, role } = entry;
+  if (!project) return <h3>{role}</h3>;
+  return <h3><Link to="/realisations/$slug" params={{ slug: project.id }} search={(p) => p}>{role}<span className="sr-only">, {l === "fr" ? "voir le projet" : "view the project"} {project.name}</span></Link></h3>;
 }
 
-function JobRow({ entry, open, onToggle }: { entry: Entry; open: boolean; onToggle: (event: MouseEvent<HTMLElement>) => void }) {
-  const l = useLang();
-  const { project } = entry;
-  const panel = `poste-${entry.id}`;
-  return (
-    <li>
-      <h3>
-        <button type="button" aria-expanded={open} aria-controls={panel} onClick={onToggle}>
-          <span className="job-logo"><CompanyLogo company={entry.company} /></span>
-          <span>{entry.role}<small><b>{entry.place}</b>{entry.date}</small></span>
-          {open ? <Minus size={22} aria-hidden="true" /> : <Plus size={22} aria-hidden="true" />}
-        </button>
-      </h3>
-      <div id={panel} className="job-panel" hidden={!open}>
-        <JobText entry={entry} />
-        {project && <Link to="/realisations/$slug" params={{ slug: project.id }} search={(p) => p}>{l === "fr" ? "Voir le projet" : "View the project"}<span className="sr-only"> {project.name}</span></Link>}
-      </div>
-    </li>
-  );
-}
-
-// Lines in three columns on a computer or tablet, rows that open on a phone. CSS shows one of the two.
+// The current job in large, then the others by date.
 export function Experience({ jobs, projects }: { jobs: TimelineItem[]; projects: Project[] }) {
   const l = useLang();
-  const { openId, toggle } = useOpenRow(jobs[0]?.id);
-  const entries = jobs.map((item) => fromJob(item, projects, l));
+  const [current, ...others] = jobs.map((item) => fromJob(item, projects, l));
+  if (!current) return null;
   return (
-    <>
-      <div className="container"><ol className="job-lines">{entries.map((entry) => <JobLine key={entry.id} entry={entry} />)}</ol></div>
-      <ol className="container job-rows">{entries.map((entry) => <JobRow key={entry.id} entry={entry} open={entry.id === openId} onToggle={(event) => toggle(entry.id, event.currentTarget)} />)}</ol>
-    </>
+    <ol className="container jobs">
+      <li className="job-current"><CompanyLogo entry={current} /><div><JobTitle entry={current} /><p>{current.place}<span>{current.date}</span></p></div></li>
+      {others.map((entry) => <li key={entry.id}><CompanyLogo entry={entry} /><div><JobTitle entry={entry} /><p>{entry.place}<span>{entry.date}</span></p></div></li>)}
+    </ol>
   );
 }
 
-// Training he gives: its own block under the jobs. Sessions with photos first, the others as plain lines.
+// Training he gives: its own dark band under the jobs. Sessions with photos first, the others side by side as text.
 export function Training({ items }: { items: TrainingItem[] }) {
   const l = useLang();
   const shown = items.flatMap((item) => {
@@ -117,17 +79,17 @@ export function Training({ items }: { items: TrainingItem[] }) {
   });
   const others = items.filter((item) => !item.photos?.length);
   return (
-    <div className="container home-training">
-      <h3>{l === "fr" ? "Je forme aussi les équipes à l’IA" : "I also train teams in AI"}</h3>
-      <div className="training-pair">
+    <div className="home-training">
+      <div className="container"><h3>{l === "fr" ? "Je forme aussi les équipes à l’IA" : "I also train teams in AI"}</h3></div>
+      <div className="container shots">
         {[...shown, kribiSupport].map((item) => (
           <article key={item.id}>
             <PhotoCarousel photos={item.photos} />
             <h4>{item.title.replaceAll(" · ", ", ")}</h4>
-            <p>{item.text[l]}</p>
+            <p>{shortLine(item.id, item.text)[l]}</p>
           </article>
         ))}
-        {others.map((item) => <article key={item.id} data-text="true"><h4>{item.title.replaceAll(" · ", ", ")}</h4><p>{item.text[l]}</p></article>)}
+        {others.length > 0 && <div className="training-others">{others.map((item) => <article key={item.id}><h4>{item.title.replaceAll(" · ", ", ")}</h4><p>{shortLine(item.id, item.text)[l]}</p></article>)}</div>}
       </div>
     </div>
   );

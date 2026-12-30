@@ -35,7 +35,6 @@ function Home() {
   const { data: content } = useSuspenseQuery(portfolioQueryOptions());
   const { profile, settings } = content;
   const others = content.projects.filter((project) => !isFeatured(project));
-  const lead = profile.aboutWork[0];
   return (
     <main id="top">
       <section className="home-hero">
@@ -61,14 +60,11 @@ function Home() {
       <section id="projets" className="home-projects" aria-labelledby="featured-title">
         <div className="container"><h2 id="featured-title">{l === "fr" ? "Projets" : "Projects"}</h2></div>
         <FeaturedProjects items={content.projects.filter(isFeatured)} />
-        {others.length > 0 && <div className="container other-projects"><h3>{l === "fr" ? "Autres projets" : "Other projects"}</h3><ProjectLines items={others} /></div>}
+        {others.length > 0 && <div className="other-projects"><div className="container"><h3>{l === "fr" ? "Autres projets" : "Other projects"}</h3><ProjectLines items={others} /></div></div>}
       </section>
 
       {(settings.sections.experiences || settings.sections.training) && <section id="experience" className="home-work" aria-labelledby="work-title">
-        <div className="container">
-          <h2 id="work-title">{l === "fr" ? "Expérience" : "Experience"}</h2>
-          {lead && <p className="section-lead">{lead[l]}</p>}
-        </div>
+        <div className="container"><h2 id="work-title">{l === "fr" ? "Expérience" : "Experience"}</h2></div>
         {settings.sections.experiences && <Experience jobs={content.timeline} projects={content.projects} />}
         {settings.sections.training && content.training.length > 0 && <Training items={content.training} />}
       </section>}

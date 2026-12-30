@@ -4,6 +4,7 @@ import { useLang, CapturePlaceholder, ContactBanner, ArrowRight } from "@/compon
 import { PublicError, PublicNotFound } from "@/components/public-state";
 import { portfolioQueryOptions } from "@/lib/portfolio-query";
 import { c, langOf, meta, projectCover, toComplete } from "@/lib/portfolio";
+import { contributions } from "@/lib/portfolio-short";
 import { projectTechnologies } from "@/lib/technologies";
 
 export const Route = createFileRoute("/realisations/$slug")({
@@ -30,6 +31,7 @@ function CaseStudy() {
   const index = projects.findIndex((item) => item.id === p.id);
   const next = projects.length > 1 ? projects[(index + 1) % projects.length] : undefined;
   const cover = projectCover(p);
+  const contribution = contributions.get(p.id);
   const gallery = p.photos && p.photos.length > 1 ? p.photos.slice(1, 5) : [];
   return (
     <main id="top">
@@ -41,7 +43,7 @@ function CaseStudy() {
           <dl className="case-meta">
             <div><dt>{l === "fr" ? "Entreprise" : "Company"}</dt><dd>{p.org}</dd></div>
             <div><dt>{l === "fr" ? "Année" : "Year"}</dt><dd>{p.year}</dd></div>
-            <div><dt>{l === "fr" ? "Mon rôle" : "My role"}</dt><dd>{p.role[l]}</dd></div>
+            {contribution ? <div><dt>Contribution</dt><dd>{contribution[l]}</dd></div> : <div><dt>{l === "fr" ? "Mon rôle" : "My role"}</dt><dd>{p.role[l]}</dd></div>}
           </dl>
           {(p.liveUrl || p.githubUrl) && <div className="case-links">
             {p.liveUrl && <a className="button" href={p.liveUrl} target="_blank" rel="noopener noreferrer">{l === "fr" ? "Voir le produit en ligne" : "View the live product"}<ExternalLink size={16} aria-hidden="true" /></a>}

@@ -188,42 +188,38 @@ export function ContactBanner() {
   return (
     <section id="contact" className="closing" aria-labelledby="contact-title">
       <div className="container">
-        <div>
-          <h2 id="contact-title">Contact</h2>
-          <p>
-            <span>{l === "fr" ? "Vous recrutez un ingénieur logiciel spécialisé en IA ?" : "Hiring a software engineer who specialises in AI?"}</span>{" "}
-            <span>{l === "fr" ? "Écrivez-moi ou appelez-moi directement." : "Write to me or call me directly."}</span>
-          </p>
-        </div>
-        <div>
-          <dl className="contact-list">
-            <div>
-              <dt>E-mail</dt>
-              <dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd>
-              <dd><CopyButton value={profile.email} name={l === "fr" ? "l’adresse e-mail" : "the email address"} /></dd>
-            </div>
-            <div>
-              <dt>{l === "fr" ? "Téléphone" : "Phone"}</dt>
-              <dd><a href={`tel:${profile.phone.replaceAll(" ", "")}`}>{profile.phone}</a></dd>
-              <dd><CopyButton value={profile.phone} name={l === "fr" ? "le numéro de téléphone" : "the phone number"} /></dd>
-            </div>
-            <div>
-              <dt>WhatsApp</dt>
-              <dd><OutsideLink url={`https://wa.me/${profile.phone.replace(/\D/g, "")}`}>{l === "fr" ? "M’envoyer un message" : "Send me a message"}</OutsideLink></dd>
-            </div>
-            <div>
-              <dt>LinkedIn</dt>
-              <dd><OutsideLink url={profile.linkedinUrl}>{profile.linkedinUrl.replace(/^https?:\/\/(www\.)?linkedin\.com\/|\/$/g, "")}</OutsideLink></dd>
-            </div>
-          </dl>
-          {cvs.length > 0 && <>
-            <h3>{l === "fr" ? "Choisissez le CV selon le poste" : "Pick the CV for the role"}</h3>
-            <ul className="cv-rows">
-              {cvs.map((cv) => <li key={cv.url}><a href={cv.url} download target="_blank" rel="noopener noreferrer"><span>{cv.label[l]}<small>PDF, {l === "fr" ? "en français" : "in French"}</small></span><Download size={22} aria-hidden="true" /></a></li>)}
-            </ul>
-          </>}
-        </div>
+        <h2 id="contact-title">Contact</h2>
+        <p>
+          <span>{l === "fr" ? "Vous recrutez un ingénieur logiciel spécialisé en IA ?" : "Hiring a software engineer who specialises in AI?"}</span>{" "}
+          <span>{l === "fr" ? "Écrivez-moi ou appelez-moi directement." : "Write to me or call me directly."}</span>
+        </p>
       </div>
+      <dl className="contact-list">
+        <div>
+          <dt>E-mail</dt>
+          <dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd>
+          <dd><CopyButton value={profile.email} name={l === "fr" ? "l’adresse e-mail" : "the email address"} /></dd>
+        </div>
+        <div>
+          <dt>{l === "fr" ? "Téléphone" : "Phone"}</dt>
+          <dd><a href={`tel:${profile.phone.replaceAll(" ", "")}`}>{profile.phone}</a></dd>
+          <dd><CopyButton value={profile.phone} name={l === "fr" ? "le numéro de téléphone" : "the phone number"} /></dd>
+        </div>
+        <div>
+          <dt>WhatsApp</dt>
+          <dd><OutsideLink url={`https://wa.me/${profile.phone.replace(/\D/g, "")}`}>{l === "fr" ? "M’envoyer un message" : "Send me a message"}</OutsideLink></dd>
+        </div>
+        <div>
+          <dt>LinkedIn</dt>
+          <dd><OutsideLink url={profile.linkedinUrl}>{profile.linkedinUrl.replace(/^https?:\/\/(www\.)?linkedin\.com\/|\/$/g, "")}</OutsideLink></dd>
+        </div>
+      </dl>
+      {cvs.length > 0 && <div className="container">
+        <h3>{l === "fr" ? "Choisissez le CV selon le poste" : "Pick the CV for the role"}</h3>
+        <ul className="cv-rows">
+          {cvs.map((cv) => <li key={cv.url}><a href={cv.url} download target="_blank" rel="noopener noreferrer"><span>{cv.label[l]}<small>PDF, {l === "fr" ? "en français" : "in French"}</small></span><Download size={22} aria-hidden="true" /></a></li>)}
+        </ul>
+      </div>}
     </section>
   );
 }

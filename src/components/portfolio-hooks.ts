@@ -1,6 +1,5 @@
 import { useRouterState, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { flushSync } from "react-dom";
 import type { Lang } from "@/lib/portfolio";
 
 export function useLang(): Lang {
@@ -11,17 +10,6 @@ export function useHydrated() {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   return ready;
-}
-
-// Rows that open one at a time. The row that was tapped stays under the finger while the other one closes.
-export function useOpenRow(first: string | undefined) {
-  const [openId, setOpenId] = useState(first);
-  const toggle = (id: string, button: HTMLElement) => {
-    const before = button.getBoundingClientRect().top;
-    flushSync(() => setOpenId((current) => (current === id ? undefined : id)));
-    window.scrollBy({ top: button.getBoundingClientRect().top - before, behavior: "instant" });
-  };
-  return { openId, toggle };
 }
 
 // The section in the middle of the screen, so that the menu can point at it.

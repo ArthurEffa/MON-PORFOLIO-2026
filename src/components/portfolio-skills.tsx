@@ -1,32 +1,30 @@
-import { SchoolName } from "@/components/portfolio-marks";
+import { Languages } from "lucide-react";
+import { SchoolLogo } from "@/components/portfolio-marks";
 import { ArrowRight } from "@/components/portfolio";
 import { useLang } from "@/components/portfolio-hooks";
 import type { PortfolioContent } from "@/lib/portfolio-content";
 
-// Skills, then diplomas, then languages: three separate blocks, one under the other.
+// Skills and their tools, then diplomas and languages with the graduation photo after them.
 export function Skills({ content }: { content: PortfolioContent }) {
   const l = useLang();
   const { profile, settings } = content;
-  const lead = profile.aboutWork[1];
   const photo = content.soutenancePhoto;
   const extras = settings.sections.complementary ? content.complementary : [];
   return (
     <section id="competences" className="home-skills" aria-labelledby="skills-title">
       <div className="container">
         <h2 id="skills-title">{l === "fr" ? "Compétences" : "Skills"}</h2>
-        {lead && <p className="section-lead">{lead[l]}</p>}
-        {settings.sections.skills && <ul className="skill-grid">{content.expertise.map((item) => <li key={item.id}><h4>{item.title[l]}</h4><p>{item.desc[l]}</p><p className="skill-tools">{item.tools.join(", ")}</p></li>)}</ul>}
+        {settings.sections.skills && <ul className="skill-grid">{content.expertise.map((item) => <li key={item.id}><h3>{item.title[l]}</h3><p>{item.tools.join(", ")}</p></li>)}</ul>}
       </div>
-      <div className="container skill-block">
-        <h3>{l === "fr" ? "Diplômes" : "Education"}</h3>
-        <div className="diplomas">
-          {photo && <img src={photo.url} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" />}
-          <ul>{content.education.map((item) => <li key={item.id}><h4>{item.title[l]}</h4><SchoolName name={item.school} /><p className="skill-tools">{item.year}</p></li>)}</ul>
+      <div className="container diplomas">
+        <div>
+          <h3>{l === "fr" ? "Diplômes et langues" : "Education and languages"}</h3>
+          <ul>
+            {content.education.map((item) => <li key={item.id}><SchoolLogo name={item.school} /><div><h4>{item.title[l]}</h4><p>{item.school.replace(" · ", ", ")}, {item.year}</p></div></li>)}
+            <li><span className="school-logo"><Languages size={34} strokeWidth={1.5} aria-hidden="true" /></span><div><h4>{l === "fr" ? "Langues" : "Languages"}</h4><p>{profile.languages[l].replace(" · ", ", ")}</p></div></li>
+          </ul>
         </div>
-      </div>
-      <div className="container skill-block">
-        <h3>{l === "fr" ? "Langues" : "Languages"}</h3>
-        <p>{profile.languages[l].replace(" · ", ", ")}. {l === "fr" ? "Références disponibles sur demande." : "References available on request."}</p>
+        {photo && <img src={photo.url} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" />}
       </div>
       {extras.length > 0 && <div className="container skill-block">
         <h3>{l === "fr" ? "À lire aussi" : "Further reading"}</h3>
