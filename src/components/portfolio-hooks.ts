@@ -38,11 +38,14 @@ const rise: Entrance = { frames: [{ opacity: 0, transform: "translateY(24px)" },
 const entrances: Record<string, Entrance> = {
   image: { frames: [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }], duration: 1000 },
   fade: { frames: [{ opacity: 0 }, { opacity: 1 }], duration: 800 },
-  // The children land one after the other, once the text beside them has started.
-  each: { frames: [{ opacity: 0, transform: "translateY(10px) scale(0.9)" }, { opacity: 1, transform: "none" }], duration: 450 },
 };
 
-// The first child lands, everything holds still for a moment, then the second comes out from its side:
+// A project: its capture is uncovered, everything holds still for a moment, then the name comes out from under it
+// and the logos land one after the other.
+const uncover: Entrance = { frames: [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }], duration: 700 };
+const drop: Entrance = { frames: [{ opacity: 0, transform: "scale(0.9)" }, { opacity: 1, transform: "none" }], duration: 350 };
+
+// A job: the first child lands, everything holds still for a moment, then the second comes out from its side:
 // from above, from the left or from the right, as they are laid out.
 const hold = 200;
 const land: Entrance = { frames: [{ opacity: 0, transform: "scale(0.96)" }, { opacity: 1, transform: "none" }], duration: 350 };
@@ -59,8 +62,13 @@ function parts(block: Element): Part[] {
   const kind = block.getAttribute("data-reveal") ?? "";
   const [first, second] = block.children;
   if (kind === "follow" && first && second) return [{ element: first, entrance: land, delay: 0, gap: 0 }, { element: second, entrance: comeFrom(first, second), delay: land.duration + hold, gap: 30 }];
+  const [name, logos] = second?.children ?? [];
+  if (kind === "capture" && first && name && logos) {
+    const next = uncover.duration + hold;
+    const landing = [...logos.children].map((element, step) => ({ element, entrance: drop, delay: next + 120 + step * 40, gap: 40 }));
+    return [{ element: first, entrance: uncover, delay: 0, gap: 40 }, { element: name, entrance: comeFrom(first, name), delay: next, gap: 40 }, ...landing];
+  }
   const entrance = entrances[kind] ?? rise;
-  if (kind === "each") return [...block.children].map((element, step) => ({ element, entrance, delay: 200 + step * 50, gap: 40 }));
   return [{ element: block, entrance, delay: 0, gap: 40 }];
 }
 
