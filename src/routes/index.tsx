@@ -10,7 +10,7 @@ import { FeaturedProjects } from "@/components/portfolio-projects";
 import { Skills } from "@/components/portfolio-skills";
 import { PublicError, PublicNotFound } from "@/components/public-state";
 import { portfolioQueryOptions } from "@/lib/portfolio-query";
-import { c, isFeatured, langOf, meta, portraitPhoto } from "@/lib/portfolio";
+import { byMostRecent, c, isFeatured, langOf, meta, portraitPhoto } from "@/lib/portfolio";
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(portfolioQueryOptions()),
@@ -35,7 +35,7 @@ function Home() {
   const l = useLang();
   const { data: content } = useSuspenseQuery(portfolioQueryOptions());
   const { profile, settings } = content;
-  const others = content.projects.filter((project) => !isFeatured(project));
+  const others = byMostRecent(content.projects.filter((project) => !isFeatured(project)));
   return (
     <main id="top">
       <section className="home-hero">
