@@ -39,15 +39,6 @@ export function ProfileAdmin({ content }: { content: PortfolioContent }) {
           <BilingualField label="Langues" value={draft.languages} required onChange={(languages) => update({ languages })} />
         </section>
         <section className="admin-panel">
-          <h2>Pages du portfolio</h2>
-          <BilingualField label="Phrase de contact" value={draft.contactIntro} textarea required onChange={(contactIntro) => update({ contactIntro })} />
-          <BilingualField label="Contexte de contact" value={draft.contactContext} textarea required onChange={(contactContext) => update({ contactContext })} />
-        </section>
-        <section className="admin-panel">
-          <h2>Chiffres clés de l’accueil</h2>
-          {draft.results.map((result, index) => <div className="admin-repeatable" key={index}><BilingualField label={`Chiffre ${index + 1} · valeur`} value={result.value} onChange={(value) => update({ results: draft.results.map((item, i) => i === index ? { ...item, value } : item) })} /><BilingualField label="Libellé" value={result.label} onChange={(label) => update({ results: draft.results.map((item, i) => i === index ? { ...item, label } : item) })} /></div>)}
-        </section>
-        <section className="admin-panel">
           <h2>CV à télécharger</h2>
           <p className="admin-help">Le bouton « Télécharger mon CV » apparaît sur le site dès qu’une nouvelle adresse remplace l’un des trois anciens documents.</p>
           {draft.cvs.map((cv, index) => <div className="admin-repeatable" key={index}><BilingualField label={`CV ${index + 1} · titre`} value={cv.label} onChange={(label) => update({ cvs: draft.cvs.map((item, i) => i === index ? { ...item, label } : item) })} /><TextField label="Adresse du fichier" value={cv.url} type="url" required onChange={(url) => update({ cvs: draft.cvs.map((item, i) => i === index ? { ...item, url } : item) })} /></div>)}
