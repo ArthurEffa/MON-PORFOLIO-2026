@@ -308,9 +308,9 @@ html:has(.site) { scroll-padding-top: 71px; }
   & .skill-block > h3, & .diplomas h3 { font-size: clamp(28px, 3vw, 42px); line-height: 1.1; }
   & .diplomas { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: clamp(32px, 6vw, 96px); }
   & .diplomas > img { width: 100%; height: auto; aspect-ratio: 0.92; object-fit: cover; object-position: 50% 0; }
-  /* The graduation photo stands behind the next section: it is cut at the edge, at 1038 of its 1134 pixels, and the hands go over it. */
-  & .diplomas:has(> .cutout) { align-items: end; & > div:not(.cutout) { padding-bottom: 40px; } }
-  & .diplomas > .cutout { --photo: clamp(460px, 43vw, 620px); position: relative; z-index: 1; justify-self: center; height: calc(var(--photo) * 1038 / 1134); aspect-ratio: 656 / 1038; & img { display: block; width: 100%; height: auto; } & > div { height: 100%; clip-path: inset(-40px -40px 0); } & > img { position: absolute; top: calc(100% * 1032 / 1038); } }
+  /* The graduation photo stands on the edge of the next section, cut at the chest: above the trophy and the hands. */
+  & .diplomas:has(> .cutout) { align-items: end; & > div { padding-bottom: 40px; } }
+  & .diplomas > .cutout { display: block; justify-self: center; width: auto; height: clamp(375px, 34.7vw, 500px); aspect-ratio: 656 / 772; object-fit: cover; object-position: 50% 0; }
   &:has(> .diplomas:last-child > .cutout) { padding-bottom: 0; }
   & .diplomas ul { margin-top: clamp(24px, 2.6vw, 36px); }
   & .diplomas li { display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: center; gap: 24px; padding-block: 20px; }
@@ -509,7 +509,7 @@ html:has(.site) { scroll-padding-top: 71px; }
     & .skill-block, & .diplomas { margin-top: 56px; }
     & .skill-block > h3, & .diplomas h3 { font-size: 22px; }
     & .diplomas:has(> .cutout) { gap: 12px; & > div { padding-bottom: 0; } }
-    & .diplomas > .cutout { --photo: 410px; }
+    & .diplomas > .cutout { height: 320px; }
     & .diplomas ul { margin-top: 18px; }
     & .diplomas li { grid-template-columns: 44px minmax(0, 1fr); gap: 16px; padding-block: 14px; }
     & .school-logo img { width: 44px; height: 44px; }

@@ -18,10 +18,10 @@ export function photoSource(photo: PhotoItem): string {
   return name && harmonised.has(name) ? `/images/photos/${name}.webp` : photo.url;
 }
 
-// The graduation photo without its background, in two layers: the body stands behind the next
-// section, the hands and the trophy go over its edge. Another photo chosen in the administration is shown whole.
+// The graduation photo without its background, cut straight where the next section starts.
+// Another photo chosen in the administration is shown whole.
 export function photoCutout(photo: PhotoItem) {
   return photo.url.endsWith("/soutenance-2026.jpg")
-    ? { body: "/images/photos/soutenance-2026-corps.webp", hands: "/images/photos/soutenance-2026-mains.webp" }
+    ? "/images/photos/soutenance-2026-corps.webp"
     : null;
 }

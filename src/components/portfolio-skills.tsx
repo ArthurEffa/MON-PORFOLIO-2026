@@ -26,7 +26,7 @@ export function Skills({ content }: { content: PortfolioContent }) {
             <li data-reveal="fade"><span className="school-logo"><Languages size={34} strokeWidth={1.5} aria-hidden="true" /></span><div><h4>{l === "fr" ? "Langues" : "Languages"}</h4><p>{profile.languages[l].replace(" · ", ", ")}</p></div></li>
           </ul>
         </div>
-        {photo && cutout && <div className="cutout"><div><img src={cutout.body} alt={photo.alt[l]} width={656} height={1038} loading="lazy" /></div><img src={cutout.hands} alt="" width={656} height={102} loading="lazy" /></div>}
+        {photo && cutout && <img className="cutout" src={cutout} alt={photo.alt[l]} width={656} height={1038} loading="lazy" data-reveal="fade" />}
         {photo && !cutout && <img src={photo.url} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" data-reveal="image" />}
       </div>
       {extras.length > 0 && <div className="container skill-block">

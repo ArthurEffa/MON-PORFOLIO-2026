@@ -90,16 +90,11 @@
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
 ::view-transition-group(project-cover) { animation-duration: 0.7s; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
 
-/* These two follow the scroll. Browsers without scroll timelines show them in place. */
+/* This one follows the scroll. Browsers without scroll timelines show it in place. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     @keyframes settle { from { transform: scale(0.95); } }
-    @keyframes stand-up { from { transform: translateY(46%); } }
-    @keyframes take-hold { from { clip-path: inset(0 0 100% 0); } }
     .site .case-cover img { animation: settle var(--ease-soft) both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
-    .site .cutout { view-timeline: --graduate block; }
-    .site .cutout > div img { animation: stand-up var(--ease-soft) both; animation-timeline: --graduate; animation-range: cover 8% cover 44%; }
-    .site .cutout > img { animation: take-hold var(--ease-soft) both; animation-timeline: --graduate; animation-range: cover 44% cover 54%; }
   }
 }
 
