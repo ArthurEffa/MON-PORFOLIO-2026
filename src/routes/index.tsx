@@ -41,7 +41,7 @@ function Home() {
       <section className="home-hero">
         <AiWatermark />
         <div className="home-hero-text">
-          <h1>{profile.intro[l].split(" ").map((word, index) => <Fragment key={index}>{index > 0 && " "}<span style={{ animationDelay: `${(index * 0.045).toFixed(3)}s` }}>{word}</span></Fragment>)}</h1>
+          <h1>{profile.intro[l].split(" ").map((word, index) => <Fragment key={index}>{index > 0 && " "}<span style={{ animationDelay: `${(index * 0.035).toFixed(3)}s` }}>{word}</span></Fragment>)}</h1>
           <p>{l === "fr" ? `${profile.name}, ingénieur logiciel à Douala.` : `${profile.name}, software engineer in Douala.`}{profile.proof && ` ${profile.proof[l].split(" · ")[0]}.`}</p>
           <div className="home-hero-actions">
             <SectionLink section="projets" className="button">{l === "fr" ? "Voir mes projets" : "View my projects"}<ArrowRight size={18} aria-hidden="true" /></SectionLink>

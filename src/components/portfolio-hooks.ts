@@ -31,12 +31,13 @@ export function useCurrentSection(ids: readonly string[]) {
   return current;
 }
 
-const easeSoft = "cubic-bezier(0.22, 0.7, 0.2, 1)";
+// Gentle start, gentle end: the same curve as --ease-soft in motion.css.
+const easeSoft = "cubic-bezier(0.37, 0, 0.63, 1)";
 type Entrance = { frames: Keyframe[]; duration: number };
-const rise: Entrance = { frames: [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], duration: 900 };
+const rise: Entrance = { frames: [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], duration: 1100 };
 const entrances: Record<string, Entrance> = {
-  image: { frames: [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }], duration: 1100 },
-  fade: { frames: [{ opacity: 0 }, { opacity: 1 }], duration: 900 },
+  image: { frames: [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }], duration: 1400 },
+  fade: { frames: [{ opacity: 0 }, { opacity: 1 }], duration: 1100 },
 };
 
 // Blocks below the fold wait on their first frame and play once they are well inside the screen.
@@ -55,7 +56,7 @@ export function useReveal() {
         animation?.effect?.updateTiming({ delay: Math.min(index, 5) * 80 });
         animation?.play();
       }
-    }, { rootMargin: "0px 0px -12% 0px" });
+    }, { rootMargin: "0px 0px -8% 0px" });
     const limit = window.innerHeight;
     for (const block of document.querySelectorAll("[data-reveal]")) {
       if (block.getBoundingClientRect().top <= limit) continue;
