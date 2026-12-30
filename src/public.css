@@ -349,7 +349,6 @@ html:has(.site) { scroll-padding-top: 71px; }
   &[data-cover="false"] { padding-top: 24px; }
   & dl { position: sticky; top: 104px; align-self: start; }
   & dl > div { padding-block: 16px; border-top: 1px solid var(--border); }
-  & dl > div:last-child { border-bottom: 1px solid var(--border); }
   & dt { color: var(--muted-foreground); font-size: 14px; }
   & dd { margin-top: 2px; font-size: 16px; font-weight: 500; line-height: 1.45; }
   & dd ul { display: grid; gap: 8px; margin-top: 8px; }
