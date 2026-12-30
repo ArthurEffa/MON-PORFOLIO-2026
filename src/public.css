@@ -417,3 +417,50 @@ html:has(.site) { scroll-padding-top: 71px; }
     & > div + div { border-top: 1px solid rgb(140 196 255 / 0.26); }
   }
 }
+
+/* Phone scale: sections 28px, items 20px then 17px, text 15px. The large titles alone shrank before, so the rest looked oversized. */
+@media (max-width: 700px) {
+  .site h2, .site .home-training > div > h3 { font-size: 28px; }
+  .site .home-hero-text { padding-block: 24px 40px; & h1 { font-size: clamp(32px, 9.2vw, 44px); } & > p { margin-top: 14px; font-size: 16px; } }
+  .site .home-hero-actions { margin-top: 20px; & .button { flex: none; min-height: 48px; } }
+  .site .home-figures { --figure: 34px; & li { min-height: 108px; } & p { font-size: 15px; } }
+  .site :is(.home-projects, .home-skills)::before { width: 120px; height: 96px; background-size: 150px; background-position: 0 -56px; }
+  .site .home-projects, .site .home-work { padding-top: 56px; }
+  .site .other-projects { margin-top: 56px; padding-block: 48px; & h3 { font-size: 20px; } & .project-lines a { padding-block: 16px; } & .project-lines b { font-size: 17px; } }
+  .site .shots { gap: 36px; margin-top: 24px; & :is(h3, h4) { font-size: 20px; } & p { margin-top: 2px; font-size: 15px; } }
+  .site .tech-logos { & li { width: 30px; height: 30px; } & img { width: 16px; height: 16px; } }
+  .site .jobs {
+    gap: 24px; margin-top: 24px; padding-bottom: 56px;
+    & h3 { font-size: 17px; }
+    & p { margin-top: 2px; font-size: 15px; }
+    & li:not(.job-current) { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; }
+    & .job-logo img { max-width: 64px; max-height: 36px; }
+    & .job-logo b { font-size: 11px; }
+    & .job-current { gap: 14px; }
+    & .job-current h3 { font-size: 20px; }
+    & .job-current p { margin-top: 4px; font-size: 15px; }
+    & .job-current .job-logo img { width: 116px; }
+  }
+  .site .home-training { padding-block: 56px; }
+  .site .training-others { gap: 24px; }
+  .site .home-skills {
+    padding-block: 56px;
+    & :is(h3, h4) { font-size: 17px; }
+    & p { margin-top: 2px; font-size: 15px; }
+    & .skill-grid { gap: 18px; margin-top: 24px; }
+    & .skill-grid li { padding-top: 14px; }
+    & .skill-block, & .diplomas { margin-top: 56px; }
+    & .skill-block > h3, & .diplomas h3 { font-size: 22px; }
+    & .diplomas ul { margin-top: 18px; }
+    & .diplomas li { grid-template-columns: 44px minmax(0, 1fr); gap: 16px; padding-block: 14px; }
+    & .school-logo img { width: 44px; height: 44px; }
+    & .school-logo svg { width: 28px; height: 28px; }
+  }
+  .site .closing { & > .container { padding-block: 56px 32px; } & h2 + p { margin-top: 12px; font-size: 16px; } }
+  .site .contact-list {
+    & > div { row-gap: 0; min-height: 116px; padding-block: 12px; }
+    & dd > a { min-height: 44px; font-size: 20px; }
+    & dt, & .copy-button { font-size: 15px; }
+  }
+  .site .bottom-bar p { font-size: 15px; }
+}
