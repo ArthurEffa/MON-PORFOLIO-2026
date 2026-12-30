@@ -4,16 +4,17 @@ import { useLang } from "@/components/portfolio-hooks";
 import type { PhotoItem } from "@/lib/portfolio-content";
 import { photoSource } from "@/lib/photo-source";
 
-// Photos of one event that move on by themselves. The line of the current photo fills up, and the next one comes when it is full.
+// Photos of one event that move on by themselves. The line of the current photo fills up; when it is full,
+// the next photo slides in from the side over the current one, which moves away more slowly underneath.
 export function PhotoCarousel({ photos }: { photos: PhotoItem[] }) {
   const l = useLang();
   const track = useRef<HTMLDivElement>(null);
-  const [current, setCurrent] = useState(0);
+  const [{ current, before, from }, setShown] = useState<{ current: number; before: number | null; from: "left" | "right" }>({ current: 0, before: null, from: "right" });
+  const touchStart = useRef<number | null>(null);
   const [visible, setVisible] = useState(false);
   const [held, setHeld] = useState(false);
   const [stopped, setStopped] = useState(false);
   const count = photos.length;
-  const first = photos[0];
 
   useEffect(() => {
     const element = track.current;
@@ -23,20 +24,21 @@ export function PhotoCarousel({ photos }: { photos: PhotoItem[] }) {
     return () => observer.disconnect();
   }, []);
 
-  const next = () => {
-    const element = track.current;
-    if (!element) return;
-    let index = Math.round(element.scrollLeft / element.clientWidth);
-    // The last slide is a copy of the first one, so the return to the start is not seen.
-    if (index >= count) {
-      element.scrollTo({ left: 0, behavior: "instant" });
-      index = 0;
-    }
-    element.scrollTo({ left: (index + 1) * element.clientWidth, behavior: "smooth" });
+  // The photo is ready before it moves, so it never pops in halfway.
+  const go = (index: number, side: "left" | "right") => {
+    const slide = () => setShown((shown) => index === shown.current ? shown : { current: index, before: shown.current, from: side });
+    const image = track.current?.children[index];
+    if (image instanceof HTMLImageElement) image.decode().then(slide, slide);
   };
-  const show = (index: number) => {
+  const next = () => go((current + 1) % count, "right");
+  const show = (index: number, side: "left" | "right") => {
     setStopped(true);
-    track.current?.scrollTo({ left: index * track.current.clientWidth, behavior: "smooth" });
+    go(index, side);
+  };
+  const swipe = (end: number) => {
+    const moved = touchStart.current === null ? 0 : end - touchStart.current;
+    touchStart.current = null;
+    if (count > 1 && Math.abs(moved) > 40) show((current + (moved < 0 ? 1 : count - 1)) % count, moved < 0 ? "right" : "left");
   };
 
   return (
@@ -44,20 +46,19 @@ export function PhotoCarousel({ photos }: { photos: PhotoItem[] }) {
       <div
         ref={track}
         className="photo-track"
+        data-from={from}
         data-reveal="image"
         onPointerEnter={(event) => setHeld(event.pointerType === "mouse")}
         onPointerLeave={() => setHeld(false)}
-        onTouchStart={() => setHeld(true)}
-        onTouchEnd={() => setHeld(false)}
-        onTouchCancel={() => setHeld(false)}
-        onScroll={({ currentTarget }) => setCurrent(Math.round(currentTarget.scrollLeft / currentTarget.clientWidth) % count)}
+        onTouchStart={(event) => { setHeld(true); touchStart.current = event.touches[0]?.clientX ?? null; }}
+        onTouchEnd={(event) => { setHeld(false); swipe(event.changedTouches[0]?.clientX ?? 0); }}
+        onTouchCancel={() => { setHeld(false); touchStart.current = null; }}
       >
-        {photos.map((photo) => <img key={photo.url} src={photoSource(photo)} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" />)}
-        {count > 1 && first && <img src={photoSource(first)} alt="" width={first.width} height={first.height} loading="lazy" />}
+        {photos.map((photo, index) => <img key={photo.url} data-place={index === current ? (before === null ? "first" : "over") : index === before ? "under" : undefined} aria-hidden={index !== current} src={photoSource(photo)} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" />)}
       </div>
       <div className="photo-controls">
         {count > 1 && photos.map((photo, index) => (
-          <button key={photo.url} type="button" className="photo-line" aria-label={`Photo ${index + 1} ${l === "fr" ? "sur" : "of"} ${count}`} aria-current={index === current} onClick={() => show(index)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
+          <button key={photo.url} type="button" className="photo-line" aria-label={`Photo ${index + 1} ${l === "fr" ? "sur" : "of"} ${count}`} aria-current={index === current} onClick={() => show(index, index < current ? "left" : "right")} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
             <span>{index === current && <i onAnimationEnd={next} />}</span>
           </button>
         ))}

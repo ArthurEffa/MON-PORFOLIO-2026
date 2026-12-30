@@ -273,9 +273,11 @@ html:has(.site) { scroll-padding-top: 71px; }
 .site .training-others { display: grid; align-content: center; gap: 48px; padding-left: clamp(16px, 4vw, 64px); & p { max-width: 44ch; } }
 
 .site .photo-carousel {
-  & .photo-track { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  & .photo-track { display: grid; overflow: hidden; isolation: isolate; touch-action: pan-y; }
   /* Faces are in the upper part of every photo, the tall ones included. */
-  & img { flex: none; scroll-snap-align: start; object-position: 50% 22%; }
+  & img { grid-area: 1 / 1; visibility: hidden; object-position: 50% 22%; }
+  & img[data-place] { visibility: visible; }
+  & img[data-place="over"] { z-index: 1; }
   & .photo-controls { display: flex; align-items: center; gap: 8px; height: 44px; }
   & .photo-controls:empty { height: 20px; }
   & button { height: 44px; cursor: pointer; }
