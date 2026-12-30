@@ -66,6 +66,7 @@ function parts(block: Element): Part[] {
   const kind = block.getAttribute("data-reveal") ?? "";
   const [first, second] = block.children;
   if (kind === "follow" && first && second) return [{ element: first, entrance: land, delay: 0, gap: 0 }, { element: second, entrance: comeFrom(first, second), delay: land.duration + hold, gap: 30 }];
+  if (kind === "caption" && first && second) return [{ element: first, entrance: uncover, delay: 0, gap: 40 }, { element: second, entrance: comeFrom(first, second), delay: uncover.duration + hold, gap: 40 }];
   if (kind === "line") {
     const words = [...block.children].map((element) => ({ element, entrance: show, delay: draw.duration + hold, gap: 40 }));
     return [{ element: block, entrance: draw, delay: 0, gap: 15, pseudo: "::before" }, ...words];

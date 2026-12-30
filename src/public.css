@@ -332,12 +332,13 @@ html:has(.site) { scroll-padding-top: 71px; }
   & .todo { margin-top: 32px; }
 }
 .site .case-cover {
-  position: relative; margin-inline: var(--gutter); padding: clamp(24px, 3.4vw, 48px) 3%; background: var(--night);
+  position: relative; margin-inline: var(--gutter); isolation: isolate; padding: clamp(24px, 3.4vw, 48px) 3%;
   &::before {
     content: ""; position: absolute; inset: 0;
     background:
       linear-gradient(90deg, rgb(140 196 255 / 0.17) 1px, transparent 1px) 0 0 / calc(100% / 12) 100%,
-      linear-gradient(rgb(140 196 255 / 0.17) 1px, transparent 1px) 0 0 / 100% 25%;
+      linear-gradient(rgb(140 196 255 / 0.17) 1px, transparent 1px) 0 0 / 100% 25%,
+      var(--night);
   }
   /* Second star, in the empty left margin: it slips behind the image. */
   &::after { content: ""; position: absolute; z-index: -1; bottom: 24px; left: -460px; width: 640px; height: 640px; pointer-events: none; background: var(--star) center / contain no-repeat; }
@@ -348,7 +349,11 @@ html:has(.site) { scroll-padding-top: 71px; }
   display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(40px, 5vw, 72px); padding-block: clamp(64px, 6vw, 88px);
   &[data-cover="false"] { padding-top: 24px; }
   & dl { position: sticky; top: 104px; align-self: start; }
-  & dl > div { padding-block: 16px; border-top: 1px solid var(--border); }
+  /* The line is drawn on arrival, so it is an element of its own. */
+  & dl > div {
+    position: relative; padding-block: 17px 16px;
+    &::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--border); transform-origin: left; }
+  }
   & dt { color: var(--muted-foreground); font-size: 14px; }
   & dd { margin-top: 2px; font-size: 16px; font-weight: 500; line-height: 1.45; }
   & dd ul { display: grid; gap: 8px; margin-top: 8px; }

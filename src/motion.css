@@ -1,7 +1,6 @@
 /* Motion of the public site: a bit slow, never showy. Everything starts gently and ends gently; only a press answers at once. Blocks that arrive on scroll are played by useReveal. */
 .site, .menu-panel { --ease-soft: cubic-bezier(0.37, 0, 0.63, 1); }
 
-@keyframes lift { from { opacity: 0; transform: translateY(24px); } }
 @keyframes swap { from { opacity: 0; transform: translateY(5px); } }
 
 /* Opening of the home page and of a project page */
@@ -14,10 +13,11 @@
 .site .home-hero-text > p { animation: appear 0.7s var(--ease-soft) 0.15s backwards; }
 .site .home-hero-actions { animation: appear 0.7s var(--ease-soft) 0.2s backwards; }
 .site .home-hero-photo { animation: unveil 0.95s var(--ease-soft) backwards; }
-.site .case-head > * { animation: lift 1.1s var(--ease-soft) backwards; }
-.site .case-head > :nth-child(2) { animation-delay: 0.07s; }
-.site .case-head > :nth-child(3) { animation-delay: 0.14s; }
-.site .case-head > :nth-child(n + 4) { animation-delay: 0.2s; }
+/* A project page: its name and its image arrive together, everything holds still for a moment, then the rest of the heading appears. */
+@keyframes unveil-cover { from { clip-path: inset(-400px -50vw 100%); } to { clip-path: inset(-400px -50vw -40px); } }
+.site .case-head h1 { animation: unveil-text 0.65s var(--ease-soft) backwards; }
+.site .case-cover { animation: unveil-cover 0.7s var(--ease-soft) backwards; }
+.site .case-head > h1 ~ * { animation: appear 0.5s var(--ease-soft) 0.9s backwards; }
 
 /* Buttons and menu links: the colour comes in from the left and leaves by the right. */
 .site .button, .site .top-links > :is(a:not(.button), .lang-switch) {
@@ -90,16 +90,8 @@
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
 ::view-transition-group(project-cover) { animation-duration: 0.7s; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
 
-/* This one follows the scroll. Browsers without scroll timelines show it in place. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    @keyframes settle { from { transform: scale(0.95); } }
-    .site .case-cover img { animation: settle var(--ease-soft) both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .site :is(.home-hero, .case-head, .copy-button) *, .site .home-hero-photo, .site .photo-carousel img { animation: none !important; }
+  .site :is(.home-hero, .case-head, .copy-button) *, .site .home-hero-photo, .site .case-cover, .site .photo-carousel img { animation: none !important; }
   .site :is(a, button, .project-media, .project-media img):is(*, :active) { transform: none !important; }
   .site :is(.button, .top-links > *)::before, .site .tech-logos li { transition: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
