@@ -2,6 +2,7 @@ import { Languages } from "lucide-react";
 import { SchoolLogo } from "@/components/portfolio-marks";
 import { ArrowRight } from "@/components/portfolio";
 import { useLang } from "@/components/portfolio-hooks";
+import { photoCutout } from "@/lib/photo-source";
 import type { PortfolioContent } from "@/lib/portfolio-content";
 
 // Skills and their tools, then diplomas and languages with the graduation photo after them.
@@ -9,6 +10,7 @@ export function Skills({ content }: { content: PortfolioContent }) {
   const l = useLang();
   const { profile, settings } = content;
   const photo = content.soutenancePhoto;
+  const cutout = photo && photoCutout(photo);
   const extras = settings.sections.complementary ? content.complementary : [];
   return (
     <section id="competences" className="home-skills" aria-labelledby="skills-title">
@@ -24,7 +26,8 @@ export function Skills({ content }: { content: PortfolioContent }) {
             <li><span className="school-logo"><Languages size={34} strokeWidth={1.5} aria-hidden="true" /></span><div><h4>{l === "fr" ? "Langues" : "Languages"}</h4><p>{profile.languages[l].replace(" · ", ", ")}</p></div></li>
           </ul>
         </div>
-        {photo && <img src={photo.url} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" />}
+        {photo && cutout && <img className="cutout" src={cutout.url} alt={photo.alt[l]} width={cutout.width} height={cutout.height} loading="lazy" />}
+        {photo && !cutout && <img src={photo.url} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" />}
       </div>
       {extras.length > 0 && <div className="container skill-block">
         <h3>{l === "fr" ? "À lire aussi" : "Further reading"}</h3>

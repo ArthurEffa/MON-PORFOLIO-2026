@@ -17,3 +17,8 @@ export function photoSource(photo: PhotoItem): string {
   const name = /^\/__l5e\/assets-v1\/[^/]+\/([\w-]+)\.jpg$/.exec(photo.url)?.[1];
   return name && harmonised.has(name) ? `/images/photos/${name}.webp` : photo.url;
 }
+
+// The graduation photo without its background, with only the hands and the trophy at the bottom. Another photo chosen in the administration is shown whole.
+export function photoCutout(photo: PhotoItem) {
+  return photo.url.endsWith("/soutenance-2026.jpg") ? { url: "/images/photos/soutenance-2026-detouree.webp", width: 656, height: 1134 } : null;
+}
