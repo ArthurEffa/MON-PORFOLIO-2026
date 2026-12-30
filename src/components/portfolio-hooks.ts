@@ -56,12 +56,20 @@ function comeFrom(first: Element, second: Element): Entrance {
   return { frames: [{ opacity: 0, transform: start }, { opacity: 1, transform: "none" }], duration: 500 };
 }
 
+// A skill: its line is drawn from the left, everything holds still for a moment, then the words appear in place.
+const draw: Entrance = { frames: [{ transform: "scaleX(0)" }, { transform: "none" }], duration: 450 };
+const show: Entrance = { frames: [{ opacity: 0 }, { opacity: 1 }], duration: 500 };
+
 // What moves in a block, when each part starts, and the gap with the same part of the previous block.
-type Part = { element: Element; entrance: Entrance; delay: number; gap: number };
+type Part = { element: Element; entrance: Entrance; delay: number; gap: number; pseudo?: string };
 function parts(block: Element): Part[] {
   const kind = block.getAttribute("data-reveal") ?? "";
   const [first, second] = block.children;
   if (kind === "follow" && first && second) return [{ element: first, entrance: land, delay: 0, gap: 0 }, { element: second, entrance: comeFrom(first, second), delay: land.duration + hold, gap: 30 }];
+  if (kind === "line") {
+    const words = [...block.children].map((element) => ({ element, entrance: show, delay: draw.duration + hold, gap: 40 }));
+    return [{ element: block, entrance: draw, delay: 0, gap: 15, pseudo: "::before" }, ...words];
+  }
   const [name, logos] = second?.children ?? [];
   if (kind === "capture" && first && name && logos) {
     const next = uncover.duration + hold;
@@ -93,8 +101,8 @@ export function useReveal() {
     const limit = window.innerHeight;
     for (const block of document.querySelectorAll("[data-reveal]")) {
       if (block.getBoundingClientRect().top <= limit) continue;
-      waiting.set(block, parts(block).map(({ element, entrance, delay, gap }) => {
-        const animation = element.animate(entrance.frames, { duration: entrance.duration, easing: easeSoft, fill: "backwards" });
+      waiting.set(block, parts(block).map(({ element, entrance, delay, gap, pseudo }) => {
+        const animation = element.animate(entrance.frames, { duration: entrance.duration, easing: easeSoft, fill: "backwards", pseudoElement: pseudo ?? null });
         animation.pause();
         return { animation, delay, gap };
       }));

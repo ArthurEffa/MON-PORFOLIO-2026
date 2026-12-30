@@ -299,7 +299,11 @@ html:has(.site) { scroll-padding-top: 71px; }
   & p { margin-top: 4px; color: var(--muted-foreground); font-size: 16px; line-height: 1.45; }
   & li { border-top: 1px solid var(--border-strong); }
   & .skill-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: clamp(32px, 3.8vw, 56px); }
-  & .skill-grid li { padding-top: 16px; }
+  /* The line is drawn on arrival, so it is an element of its own. */
+  & .skill-grid li {
+    position: relative; padding-top: 17px; border-top: 0;
+    &::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--border-strong); transform-origin: left; }
+  }
   & .skill-block, & .diplomas { margin-top: clamp(80px, 9vw, 140px); }
   & .skill-block > h3, & .diplomas h3 { font-size: clamp(28px, 3vw, 42px); line-height: 1.1; }
   & .diplomas { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: clamp(32px, 6vw, 96px); }
@@ -501,7 +505,7 @@ html:has(.site) { scroll-padding-top: 71px; }
     & :is(h3, h4) { font-size: 17px; }
     & p { margin-top: 2px; font-size: 15px; }
     & .skill-grid { gap: 18px; margin-top: 24px; }
-    & .skill-grid li { padding-top: 14px; }
+    & .skill-grid li { padding-top: 15px; }
     & .skill-block, & .diplomas { margin-top: 56px; }
     & .skill-block > h3, & .diplomas h3 { font-size: 22px; }
     & .diplomas:has(> .cutout) { gap: 12px; & > div { padding-bottom: 0; } }

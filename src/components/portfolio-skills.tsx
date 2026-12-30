@@ -16,14 +16,14 @@ export function Skills({ content }: { content: PortfolioContent }) {
     <section id="competences" className="home-skills" aria-labelledby="skills-title">
       <div className="container">
         <h2 id="skills-title" data-reveal="rise">{l === "fr" ? "Compétences" : "Skills"}</h2>
-        {settings.sections.skills && <ul className="skill-grid">{content.expertise.map((item) => <li key={item.id} data-reveal="rise"><h3>{item.title[l]}</h3><p>{item.tools.join(", ")}</p></li>)}</ul>}
+        {settings.sections.skills && <ul className="skill-grid">{content.expertise.map((item) => <li key={item.id} data-reveal="line"><h3>{item.title[l]}</h3><p>{item.tools.join(", ")}</p></li>)}</ul>}
       </div>
       <div className="container diplomas">
         <div>
           <h3 data-reveal="rise">{l === "fr" ? "Diplômes et langues" : "Education and languages"}</h3>
           <ul>
-            {content.education.map((item) => <li key={item.id} data-reveal="rise"><SchoolLogo name={item.school} /><div><h4>{item.title[l]}</h4><p>{item.school.replace(" · ", ", ")}, {item.year}</p></div></li>)}
-            <li data-reveal="rise"><span className="school-logo"><Languages size={34} strokeWidth={1.5} aria-hidden="true" /></span><div><h4>{l === "fr" ? "Langues" : "Languages"}</h4><p>{profile.languages[l].replace(" · ", ", ")}</p></div></li>
+            {content.education.map((item) => <li key={item.id} data-reveal="fade"><SchoolLogo name={item.school} /><div><h4>{item.title[l]}</h4><p>{item.school.replace(" · ", ", ")}, {item.year}</p></div></li>)}
+            <li data-reveal="fade"><span className="school-logo"><Languages size={34} strokeWidth={1.5} aria-hidden="true" /></span><div><h4>{l === "fr" ? "Langues" : "Languages"}</h4><p>{profile.languages[l].replace(" · ", ", ")}</p></div></li>
           </ul>
         </div>
         {photo && cutout && <div className="cutout"><div><img src={cutout.body} alt={photo.alt[l]} width={656} height={1038} loading="lazy" /></div><img src={cutout.hands} alt="" width={656} height={102} loading="lazy" /></div>}
@@ -31,7 +31,7 @@ export function Skills({ content }: { content: PortfolioContent }) {
       </div>
       {extras.length > 0 && <div className="container skill-block">
         <h3 data-reveal="rise">{l === "fr" ? "À lire aussi" : "Further reading"}</h3>
-        <ul className="skill-grid">{extras.map((item) => <li key={item.id} data-reveal="rise"><h4>{item.title[l]}</h4><p>{item.text[l]}</p><p className="skill-tools">{item.source}</p>{item.url && <a className="text-arrow" href={item.url} target="_blank" rel="noopener noreferrer">{l === "fr" ? "Consulter" : "Read more"}<ArrowRight size={18} aria-hidden="true" /></a>}</li>)}</ul>
+        <ul className="skill-grid">{extras.map((item) => <li key={item.id} data-reveal="line"><h4>{item.title[l]}</h4><p>{item.text[l]}</p><p className="skill-tools">{item.source}</p>{item.url && <a className="text-arrow" href={item.url} target="_blank" rel="noopener noreferrer">{l === "fr" ? "Consulter" : "Read more"}<ArrowRight size={18} aria-hidden="true" /></a>}</li>)}</ul>
       </div>}
     </section>
   );
