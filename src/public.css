@@ -19,6 +19,7 @@
   --todo: #c4162a;
   --radius: 6px;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%231f45c4' fill-opacity='.05' d='M50 0C54 32 68 46 100 50 68 54 54 68 50 100 46 68 32 54 0 50 32 46 46 32 50 0Z'/%3E%3C/svg%3E");
   --gutter: max(clamp(20px, 5vw, 80px), (100vw - 1440px) / 2);
 }
 body:has(.site) { background: #fff; }
@@ -203,7 +204,7 @@ body:has(.site) { background: #fff; }
   position: relative; isolation: isolate;
   &::before {
     content: ""; position: absolute; z-index: -1; top: 0; right: 0; width: 330px; height: 240px; pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%231f45c4' fill-opacity='.05' d='M50 0C54 32 68 46 100 50 68 54 54 68 50 100 46 68 32 54 0 50 32 46 46 32 50 0Z'/%3E%3C/svg%3E") 0 -160px / 400px no-repeat;
+    background: var(--star) 0 -160px / 400px no-repeat;
   }
 }
 
@@ -306,6 +307,63 @@ html:has(.site) { scroll-padding-top: 71px; }
   & .school-logo img { width: 60px; height: 60px; object-fit: contain; }
 }
 
+/* Project page: the name, the image on the night blue grid, then the facts beside the story */
+/* Narrower than the site, so the whole image fits on the screen. */
+.site :is(.case, .next-project) { --gutter: max(clamp(20px, 5vw, 80px), (100vw - 1130px) / 2); }
+.site .case { isolation: isolate; overflow: clip; }
+.site .case-head {
+  position: relative; isolation: isolate; padding-block: clamp(32px, 3.4vw, 48px) clamp(40px, 4.5vw, 64px);
+  &::before { content: ""; position: absolute; z-index: -1; top: 0; right: 0; width: 420px; height: 330px; pointer-events: none; background: var(--star) 0 -180px / 500px no-repeat; }
+  & .back-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-size: 16px; font-weight: 500; text-decoration: underline 1px; text-underline-offset: 5px; }
+  & h1 { max-width: 16ch; margin-top: 16px; font-size: clamp(40px, 4.4vw, 60px); line-height: 1; letter-spacing: -0.04em; text-wrap: balance; }
+  & h1 + p { max-width: 40ch; margin-top: 12px; color: var(--muted-foreground); font-size: 19px; line-height: 1.4; }
+  & .case-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  & .todo { margin-top: 32px; }
+}
+.site .case-cover {
+  position: relative; margin-inline: var(--gutter); padding: clamp(24px, 3.4vw, 48px) 3%; background: var(--night);
+  &::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, rgb(140 196 255 / 0.17) 1px, transparent 1px) 0 0 / calc(100% / 12) 100%,
+      linear-gradient(rgb(140 196 255 / 0.17) 1px, transparent 1px) 0 0 / 100% 25%;
+  }
+  /* Second star, in the empty left margin: it slips behind the image. */
+  &::after { content: ""; position: absolute; z-index: -1; bottom: 24px; left: -460px; width: 640px; height: 640px; pointer-events: none; background: var(--star) center / contain no-repeat; }
+  /* The thin line keeps dark captures apart from the night blue. */
+  & img { position: relative; display: block; width: 100%; height: auto; outline: 1px solid rgb(140 196 255 / 0.45); }
+}
+.site .case-body {
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(40px, 5vw, 72px); padding-block: clamp(64px, 6vw, 88px);
+  &[data-cover="false"] { padding-top: 24px; }
+  & dl { position: sticky; top: 104px; align-self: start; }
+  & dl > div { padding-block: 16px; border-top: 1px solid var(--border); }
+  & dl > div:last-child { border-bottom: 1px solid var(--border); }
+  & dt { color: var(--muted-foreground); font-size: 14px; }
+  & dd { margin-top: 2px; font-size: 16px; font-weight: 500; line-height: 1.45; }
+  & dd ul { display: grid; gap: 8px; margin-top: 8px; }
+  & dd li { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+  & dd span { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 50%; background: #fff; }
+  & dd img { width: 17px; height: 17px; object-fit: contain; }
+}
+.site .case-story {
+  display: grid; gap: 40px; max-width: 760px;
+  & h2 { font-size: clamp(24px, 2.1vw, 30px); line-height: 1.1; }
+  & :is(section > p:not(.todo), li) { color: var(--foreground); font-size: 17px; line-height: 1.55; }
+  & section > :is(p, ul) { margin-top: 12px; }
+  & ul { display: grid; gap: 14px; }
+  & .case-result > p:not(.todo) { font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -0.025em; }
+}
+.site .case-gallery { margin-top: 0; padding-bottom: clamp(64px, 6vw, 88px); & img { display: block; width: 100%; height: auto; } & figcaption { margin-top: 12px; color: var(--muted-foreground); font-size: 16px; } }
+.site .next-project {
+  padding-bottom: clamp(64px, 6vw, 88px);
+  & > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; padding-top: clamp(40px, 4vw, 56px); border-top: 1px solid var(--border); }
+  & h2 { font-size: clamp(26px, 2.3vw, 32px); line-height: 1.1; }
+  & h2 span { display: block; margin-bottom: 4px; color: var(--muted-foreground); font-family: var(--font-sans); font-size: 16px; font-weight: 400; letter-spacing: 0; }
+  & > div > div { display: flex; flex-wrap: wrap; gap: 12px; }
+}
+.site .case .button.secondary, .site .next-project .button.secondary { border: 1px solid var(--border-strong); background: #fff; color: var(--night); }
+
 /* Closing contact block: the even cells and the fading grid of the figures */
 .site .closing {
   background: var(--night); color: #fff;
@@ -384,7 +442,6 @@ html:has(.site) { scroll-padding-top: 71px; }
 @keyframes appear { from { opacity: 0; } }
 
 /* Page changes: a short crossfade, while the clicked capture grows into the project page. */
-.site .case-cover { border: 0; }
 .site .case-cover img { view-transition-name: project-cover; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
 ::view-transition-group(project-cover) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
@@ -463,4 +520,34 @@ html:has(.site) { scroll-padding-top: 71px; }
     & dt, & .copy-button { font-size: 15px; }
   }
   .site .bottom-bar p { font-size: 15px; }
+  .site .case-head {
+    padding-block: 20px 48px;
+    &::before { content: none; }
+    & h1 { margin-top: 20px; font-size: 34px; }
+    & h1 + p { margin-top: 8px; font-size: 16px; }
+    & .todo { margin-top: 24px; }
+  }
+  /* Buttons, image and lines all start and end on the text margins. */
+  .site :is(.case-head, .next-project) .button { width: 100%; min-height: 56px; justify-content: center; }
+  .site .case-cover { padding: 24px 10px; &::after { content: none; } &::before { background-size: calc(100% / 6) 100%, 100% 50%; } }
+  .site .case-body {
+    grid-template-columns: minmax(0, 1fr); gap: 56px; padding-block: 48px 64px;
+    &[data-cover="false"] { padding-top: 0; }
+    & dl { position: static; }
+    & dl > div { padding-block: 14px; }
+    & dt { font-size: 14px; }
+    & dd { font-size: 16px; }
+    & dd ul { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
+    & dd li { gap: 6px; min-height: 26px; }
+    & dd span { width: 26px; height: 26px; }
+    & dd img { width: 14px; height: 14px; }
+  }
+  .site .case-story {
+    gap: 44px;
+    & h2 { font-size: 24px; }
+    & :is(section > p:not(.todo), li) { font-size: 16px; }
+    & section > :is(p, ul) { margin-top: 8px; }
+    & .case-result > p:not(.todo) { font-size: 19px; }
+  }
+  .site .next-project { padding-bottom: 56px; & > div { padding-top: 40px; } & > div > div { width: 100%; } & h2 { font-size: 22px; } & h2 span { font-size: 15px; } }
 }

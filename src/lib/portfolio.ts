@@ -96,8 +96,6 @@ export const projectCover = (project: Project) =>
 // Each date is shown in the language of the page only.
 export const timelineDate = (item: TimelineItem, lang: Lang) =>
   lang === "en" && item.dateEn ? item.dateEn : item.date;
-// Placeholder for a text the owner has not supplied yet.
-export const toComplete = "[À COMPLÉTER]";
 export const siteUrl = "https://arthureffa.lovable.app";
 export const ogImageUrl = `${siteUrl}/og-share.jpg`;
 export const langOf = (search: { lang?: string }): Lang => (search.lang === "en" ? "en" : "fr");

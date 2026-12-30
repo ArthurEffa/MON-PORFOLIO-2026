@@ -136,16 +136,6 @@ export function Footer() {
   );
 }
 
-// Neutral frame shown until a real screenshot is supplied; no interface is ever made up.
-export function CapturePlaceholder({ number }: { number?: number }) {
-  const l = useLang();
-  return (
-    <div className="capture-placeholder" role="img" aria-label={l === "fr" ? "Capture à ajouter" : "Screenshot to be added"}>
-      {number !== undefined && <span aria-hidden="true">{String(number).padStart(2, "0")}</span>}
-    </div>
-  );
-}
-
 export function ProjectLines({ items }: { items: Project[] }) {
   return (
     <ul className="project-lines">

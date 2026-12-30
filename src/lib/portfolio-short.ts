@@ -20,3 +20,11 @@ export function shortLine(id: string, full: Copy): Copy {
 export const contributions = new Map<string, Copy>([
   ["minerva-hq", { fr: "Participation à l’agent IA et tests bêta internes", en: "Contribution to the AI agent and internal beta tests" }],
 ]);
+
+// Roles written differently from the database on the project page.
+export const roles = new Map<string, Copy>([
+  ["droo-vtc", { fr: "Conception et pilotage de l’équipe", en: "Product design and team lead" }],
+]);
+
+// Projects whose owner has no image to show: their page does not ask for one.
+export const noCapture = new Set(["agents-business-plans"]);
