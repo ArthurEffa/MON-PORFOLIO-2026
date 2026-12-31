@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -25,7 +25,6 @@ export function AdminPageHeader({ title, description, action }: { title: string;
   return (
     <div className="admin-page-header">
       <div>
-        <span className="admin-kicker">Espace d’administration</span>
         <h1>{title}</h1>
         <p>{description}</p>
       </div>
@@ -110,7 +109,7 @@ export function BilingualField({ label, value, onChange, textarea = false, requi
           <Field id={`${id}-fr`} value={value.fr} required={required} onChange={(event) => onChange({ ...value, fr: event.target.value })} />
         </label>
         <label htmlFor={`${id}-en`}>
-          <small>English · à relire</small>
+          <small>Anglais, à relire</small>
           <Field id={`${id}-en`} value={value.en} onChange={(event) => onChange({ ...value, en: event.target.value })} />
         </label>
       </div>
@@ -134,7 +133,7 @@ export function ConfirmDelete({ label, onConfirm, pending = false }: { label: st
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Annuler</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>Supprimer</AlertDialogAction>
+          <AlertDialogAction className={buttonVariants({ variant: "destructive" })} onClick={onConfirm}>Supprimer</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -155,7 +154,7 @@ export function AdminList<T extends { id: string; published?: boolean }>({ items
     <div className="admin-list">
       {items.map((item, index) => (
         <div className={selectedId === item.id ? "admin-list-row is-selected" : "admin-list-row"} key={item.id}>
-          <button type="button" className="admin-list-select" onClick={() => onSelect(item.id)}>
+          <button type="button" className="admin-list-select" aria-current={selectedId === item.id ? "true" : undefined} onClick={() => onSelect(item.id)}>
             <strong>{getTitle(item)}</strong>
             <small>{getSubtitle?.(item) ?? (item.published === false ? "Brouillon" : "Publié")}</small>
           </button>

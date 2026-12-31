@@ -31,7 +31,7 @@ export function ExtrasAdmin({ content }: { content: PortfolioContent }) {
   const busy = saveMutation.isPending || deleteMutation.isPending || reorderMutation.isPending;
   return (
     <>
-      <AdminPageHeader title="Contenus complémentaires" description="Témoignages, références ou publications. Une catégorie vide n’apparaît pas sur le site." action={<Button variant="outline" onClick={() => { setSelected(null); setDraft(blank()); }}><Plus size={15} /> Nouveau contenu</Button>} />
+      <AdminPageHeader title="Contenus complémentaires" description="Témoignages, références ou publications. Une catégorie vide n’apparaît pas sur le site." action={<Button size="lg" onClick={() => { setSelected(null); setDraft(blank()); }}><Plus size={15} /> Nouveau contenu</Button>} />
       <div className="admin-editor-layout">
         <AdminList items={content.complementary} selectedId={selected} onSelect={(id) => { const item = content.complementary.find((entry) => entry.id === id); if (item) { setSelected(id); setDraft(item); } }} onMove={move} onDelete={(id) => deleteMutation.mutate(id)} getTitle={(item) => item.title.fr} getSubtitle={(item) => `${item.kind} · ${item.source}`} busy={busy} />
         <form className="admin-form" onSubmit={(event) => { event.preventDefault(); saveMutation.mutate(draft); }}>

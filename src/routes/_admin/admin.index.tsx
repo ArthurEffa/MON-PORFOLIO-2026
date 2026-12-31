@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Images, BriefcaseBusiness, Layers3 } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { adminQueryOptions } from "@/lib/admin-query";
 import { AdminPageHeader, AdminError, AdminNotFound } from "@/components/admin/admin-ui";
 
@@ -16,6 +17,12 @@ function Dashboard() {
   const { data } = useSuspenseQuery(adminQueryOptions());
   const missingMedia = data.projects.filter((project) => !project.photo && !project.photos);
   const missingEnglish = data.projects.filter((project) => !project.subtitle.en.trim() || !project.context.en.trim());
+  const missingProblem = data.projects.filter((project) => !project.problem?.fr.trim());
+  const checks = [
+    { count: missingProblem.length, label: "« Le problème » à écrire" },
+    { count: missingMedia.length, label: "Réalisations sans image" },
+    { count: missingEnglish.length, label: "Traductions à compléter" },
+  ];
   const cards = [
     { label: "Réalisations", value: data.projects.length, module: "projets", icon: BriefcaseBusiness },
     { label: "Domaines de compétences", value: data.expertise.length, module: "competences", icon: Layers3 },
@@ -23,14 +30,13 @@ function Dashboard() {
   ];
   return (
     <>
-      <AdminPageHeader title="Tableau de bord" description="Une vue d’ensemble du contenu et des actions à reprendre." action={<Link to="/" className="button ghost">Voir le portfolio <ArrowUpRight size={15} /></Link>} />
+      <AdminPageHeader title="Tableau de bord" description="Une vue d’ensemble du contenu et des actions à reprendre." action={<Link to="/" className={buttonVariants({ variant: "outline", size: "lg" })}>Voir le portfolio <ArrowUpRight aria-hidden="true" /></Link>} />
       <div className="admin-stat-grid">
         {cards.map(({ label, value, module, icon: Icon }) => (
           <Link key={module} to="/admin/$module" params={{ module }} activeOptions={{ exact: true, includeHash: true }} className="admin-stat-card">
-            <Icon size={20} />
-            <strong>{value}</strong>
+            <Icon size={20} aria-hidden="true" />
             <span>{label}</span>
-            <ArrowUpRight size={15} />
+            <strong>{value}</strong>
           </Link>
         ))}
       </div>
@@ -38,19 +44,19 @@ function Dashboard() {
         <section className="admin-panel">
           <h2>À vérifier</h2>
           <ul className="admin-check-list">
-            <li><strong>{missingMedia.length}</strong> réalisation(s) sans image associée.</li>
-            <li><strong>{missingEnglish.length}</strong> réalisation(s) avec une traduction à compléter.</li>
-            <li><strong>{data.complementary.length}</strong> contenu(s) complémentaire(s).</li>
+            {checks.map(({ count, label }) => (
+              <li key={label} className={count === 0 ? "is-done" : undefined}><span>{label}</span><strong>{count === 0 ? "Fait" : count}</strong></li>
+            ))}
           </ul>
-          {missingMedia.length > 0 && <Link to="/admin/$module" params={{ module: "projets" }} activeOptions={{ exact: true, includeHash: true }} className="text-link">Revoir les réalisations <ArrowUpRight size={14} /></Link>}
+          <Link to="/admin/$module" params={{ module: "projets" }} activeOptions={{ exact: true, includeHash: true }} className="text-link">Revoir les réalisations</Link>
         </section>
         <section className="admin-panel">
           <h2>Accès rapide</h2>
           <div className="admin-quick-links">
-            <Link to="/admin/$module" params={{ module: "projets" }} activeOptions={{ exact: true, includeHash: true }}>Modifier une réalisation <ArrowUpRight size={14} /></Link>
-            <Link to="/admin/$module" params={{ module: "medias" }} activeOptions={{ exact: true, includeHash: true }}>Importer une photo <ArrowUpRight size={14} /></Link>
-            <Link to="/admin/$module" params={{ module: "profil" }} activeOptions={{ exact: true, includeHash: true }}>Mettre à jour le profil <ArrowUpRight size={14} /></Link>
-            <Link to="/admin/$module" params={{ module: "parametres" }} activeOptions={{ exact: true, includeHash: true }}>Régler les métadonnées <ArrowUpRight size={14} /></Link>
+            <Link to="/admin/$module" params={{ module: "projets" }} activeOptions={{ exact: true, includeHash: true }}>Modifier une réalisation</Link>
+            <Link to="/admin/$module" params={{ module: "medias" }} activeOptions={{ exact: true, includeHash: true }}>Importer une photo</Link>
+            <Link to="/admin/$module" params={{ module: "profil" }} activeOptions={{ exact: true, includeHash: true }}>Mettre à jour le profil</Link>
+            <Link to="/admin/$module" params={{ module: "parametres" }} activeOptions={{ exact: true, includeHash: true }}>Régler les métadonnées</Link>
           </div>
         </section>
       </div>

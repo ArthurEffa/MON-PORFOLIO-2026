@@ -1,6 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { SignInButton } from "@lovable.dev/lovable-auth-js";
 import { useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import { lovable } from "@/integrations/lovable-client";
 
 function GoogleMark() {
@@ -41,7 +42,7 @@ function AdminSignIn() {
   return (
     <main className="admin-login">
       <section className="admin-login-card" aria-labelledby="admin-login-title">
-        <span className="admin-kicker">Arthur EFFA · Portfolio</span>
+        <strong className="admin-login-name">Arthur EFFA</strong>
         <h1 id="admin-login-title">Administration</h1>
         <p>Connectez-vous avec le compte Google autorisé pour gérer le contenu du site.</p>
         {message && <p className="admin-form-error" role="alert">{message}</p>}
@@ -59,7 +60,7 @@ function AdminSignIn() {
             Continuer avec Google
           </button>
         </SignInButton>
-        <a href="/" className="admin-back-link">← Retour au portfolio</a>
+        <a href="/" className="admin-back-link"><ArrowLeft size={16} aria-hidden="true" /> Retour au portfolio</a>
       </section>
     </main>
   );

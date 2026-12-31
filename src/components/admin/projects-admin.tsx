@@ -55,7 +55,7 @@ export function ProjectsAdmin({ content }: { content: PortfolioContent }) {
   const update = (patch: Partial<Project>) => setDraft((item) => ({ ...item, ...patch }));
   return (
     <>
-      <AdminPageHeader title="Projets" description="Les réalisations visibles sur le site, leurs preuves et leurs liens." action={<Button variant="outline" onClick={() => { setSelected(null); setDraft(blank()); setSelectedMedia([]); }}><Plus size={15} /> Nouvelle réalisation</Button>} />
+      <AdminPageHeader title="Projets" description="Les réalisations visibles sur le site, leurs preuves et leurs liens." action={<Button size="lg" onClick={() => { setSelected(null); setDraft(blank()); setSelectedMedia([]); }}><Plus size={15} /> Nouvelle réalisation</Button>} />
       <div className="admin-editor-layout">
         <AdminList items={content.projects} selectedId={selected} onSelect={select} onMove={move} onDelete={(id) => deleteMutation.mutate(id)} getTitle={(item) => item.name} getSubtitle={(item) => `${item.tags.map((tag) => tagLabels[tag] ?? tag).join(" · ")}${item.published === false ? " · Brouillon" : ""}`} busy={busy} />
         <form className="admin-form" onSubmit={(event) => { event.preventDefault(); saveMutation.mutate(draft); }}>
@@ -81,7 +81,7 @@ export function ProjectsAdmin({ content }: { content: PortfolioContent }) {
             {draft.actions.map((action, index) => <div className="admin-repeatable" key={index}><div className="admin-panel-heading"><span>Action {index + 1}</span>{draft.actions.length > 1 && <Button type="button" variant="ghost" size="icon-sm" aria-label={`Retirer l’action ${index + 1}`} onClick={() => update({ actions: draft.actions.filter((_, i) => i !== index) })}><X size={14} /></Button>}</div><BilingualField label="Texte" value={action} textarea required onChange={(value) => update({ actions: draft.actions.map((item, i) => i === index ? value : item) })} /></div>)}
           </section>
           <section className="admin-panel">
-            <div className="admin-panel-heading"><h2>Images associées</h2><Link to="/admin/$module" params={{ module: "medias" }} activeOptions={{ exact: true, includeHash: true }} className="text-link">Gérer les médias ↗</Link></div>
+            <div className="admin-panel-heading"><h2>Images associées</h2><Link to="/admin/$module" params={{ module: "medias" }} activeOptions={{ exact: true, includeHash: true }} className="text-link">Gérer les médias</Link></div>
             <p className="admin-help">Cochez les images à faire apparaître sur cette réalisation. La première image sert de capture principale.</p>
             <div className="admin-media-picker">{content.media.filter((media) => media.kind !== "document").map((media) => <label className={selectedMedia.includes(media.id) ? "admin-media-choice is-selected" : "admin-media-choice"} key={media.id}><input type="checkbox" checked={selectedMedia.includes(media.id)} onChange={() => setSelectedMedia((current) => current.includes(media.id) ? current.filter((id) => id !== media.id) : [...current, media.id])} /><img src={media.url} alt={media.alt?.fr ?? media.galleryLabel?.fr ?? "Média du portfolio"} /><span>{media.caption?.fr ?? media.galleryLabel?.fr ?? media.id}</span></label>)}</div>
           </section>

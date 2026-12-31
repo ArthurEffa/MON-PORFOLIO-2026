@@ -48,7 +48,7 @@ export function ExperiencesAdmin({ content }: { content: PortfolioContent }) {
   const busy = saveMutation.isPending || deleteMutation.isPending || reorderMutation.isPending;
   return (
     <>
-      <AdminPageHeader title="Expériences" description="Vos missions, responsabilités et résultats professionnels." action={<Button variant="outline" onClick={() => { setSelected(null); setDraft(blank()); }}><Plus size={15} /> Nouvelle expérience</Button>} />
+      <AdminPageHeader title="Expériences" description="Vos missions, responsabilités et résultats professionnels." action={<Button size="lg" onClick={() => { setSelected(null); setDraft(blank()); }}><Plus size={15} /> Nouvelle expérience</Button>} />
       <div className="admin-editor-layout">
         <AdminList items={content.timeline} selectedId={selected} onSelect={select} onMove={move} onDelete={(id) => deleteMutation.mutate(id)} getTitle={(item) => item.company} getSubtitle={(item) => `${item.date} · ${item.role.fr}`} busy={busy} />
         <form className="admin-form" onSubmit={(event) => { event.preventDefault(); saveMutation.mutate(draft); }}>

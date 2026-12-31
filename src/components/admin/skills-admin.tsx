@@ -38,7 +38,7 @@ export function SkillsAdmin({ content }: { content: PortfolioContent }) {
   const busy = saveMutation.isPending || deleteMutation.isPending || reorderMutation.isPending;
   return (
     <>
-      <AdminPageHeader title="Compétences" description="Vos domaines d’expertise, dans l’ordre où ils doivent apparaître." action={<Button variant="outline" onClick={() => { setSelected(null); setDraft(blank()); }}><Plus size={15} /> Nouveau domaine</Button>} />
+      <AdminPageHeader title="Compétences" description="Vos domaines d’expertise, dans l’ordre où ils doivent apparaître." action={<Button size="lg" onClick={() => { setSelected(null); setDraft(blank()); }}><Plus size={15} /> Nouveau domaine</Button>} />
       <div className="admin-editor-layout">
         <AdminList items={content.expertise} selectedId={selected} onSelect={(id) => { const item = content.expertise.find((entry) => entry.id === id); if (item) { setSelected(id); setDraft(item); } }} onMove={move} onDelete={(id) => deleteMutation.mutate(id)} getTitle={(item) => item.title.fr} getSubtitle={(item) => `${item.tools.length} compétences`} busy={busy} />
         <form className="admin-form" onSubmit={(event) => { event.preventDefault(); saveMutation.mutate(draft); }}>
