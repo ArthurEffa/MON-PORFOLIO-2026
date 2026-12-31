@@ -1,4 +1,4 @@
-import { alongside, arch, arrival, bow, climb, direct, pointAt, seenFrom, type Line, type Point } from "./guide-path";
+import { alongside, arch, arrival, bow, climb, direct, leanTo, pointAt, seenFrom, type Line, type Point } from "./guide-path";
 import { endEntrance, enterFromName, entranceOf } from "./guide-entrance";
 
 // The star of the guide. It waits at a stop while the visitor reads, and flies to the next one when it comes into view,
@@ -99,7 +99,17 @@ export function startGuide({ page, star, sky, onMove, onRest }: { page: HTMLElem
     show();
     if (star.dataset["state"] === "waiting") onRest();
   };
+  // While it waits, it leans a little towards a mouse that comes near. Its button stays in place, easy to press.
+  const drawing = star.querySelector("svg");
+  const straighten = () => { if (drawing) drawing.style.translate = ""; };
+  const lean = ({ clientX, clientY, pointerType }: PointerEvent) => {
+    if (!drawing || pointerType !== "mouse" || (star.dataset["state"] !== "waiting" && star.dataset["state"] !== "parked")) return;
+    const { left, top } = page.getBoundingClientRect();
+    const { x, y } = leanTo(point, { x: clientX - left, y: clientY - top });
+    drawing.style.translate = x || y ? `${x.toFixed(1)}px ${y.toFixed(1)}px` : "";
+  };
   const takeOff = () => {
+    straighten();
     isEntering = false;
     endEntrance();
     for (const field of page.querySelectorAll<HTMLElement>("[data-here]")) delete field.dataset["here"];
@@ -228,6 +238,7 @@ export function startGuide({ page, star, sky, onMove, onRest }: { page: HTMLElem
   };
   // A quick scroll, or a jump from the menu, goes straight to where it ends.
   const scroll = () => {
+    straighten();
     if (window.scrollY !== lastScroll) isGoingDown = window.scrollY > lastScroll;
     lastScroll = window.scrollY;
     clearTimeout(waiting);
@@ -293,6 +304,10 @@ export function startGuide({ page, star, sky, onMove, onRest }: { page: HTMLElem
   });
   observer.observe(page);
   window.addEventListener("scroll", scroll, { passive: true });
+  if (isWide && !isStill) {
+    window.addEventListener("pointermove", lean, { passive: true });
+    document.documentElement.addEventListener("pointerleave", straighten);
+  }
   // Opened in another tab: it waits to be looked at.
   document.addEventListener("visibilitychange", scroll);
 
@@ -305,6 +320,9 @@ export function startGuide({ page, star, sky, onMove, onRest }: { page: HTMLElem
     stop: () => {
       guide = undefined;
       window.removeEventListener("scroll", scroll);
+      window.removeEventListener("pointermove", lean);
+      document.documentElement.removeEventListener("pointerleave", straighten);
+      straighten();
       document.removeEventListener("visibilitychange", scroll);
       observer.disconnect();
       clearTimeout(waiting);

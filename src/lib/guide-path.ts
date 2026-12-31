@@ -73,6 +73,16 @@ export const climb = (to: Point, column: number, run: number, turn: number): Lin
 
 export const direct = (from: Point, to: Point): Line => lineOf([[from, at(from.x + (to.x - from.x) * 0.5, from.y), at(to.x - (to.x - from.x) * 0.5, to.y), to]]);
 
+// How far the star leans towards the mouse: more as it comes near, never past it, and not at all from far away.
+const reach = { around: 120, most: 6 };
+export function leanTo(star: Point, mouse: Point): Point {
+  const [x, y] = [mouse.x - star.x, mouse.y - star.y];
+  const distance = Math.hypot(x, y);
+  if (distance === 0 || distance >= reach.around) return at(0, 0);
+  const length = Math.min(distance / 2, reach.most * (1 - distance / reach.around));
+  return at((x / distance) * length, (y / distance) * length);
+}
+
 // Where to start so that the visitor sees the whole flight: at the edge of the screen when the line begins outside it.
 export function seenFrom({ points, reached }: Line, top: number, bottom: number): number {
   const isSeen = (point: Point) => point.y >= top && point.y <= bottom;

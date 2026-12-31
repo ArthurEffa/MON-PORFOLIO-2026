@@ -6,7 +6,7 @@
 }
 .site .guide-traveller {
   position: absolute; z-index: 6; top: 0; left: 0; display: grid; place-items: center; width: 44px; height: 44px; color: var(--primary); cursor: pointer; visibility: hidden; touch-action: manipulation;
-  & svg { width: 24px; height: 24px; transition: transform 0.2s var(--ease); }
+  & svg { width: 24px; height: 24px; transition: transform 0.2s var(--ease), translate 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
   &[data-ground="night"] { color: var(--sky); }
   &[data-ground="capture"] { color: #5b8cff; }
   &:is([data-state="waiting"], [data-state="flying"], [data-state="parked"]) { visibility: visible; }

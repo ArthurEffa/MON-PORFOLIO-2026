@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { answerTo, guides, ownerGuide, type Guide } from "@/lib/guide-answers";
-import { alongside, arrival, bow, climb, pointAt, seenFrom } from "@/lib/guide-path";
+import { alongside, arrival, bow, climb, leanTo, pointAt, seenFrom } from "@/lib/guide-path";
 import { projects } from "@/lib/portfolio";
 
 const all = Object.entries(guides).flatMap(([id, guide]) => (guide ? [{ id, guide }] : []));
@@ -71,6 +71,13 @@ describe("flight of the star", () => {
     expect(pointAt(line, 0)).toEqual(from);
     expect(pointAt(line, line.length)).toEqual(to);
     expect(pointAt(line, line.length / 2).x).toBeCloseTo(1400);
+  });
+  it("leans towards a mouse that is near, a little", () => {
+    const star = { x: 100, y: 100 };
+    expect(leanTo(star, { x: 300, y: 100 })).toEqual({ x: 0, y: 0 });
+    expect(leanTo(star, star)).toEqual({ x: 0, y: 0 });
+    expect(leanTo(star, { x: 160, y: 100 })).toEqual({ x: 3, y: 0 });
+    for (let x = 101; x < 220; x++) expect(leanTo(star, { x, y: 100 }).x).toBeLessThanOrEqual(6);
   });
   it("comes from below when the page goes back up", () => {
     const way = climb(from, 1400, 600, 60);
