@@ -7,7 +7,7 @@ import {
   Menu,
   Download,
 } from "lucide-react";
-import { useEffect, useState, type ComponentProps, type MouseEvent, type ReactNode } from "react";
+import { useState, type ComponentProps, type MouseEvent, type ReactNode } from "react";
 import { useCurrentSection, useLang } from "@/components/portfolio-hooks";
 import { availableCvs } from "@/lib/portfolio-cv";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -32,7 +32,7 @@ const navigation = [
 const sectionIds = navigation.map(({ id }) => id);
 
 // A link to a section of the home page, from any page.
-export function SectionLink({ section, current = false, ...rest }: { section: string; current?: boolean } & ComponentProps<"a">) {
+export function SectionLink({ section, current = false, children, ...rest }: { section: string; current?: boolean } & ComponentProps<"a">) {
   // The crossfade between pages would cut the scroll short when already on the home page.
   const isHome = useRouterState({ select: (state) => state.location.pathname === "/" });
   const link = useLinkProps({ to: "/", hash: section, search: (p) => p, viewTransition: !isHome });
@@ -44,7 +44,7 @@ export function SectionLink({ section, current = false, ...rest }: { section: st
     event.preventDefault();
     document.getElementById(section)?.scrollIntoView();
   };
-  return <a {...link} {...rest} onClick={follow} aria-current={current ? "location" : undefined} />;
+  return <a {...link} {...rest} href={link.href} onClick={follow} aria-current={current ? "location" : undefined}>{children}</a>;
 }
 
 // Shown once the owner has supplied a CV in the administration; leads to the choice in Contact.
@@ -64,20 +64,31 @@ function LanguageButton() {
   const l = useLang();
   const navigate = useNavigate();
   return (
-    <button type="button" className="lang-switch" aria-label={l === "fr" ? "Switch to English" : "Passer en français"} onClick={() => navigate({ to: ".", hash: true, resetScroll: false, hashScrollIntoView: false, search: (p) => ({ ...p, lang: l === "fr" ? "en" : "fr" }) })}>
+    <button type="button" className="lang-switch" lang={l === "fr" ? "en" : "fr"} aria-label={l === "fr" ? "Switch to English" : "Passer en français"} onClick={() => navigate({ to: ".", hash: true, resetScroll: false, hashScrollIntoView: false, search: (p) => ({ ...p, lang: l === "fr" ? "en" : "fr" }) })}>
       <span data-on={l === "fr"}>FR</span>
       <span data-on={l === "en"}>EN</span>
     </button>
   );
 }
 
+// Read aloud only: the icon already says it on screen.
+export function NewTab() {
+  const l = useLang();
+  return <span className="sr-only"> {l === "fr" ? "(nouvel onglet)" : "(new tab)"}</span>;
+}
+
+// The first link of every page, for the keyboard.
+export function SkipLink() {
+  const l = useLang();
+  return <a href="#top" className="button skip-link">{l === "fr" ? "Aller au contenu" : "Skip to content"}</a>;
+}
+
 // The slanted arrow is the usual sign for a link that leaves the site.
 function OutsideLink({ url, children = "LinkedIn" }: { url: string; children?: ReactNode }) {
-  const l = useLang();
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" className="outside-link">
       {children}<ArrowUpRight size={18} aria-hidden="true" />
-      <span className="sr-only">{l === "fr" ? "(nouvel onglet)" : "(new tab)"}</span>
+      <NewTab />
     </a>
   );
 }
@@ -87,9 +98,6 @@ export function Header() {
   const { data } = useSuspenseQuery(portfolioQueryOptions());
   const profile = data.profile;
   const current = useCurrentSection(sectionIds);
-  useEffect(() => {
-    document.documentElement.lang = l;
-  }, [l]);
   return (
     <header className="top-bar">
       <div className="container">
@@ -153,6 +161,7 @@ export function ProjectLines({ items }: { items: Project[] }) {
   );
 }
 // The word stays the same width while it changes, so the row does not move.
+// The result is announced beside the button: a status inside a button is not read, and leaves the word out of its name.
 function CopyButton({ value, name }: { value: string; name: string }) {
   const l = useLang();
   const [state, setState] = useState<"ready" | "copied" | "failed">("ready");
@@ -163,10 +172,13 @@ function CopyButton({ value, name }: { value: string; name: string }) {
   };
   const copy = () => navigator.clipboard.writeText(value).then(() => setState("copied"), () => setState("failed"));
   return (
-    <button type="button" className="copy-button" onClick={copy} onBlur={() => setState("ready")}>
-      {state === "copied" ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-      <span role="status"><b key={state}>{labels[state]}</b></span><span className="sr-only"> {name}</span>
-    </button>
+    <>
+      <button type="button" className="copy-button" onClick={copy} onBlur={() => setState("ready")}>
+        {state === "copied" ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+        <span><b key={state}>{labels[state]}</b></span><span className="sr-only"> {name}</span>
+      </button>
+      <span role="status" className="sr-only">{state === "ready" ? "" : labels[state]}</span>
+    </>
   );
 }
 

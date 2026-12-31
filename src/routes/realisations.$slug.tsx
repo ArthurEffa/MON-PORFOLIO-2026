@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
-import { useLang, ContactBanner } from "@/components/portfolio";
+import { useLang, ContactBanner, NewTab } from "@/components/portfolio";
 import { ToComplete } from "@/components/portfolio-media";
 import { PublicError, PublicNotFound } from "@/components/public-state";
 import { portfolioQueryOptions } from "@/lib/portfolio-query";
@@ -46,8 +46,8 @@ function CaseStudy() {
           <h1>{p.name}</h1>
           <p>{shortLine(p.id, p.subtitle)[l]}</p>
           {(p.liveUrl || p.githubUrl) && <div className="case-links">
-            {p.liveUrl && <a className="button" href={p.liveUrl} target="_blank" rel="noopener noreferrer">{l === "fr" ? "Voir le produit en ligne" : "View the live product"}<ExternalLink size={16} aria-hidden="true" /></a>}
-            {p.githubUrl && <a className="button secondary" href={p.githubUrl} target="_blank" rel="noopener noreferrer">GitHub<ExternalLink size={16} aria-hidden="true" /></a>}
+            {p.liveUrl && <a className="button" href={p.liveUrl} target="_blank" rel="noopener noreferrer">{l === "fr" ? "Voir le produit en ligne" : "View the live product"}<ExternalLink size={16} aria-hidden="true" /><NewTab /></a>}
+            {p.githubUrl && <a className="button secondary" href={p.githubUrl} target="_blank" rel="noopener noreferrer">GitHub<ExternalLink size={16} aria-hidden="true" /><NewTab /></a>}
           </div>}
           {!cover && !noCapture.has(p.id) && <ToComplete>{l === "fr" ? "une capture ou un schéma de ce projet." : "a screenshot or diagram of this project."}</ToComplete>}
         </header>

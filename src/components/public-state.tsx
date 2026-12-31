@@ -4,7 +4,7 @@ import { useLang } from "@/components/portfolio";
 
 function StatePage({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
-    <main className="state-page">
+    <main id="top" className="state-page">
       <div className="container">
         <h1>{title}</h1>
         <p>{text}</p>

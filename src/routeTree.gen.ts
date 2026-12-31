@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as AccesRefuseRouteImport } from './routes/acces-refuse'
 import { Route as ConnexionAdminRouteImport } from './routes/connexion-admin'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RealisationsSlugRouteImport } from './routes/realisations.$slug'
 import { Route as AdminAdminIndexRouteImport } from './routes/_admin/admin.index'
 import { Route as AdminAdminModuleRouteImport } from './routes/_admin/admin.$module'
@@ -36,6 +37,11 @@ const AccesRefuseRoute = AccesRefuseRouteImport.update({
 const ConnexionAdminRoute = ConnexionAdminRouteImport.update({
   id: '/connexion-admin',
   path: '/connexion-admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RealisationsSlugRoute = RealisationsSlugRouteImport.update({
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/acces-refuse': typeof AccesRefuseRoute
   '/connexion-admin': typeof ConnexionAdminRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/realisations/$slug': typeof RealisationsSlugRoute
   '/admin/$module': typeof AdminAdminModuleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/acces-refuse': typeof AccesRefuseRoute
   '/connexion-admin': typeof ConnexionAdminRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/realisations/$slug': typeof RealisationsSlugRoute
   '/admin/$module': typeof AdminAdminModuleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -90,6 +98,7 @@ export interface FileRoutesById {
   '/_admin': typeof AdminRouteWithChildren
   '/acces-refuse': typeof AccesRefuseRoute
   '/connexion-admin': typeof ConnexionAdminRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/realisations/$slug': typeof RealisationsSlugRoute
   '/_admin/admin/$module': typeof AdminAdminModuleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -102,6 +111,7 @@ export interface FileRouteTypes {
     | '/'
     | '/acces-refuse'
     | '/connexion-admin'
+    | '/sitemap.xml'
     | '/realisations/$slug'
     | '/admin/$module'
     | '/api/auth/$'
@@ -112,6 +122,7 @@ export interface FileRouteTypes {
     | '/'
     | '/acces-refuse'
     | '/connexion-admin'
+    | '/sitemap.xml'
     | '/realisations/$slug'
     | '/admin/$module'
     | '/api/auth/$'
@@ -123,6 +134,7 @@ export interface FileRouteTypes {
     | '/_admin'
     | '/acces-refuse'
     | '/connexion-admin'
+    | '/sitemap.xml'
     | '/realisations/$slug'
     | '/_admin/admin/$module'
     | '/api/auth/$'
@@ -135,6 +147,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   AccesRefuseRoute: typeof AccesRefuseRoute
   ConnexionAdminRoute: typeof ConnexionAdminRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   RealisationsSlugRoute: typeof RealisationsSlugRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiMediaIdRoute: typeof ApiMediaIdRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/connexion-admin'
       fullPath: '/connexion-admin'
       preLoaderRoute: typeof ConnexionAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/realisations/$slug': {
@@ -225,6 +245,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   AccesRefuseRoute: AccesRefuseRoute,
   ConnexionAdminRoute: ConnexionAdminRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   RealisationsSlugRoute: RealisationsSlugRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiMediaIdRoute: ApiMediaIdRoute,

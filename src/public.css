@@ -10,7 +10,7 @@
   --muted-foreground: #45506e;
   --secondary: #d9e2f0;
   --border: #c5cfdf;
-  --border-strong: #8796b3;
+  --border-strong: #8595b2;
   --highlight: #1f45c4;
   --highlight-soft: #d6e6fa;
   --highlight-border: #7fa3e8;
@@ -39,8 +39,11 @@ body:has(.site) { background: #fff; }
     min-height: 52px;
   }
   & :focus-visible { outline: 3px solid var(--primary); }
-  & .closing :focus-visible { outline-color: var(--sky); }
+  & :is(.closing, .bottom-bar) :focus-visible { outline-color: var(--sky); }
+  /* First stop of the keyboard, hidden until it has the focus. */
+  & .button.skip-link { position: fixed; z-index: 40; top: 9px; left: var(--gutter); &:not(:focus) { clip-path: inset(50%); } }
 }
+.menu-panel :focus-visible { outline: 3px solid var(--sky); }
 
 .site .todo, .menu-panel .todo {
   display: inline-block;
@@ -264,7 +267,7 @@ html:has(.site) { scroll-padding-top: 71px; }
 
 /* Home: training he gives, on night blue */
 .site .home-training {
-  --muted-foreground: var(--on-night); --border-strong: rgb(140 196 255 / 0.35);
+  --muted-foreground: var(--on-night); --border-strong: rgb(140 196 255 / 0.48);
   padding-block: clamp(80px, 10vw, 150px); background: var(--night); color: #fff;
   & > div > h3 { font-size: clamp(34px, 4vw, 56px); line-height: 1.05; text-wrap: balance; }
   & .photo-carousel img { width: 100%; aspect-ratio: 1.7; object-fit: cover; }

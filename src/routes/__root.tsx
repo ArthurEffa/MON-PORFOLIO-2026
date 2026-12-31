@@ -12,9 +12,9 @@ import { AuthSessionProvider } from "@lovable.dev/lovable-auth-js";
 import { lovable } from "@/integrations/lovable-client";
 import { loadSession } from "@/integrations/auth/session";
 
-import { Header, Footer } from "@/components/portfolio";
+import { Header, Footer, SkipLink } from "@/components/portfolio";
 import { PublicError, PublicNotFound } from "@/components/public-state";
-import { useReveal } from "@/components/portfolio-hooks";
+import { useLang, useReveal } from "@/components/portfolio-hooks";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -73,9 +73,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: RootError,
 });
 
+const isAdminSurface = (pathname: string) =>
+  pathname === "/connexion-admin" || pathname === "/acces-refuse" || pathname.startsWith("/admin");
+
+// The administration is in French only.
 function RootShell({ children }: { children: ReactNode }) {
+  const l = useLang();
+  const adminSurface = useLocation({ select: (location) => isAdminSurface(location.pathname) });
   return (
-    <html lang="fr">
+    <html lang={adminSurface ? "fr" : l}>
       <head>
         <HeadContent />
       </head>
@@ -89,8 +95,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient, session } = Route.useRouteContext();
-  const pathname = useLocation({ select: (location) => location.pathname });
-  const adminSurface = pathname === "/connexion-admin" || pathname === "/acces-refuse" || pathname.startsWith("/admin");
+  const adminSurface = useLocation({ select: (location) => isAdminSurface(location.pathname) });
   useReveal();
 
   return (
@@ -100,6 +105,7 @@ function RootComponent() {
           <Outlet />
         ) : (
           <div className="site">
+            <SkipLink />
             <Header />
             <Outlet />
             <Footer />
