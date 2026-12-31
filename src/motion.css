@@ -59,7 +59,7 @@
 }
 /* Under this width, six logos would reach the text. */
 @media (min-width: 1200px) {
-  .site .shots > li:has(.shot-link:is(:hover, :focus-visible)) .tech-logos li { transform: translateX(calc(var(--from-end) * -12px)); }
+  .site .shots > li:is(:hover, :has(.shot-link:focus-visible)) .tech-logos li { transform: translateX(calc(var(--from-end) * -12px)); }
 }
 .site .shots .project-media { transition: transform 0.2s var(--ease); }
 .site .shots > li:has(.shot-link:active) .project-media { transform: scale(0.985); }
