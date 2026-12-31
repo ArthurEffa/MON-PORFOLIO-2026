@@ -49,7 +49,9 @@
 /* Every control answers the finger or the click. */
 .site :is(.copy-button, .photo-toggle, .menu-button), .menu-panel :is(a, button) { transition: transform 0.16s var(--ease), color 0.2s ease, opacity 0.2s ease; }
 .site :is(.button, .copy-button, .photo-toggle, .menu-button):active, .site .top-links > :is(a, .lang-switch):active, .menu-panel :is(a, button):active { transform: scale(0.97); }
-/* Projects: the capture stays still; the overlapping logos move apart, towards the name, so that each one is seen whole. */
+/* Projects: the capture stays still; the overlapping logos move apart, towards the name, so that each one is seen whole.
+   Moving puts them above the link of the card: they let the pointer through, or the link would lose it and they would tremble. */
+.site .shots .tech-logos { pointer-events: none; }
 .site .tech-logos li {
   --from-end: 0; transition: transform 0.22s var(--ease);
   &:nth-last-child(2) { --from-end: 1; } &:nth-last-child(3) { --from-end: 2; } &:nth-last-child(4) { --from-end: 3; }

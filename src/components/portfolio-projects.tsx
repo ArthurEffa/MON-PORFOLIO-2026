@@ -35,7 +35,7 @@ export function FeaturedProjects({ items }: { items: Project[] }) {
               <p>{(project.short ?? project.subtitle)[l]}</p>
             </div>
             <ul className="tech-logos" aria-label="Technologies">
-              {projectTechnologies(project).map(({ name, logo }) => logo && <li key={name}><img src={logo} alt={name} title={name} width={20} height={20} loading="lazy" /></li>)}
+              {projectTechnologies(project).map(({ name, logo }) => logo && <li key={name}><img src={logo} alt={name} width={20} height={20} loading="lazy" /></li>)}
             </ul>
           </div>
         </li>
