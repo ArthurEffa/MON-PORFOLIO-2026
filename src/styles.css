@@ -4,6 +4,7 @@
 @import "./public.css";
 @import "./motion.css";
 @import "./guide.css";
+@import "./guide-trail.css";
 @import "./admin.css";
 @custom-variant dark (&:is(.dark *));
 @theme inline {

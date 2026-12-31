@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { ToComplete } from "@/components/portfolio-media";
 import { useLang } from "@/components/portfolio-hooks";
-import { comesByItself, ProjectGuide, type Live } from "@/components/project-guide";
+import type { Live } from "@/components/guide-panel";
+import { ProjectGuide } from "@/components/project-guide";
 import { guides } from "@/lib/guide-answers";
+import { comesByItself } from "@/lib/guide-flight";
 import { rememberAsk, useTalks, type Ask } from "@/lib/guide-memory";
 import { projectCover, type Project } from "@/lib/portfolio";
 import { projectTechnologies } from "@/lib/technologies";
@@ -26,14 +28,12 @@ function ProjectMedia({ project }: { project: Project }) {
 }
 
 // Time to stay on a project before the guide comes, to leave it before it goes, and for it to find an answer.
-const wait = { come: 200, leave: 150, think: 550 };
+export const wait = { come: 200, leave: 150, think: 550 };
 
 // The capture, the name, one line and the logos. The link covers all of it; everything else is on the project page.
-// One guide for all the projects: its star travels from one to the other.
+// One guide for all the projects.
 export function FeaturedProjects({ items }: { items: Project[] }) {
   const l = useLang();
-  const area = useRef<HTMLDivElement>(null);
-  const lastStar = useRef<{ x: number; y: number }>(undefined);
   const moving = useRef<ReturnType<typeof setTimeout>>(undefined);
   const thinking = useRef<ReturnType<typeof setTimeout>>(undefined);
   const talks = useTalks();
@@ -61,18 +61,6 @@ export function FeaturedProjects({ items }: { items: Project[] }) {
     setLive({ id, state: "thinking" });
     thinking.current = setTimeout(() => setLive({ id, state: "fresh" }), wait.think);
   };
-  // The star starts from where it was last, or from the middle of the projects. Same curve as --ease-soft.
-  const land = useCallback((star: HTMLElement) => {
-    const box = area.current?.getBoundingClientRect();
-    if (!box || !comesByItself()) return;
-    const { left, top } = star.getBoundingClientRect();
-    const to = { x: left - box.left, y: top - box.top };
-    const from = lastStar.current ?? { x: box.width / 2, y: to.y - 120 };
-    lastStar.current = to;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    star.animate([{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` }, { transform: "none" }], { duration: 600, easing: "cubic-bezier(0.37, 0, 0.63, 1)" });
-  }, []);
-
   // Under a button, a touch anywhere else sends the guide away.
   useEffect(() => {
     if (!open) return;
@@ -111,7 +99,7 @@ export function FeaturedProjects({ items }: { items: Project[] }) {
   };
 
   return (
-    <div ref={area} className="container guide-area">
+    <div className="container guide-area">
       <ol className="shots">
         {items.map((project) => {
           const { id, name } = project;
@@ -119,7 +107,7 @@ export function FeaturedProjects({ items }: { items: Project[] }) {
           return (
             <li key={id} data-project={id} data-reveal="capture" {...(guide && { onMouseEnter: () => enter(id), onMouseLeave: leave, onFocus: (event: FocusEvent<HTMLElement>) => focus(event, id), onBlur: (event: FocusEvent<HTMLElement>) => blur(event, id), onKeyDown: press })}>
               {guide
-                ? <ProjectGuide id={id} name={name} guide={guide} isOpen={open === id} asks={talks.find((talk) => talk.id === id)?.asks ?? []} isMinimized={minimized.includes(id)} live={live?.id === id ? live.state : undefined} onToggle={() => show(open === id ? undefined : id)} onLand={land}
+                ? <ProjectGuide id={id} name={name} guide={guide} isOpen={open === id} asks={talks.find((talk) => talk.id === id)?.asks ?? []} isMinimized={minimized.includes(id)} live={live?.id === id ? live.state : undefined} onToggle={() => show(open === id ? undefined : id)}
                     onAsk={(question) => ask(id, question)} onMinimize={(isMinimized) => minimize(id, isMinimized)}>
                     <ProjectMedia project={project} />
                   </ProjectGuide>

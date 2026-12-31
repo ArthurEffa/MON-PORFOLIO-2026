@@ -16,7 +16,7 @@ export function Skills({ content }: { content: PortfolioContent }) {
   return (
     <section id="competences" className="home-skills" aria-labelledby="skills-title">
       <div className="container">
-        <h2 id="skills-title" data-reveal="rise">{t("skills.title")}</h2>
+        <h2 id="skills-title" data-reveal="rise" data-stop="skills">{t("skills.title")}</h2>
         {settings.sections.skills && <ul className="skill-grid">{content.expertise.map((item) => <li key={item.id} data-reveal="line"><h3>{item.title[l]}</h3><p>{item.tools.join(", ")}</p></li>)}</ul>}
       </div>
       <div className="container diplomas">

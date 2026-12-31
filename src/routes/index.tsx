@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ContactBanner, CvButton, ProjectLines, SectionLink, ArrowRight } from "@/components/portfolio";
 import { useLang, useTexts } from "@/components/portfolio-hooks";
+import { GuideTrail, HeroGuide } from "@/components/guide-trail";
 import { AiWatermark } from "@/components/ai-watermark";
 import { Portrait } from "@/components/portfolio-media";
 import { Experience, Training } from "@/components/portfolio-experience";
@@ -40,7 +41,7 @@ function Home() {
   const shownFigures = figures.filter((figure) => t(figure.value));
   const others = byMostRecent(content.projects.filter((project) => !isFeatured(project)));
   return (
-    <main id="top">
+    <main id="top" className="guided">
       <section className="home-hero">
         <AiWatermark />
         <div className="home-hero-text">
@@ -50,6 +51,7 @@ function Home() {
             {settings.sections.projects && <SectionLink section="projets" className="button">{t("home.button")}<ArrowRight size={18} aria-hidden="true" /></SectionLink>}
             <CvButton variant="secondary" />
           </div>
+          <HeroGuide />
         </div>
         <figure className="home-hero-photo"><Portrait photo={profile.portrait ?? portraitPhoto} /></figure>
       </section>
@@ -62,19 +64,20 @@ function Home() {
       </section>}
 
       {settings.sections.projects && <section id="projets" className="home-projects" aria-labelledby="featured-title">
-        <div className="container"><h2 id="featured-title" data-reveal="rise">{t("projects.title")}</h2></div>
+        <div className="container"><h2 id="featured-title" data-reveal="rise" data-stop="projects">{t("projects.title")}</h2></div>
         <FeaturedProjects items={content.projects.filter(isFeatured)} />
-        {others.length > 0 && <div className="other-projects"><div className="container"><h3 data-reveal="rise">{t("projects.others")}</h3><ProjectLines items={others} /></div></div>}
+        {others.length > 0 && <div className="other-projects"><div className="container"><h3 data-reveal="rise" data-stop="others">{t("projects.others")}</h3><ProjectLines items={others} /></div></div>}
       </section>}
 
       {(settings.sections.experiences || settings.sections.training) && <section id="experience" className="home-work" aria-labelledby="work-title">
-        <div className="container"><h2 id="work-title" data-reveal="rise">{t("experience.title")}</h2></div>
+        <div className="container"><h2 id="work-title" data-reveal="rise" data-stop="experience">{t("experience.title")}</h2></div>
         {settings.sections.experiences && <Experience jobs={content.timeline} projects={content.projects} />}
         {settings.sections.training && content.training.length > 0 && <Training items={content.training} />}
       </section>}
 
       <Skills content={content} />
       <ContactBanner />
+      <GuideTrail />
     </main>
   );
 }

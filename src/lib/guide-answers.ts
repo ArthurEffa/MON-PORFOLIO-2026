@@ -5,7 +5,7 @@ import { c, type Copy } from "./copy";
 
 // A detail of the capture, in percent of the picture as it is shown.
 export type Spot = { x: number; y: number; w: number; h: number };
-export type Topic = { question: Copy; answer: Copy; words: string[]; spot?: Spot };
+export type Topic = { question: Copy; answer: Copy; words: string[]; spot?: Spot; isHidden?: boolean };
 export type Guide = { topics: Topic[]; keep: Copy };
 
 const purpose = c("À quoi ça sert ?", "What is it for?");
@@ -17,6 +17,21 @@ const purposeWords = ["quoi", "sert", "servir", "utile", "but", "objectif", "pro
 const roleWords = ["role", "arthur", "fait", "travail", "seul", "equipe", "developpe", "cree", "responsab", "mission", "poste", "who", "did", "team", "alone", "work", "built", "job"];
 const aiWords = ["ia", "ai", "agent", "intelligence", "llm", "automat", "assistant", "chatbot"];
 const technicalWords = ["techni", "techno", "stack", "langage", "code", "base", "donnee", "securite", "react", "typescript", "supabase", "postgres", "mysql", "flutter", "architecture", "framework", "language", "database", "security"];
+
+// Questions about the owner himself, in the opening and wherever the star is. The hidden ones are only answered when asked.
+export const ownerGuide: Guide = {
+  topics: [
+    { question: c("Qui est Arthur ?", "Who is Arthur?"), words: ["qui", "presente", "profil", "parcours", "metier", "who", "about", "profile", "background"], answer: c("Un ingénieur logiciel spécialisé en IA. Il intègre des agents IA dans les logiciels de gestion des entreprises.", "A software engineer specialising in AI. He builds AI agents into business management software.") },
+    { question: ai, words: aiWords, answer: c("Il a intégré des agents IA à Safewings Gestock et participé à celui de Minerva HQ. Il forme aussi les équipes à l’IA.", "He integrated AI agents into Safewings Gestock and contributed to the one in Minerva HQ. He also trains teams in AI.") },
+    { question: c("Ses points forts ?", "His strengths?"), words: ["fort", "force", "qualite", "atout", "pourquoi", "strength", "quality", "why"], answer: c("L’écoute des utilisateurs, la rigueur et la pédagogie. Il relie les besoins d’un métier aux choix techniques.", "Listening to users, rigour and teaching. He connects business needs with technical choices.") },
+    { question: c("Ses projets ?", "His projects?"), isHidden: true, words: ["projet", "realis", "project", "minerva", "safewings", "gestock", "droo", "sentinelle"], answer: c("Quatre projets sont présentés plus bas : Minerva HQ, Safewings Gestock, Droo Mobility et Sentinelle Uptime. Ouvrez l’agent sur l’un d’eux pour en parler.", "Four projects are shown below: Minerva HQ, Safewings Gestock, Droo Mobility and Sentinelle Uptime. Open the agent on one of them to talk about it.") },
+    { question: c("Son poste ?", "His job?"), isHidden: true, words: ["poste", "travail", "emploi", "experience", "entreprise", "job", "work", "company"], answer: c("Il est responsable des systèmes d’information chez IPS Engineering Africa. Il y cadre les projets et coordonne l’équipe.", "He is head of information systems at IPS Engineering Africa. He scopes projects and coordinates the team there.") },
+    { question: c("Ses études ?", "His education?"), isHidden: true, words: ["etude", "diplome", "ecole", "langue", "anglais", "degree", "education", "school", "english", "language"], answer: c("Il est ingénieur en génie logiciel. Il parle français, et anglais au niveau B2.", "He has a degree in software engineering. He speaks French, and English at B2 level.") },
+    { question: technical, isHidden: true, words: technicalWords, answer: c("Agents IA, RAG, automatisation avec n8n, PostgreSQL et Supabase. Le détail est dans Compétences.", "AI agents, RAG, automation with n8n, PostgreSQL and Supabase. The details are in Skills.") },
+    { question: c("Le contacter ?", "Contact him?"), isHidden: true, words: ["contact", "joindre", "ecrire", "appeler", "mail", "telephone", "whatsapp", "linkedin", "reach", "call", "phone"], answer: c("Par e-mail, téléphone, WhatsApp ou LinkedIn. Tout est en bas de cette page.", "By e-mail, phone, WhatsApp or LinkedIn. Everything is at the bottom of this page.") },
+  ],
+  keep: c("Arthur EFFA, ingénieur logiciel spécialisé en IA.", "Arthur EFFA, software engineer specialising in AI."),
+};
 
 export const guides: Partial<Record<string, Guide>> = {
   "sentinelle-uptime": {

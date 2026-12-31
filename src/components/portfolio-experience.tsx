@@ -70,7 +70,7 @@ export function Training({ items }: { items: TrainingItem[] }) {
   const others = items.filter((item) => !item.photos?.length);
   return (
     <div className="home-training">
-      <div className="container"><h3 data-reveal="rise">{t("training.title")}</h3></div>
+      <div className="container"><h3 data-reveal="rise" data-stop="training">{t("training.title")}</h3></div>
       <div className="container shots">
         {shown.map((item) => (
           <article key={item.id} data-reveal="photos">
