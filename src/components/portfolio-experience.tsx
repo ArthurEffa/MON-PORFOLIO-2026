@@ -5,16 +5,14 @@ import ova from "@/assets/logo-ova.png";
 import kribi from "@/assets/logo-port-kribi.png";
 import publicity from "@/assets/logo-publicity-design.png";
 import { PhotoCarousel } from "@/components/photo-carousel";
-import { useLang } from "@/components/portfolio-hooks";
+import { useLang, useTexts } from "@/components/portfolio-hooks";
 import { timelineDate, type Project } from "@/lib/portfolio";
-import { kribiPhoto } from "@/lib/portfolio-career";
-import { shortLine } from "@/lib/portfolio-short";
 import type { TimelineItem, TrainingItem } from "@/lib/portfolio-content";
 
 type Lang = ReturnType<typeof useLang>;
-type Entry = { id: string; company: string; date: string; role: string; place: string; project?: Project | undefined };
+type Entry = { id: string; date: string; role: string; place: string; logo: string | undefined; project?: Project | undefined };
 
-// Official logos. A company without one shows its name.
+// Official logos, unless another one is chosen in the administration. A company without one shows its name.
 const logos = new Map([
   ["IPS Engineering Africa", ips],
   ["Business Consulting and Services", bcs],
@@ -23,28 +21,19 @@ const logos = new Map([
   ["Port Autonome de Kribi", kribi],
 ]);
 
-// Support given to colleagues during the internship; it has no row of its own in the database.
-const kribiSupport = {
-  id: "kribi-2024",
-  title: "Port Autonome de Kribi · 2024",
-  text: { fr: "Prise en main des assistants numériques", en: "Getting started with digital assistants" },
-  photos: [kribiPhoto],
-};
-
 function fromJob(item: TimelineItem, projects: Project[], l: Lang): Entry {
-  const [role = ""] = item.role[l].split(" · ");
   return {
     id: item.id,
-    company: item.company,
     date: timelineDate(item, l),
-    role,
+    role: (item.shownRole ?? item.role)[l],
     place: item.company.replace(" · ", ", "),
+    logo: item.logo ?? logos.get(item.company),
     project: projects.find((entry) => entry.id === item.projectId),
   };
 }
 
 function CompanyLogo({ entry }: { entry: Entry }) {
-  const logo = logos.get(entry.company);
+  const { logo } = entry;
   return <div className="job-logo">{logo ? <img src={logo} alt="" loading="lazy" /> : <b aria-hidden="true">{entry.place}</b>}</div>;
 }
 
@@ -72,6 +61,7 @@ export function Experience({ jobs, projects }: { jobs: TimelineItem[]; projects:
 // Training he gives: its own dark band under the jobs. Sessions with photos first, the others side by side as text.
 export function Training({ items }: { items: TrainingItem[] }) {
   const l = useLang();
+  const t = useTexts();
   const shown = items.flatMap((item) => {
     // The view of the whole workshop opens the series.
     const photos = item.photos?.toSorted((a, b) => Number(b.url.includes("atelier")) - Number(a.url.includes("atelier")));
@@ -80,15 +70,15 @@ export function Training({ items }: { items: TrainingItem[] }) {
   const others = items.filter((item) => !item.photos?.length);
   return (
     <div className="home-training">
-      <div className="container"><h3 data-reveal="rise">{l === "fr" ? "Je forme aussi les équipes à l’IA" : "I also train teams in AI"}</h3></div>
+      <div className="container"><h3 data-reveal="rise">{t("training.title")}</h3></div>
       <div className="container shots">
-        {[...shown, kribiSupport].map((item) => (
+        {shown.map((item) => (
           <article key={item.id} data-reveal="photos">
             <PhotoCarousel photos={item.photos} />
-            <div><h4>{item.title.replaceAll(" · ", ", ")}</h4><p>{shortLine(item.id, item.text)[l]}</p></div>
+            <div><h4>{item.title.replaceAll(" · ", ", ")}</h4><p>{(item.short ?? item.text)[l]}</p></div>
           </article>
         ))}
-        {others.length > 0 && <div className="training-others">{others.map((item) => <article key={item.id} data-reveal="fade"><h4>{item.title.replaceAll(" · ", ", ")}</h4><p>{shortLine(item.id, item.text)[l]}</p></article>)}</div>}
+        {others.length > 0 && <div className="training-others">{others.map((item) => <article key={item.id} data-reveal="fade"><h4>{item.title.replaceAll(" · ", ", ")}</h4><p>{(item.short ?? item.text)[l]}</p></article>)}</div>}
       </div>
     </div>
   );

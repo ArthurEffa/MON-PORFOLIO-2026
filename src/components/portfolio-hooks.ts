@@ -1,10 +1,19 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useRouterState, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/portfolio";
+import { portfolioQueryOptions } from "@/lib/portfolio-query";
+import { siteText, type TextKey } from "@/lib/site-texts";
 
 export function useLang(): Lang {
   const s = useSearch({ strict: false });
   return s.lang === "en" ? "en" : "fr";
+}
+// The fixed texts of the site, as saved in the administration.
+export function useTexts() {
+  const l = useLang();
+  const { data } = useSuspenseQuery(portfolioQueryOptions());
+  return (key: TextKey) => siteText(data.settings.texts, key, l);
 }
 export function useHydrated() {
   const [ready, setReady] = useState(false);

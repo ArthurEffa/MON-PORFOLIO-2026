@@ -1,0 +1,88 @@
+import { c, type Copy } from "./copy";
+import { isFeatured } from "./portfolio";
+import { kribiPhoto } from "./portfolio-career";
+import type { PortfolioContent, ProfileContent, Project, TimelineItem, TrainingItem } from "./portfolio-content";
+
+// Starting values of the fields added after the content was stored. The first save in the administration
+// writes them in the database, and the saved value is then the only one used.
+
+const shortLines = new Map<string, Copy>([
+  ["minerva-hq", c("SaaS de gestion financière", "Financial management SaaS")],
+  ["safewings-gestock", c("Logiciel pour courtiers en assurance", "Software for insurance brokers")],
+  ["droo-vtc", c("Application mobile de VTC", "Ride-hailing mobile app")],
+  ["sentinelle-uptime", c("Supervision de sites en temps réel", "Real-time website monitoring")],
+  ["garoua-2026", c("300 jeunes formés à l’IA générative", "300 young people trained in generative AI")],
+  ["enspy-jcia-2025", c("Panéliste aux Journées Camerounaises de l’IA", "Panellist at the Cameroon AI Days")],
+  ["bcs-2025", c("Environ 50 managers et cadres formés à l’IA générative", "About 50 managers and executives trained in generative AI")],
+  ["eisam-2026", c("Conférence sur l’IA et les mathématiques, 150 participants", "Talk on AI and mathematics, 150 attendees")],
+]);
+
+// Work done within a team: the share is named instead of the job title.
+const contributions = new Map<string, Copy>([
+  ["minerva-hq", c("Participation à l’agent IA et tests bêta internes", "Contribution to the AI agent and internal beta tests")],
+]);
+
+const roles = new Map<string, Copy>([
+  ["droo-vtc", c("Conception et pilotage de l’équipe", "Product design and team lead")],
+]);
+
+const technologies = new Map<string, string[]>([
+  ["minerva-hq", ["Supabase", "PostgreSQL", "LLM", "Copilot AI"]],
+  ["safewings-gestock", ["Supabase", "PostgreSQL", "MySQL", "RAG", "LLM"]],
+  ["droo-vtc", ["Flutter", "Supabase", "PostgreSQL"]],
+  ["sentinelle-uptime", ["React", "TypeScript", "JavaScript", "Vite", "Supabase", "PostgreSQL"]],
+]);
+
+// Projects whose owner has no image to show: their page does not ask for one.
+const withoutImage = new Set(["agents-business-plans"]);
+
+// Support given to colleagues during the internship. It becomes a row of the database at the first change made to the trainings.
+export const kribiTraining: TrainingItem = {
+  id: "kribi-2024",
+  title: "Port Autonome de Kribi · 2024",
+  kind: c("Accompagnement", "Support"),
+  text: c("Prise en main des assistants numériques", "Getting started with digital assistants"),
+};
+
+// Older texts hold a second part after a dot, which the site never shows.
+const firstPart = (text: string) => text.split(" · ")[0] ?? text;
+const firstParts = (text: Copy) => c(firstPart(text.fr), firstPart(text.en));
+
+const completeProject = (project: Project): Project => ({
+  ...project,
+  short: project.short ?? shortLines.get(project.id) ?? project.subtitle,
+  shownRole: project.shownRole ?? contributions.get(project.id) ?? roles.get(project.id) ?? firstParts(project.role),
+  teamWork: project.teamWork ?? contributions.has(project.id),
+  technologies: project.technologies ?? technologies.get(project.id) ?? project.tools,
+  home: isFeatured(project),
+  noImage: project.noImage ?? withoutImage.has(project.id),
+});
+
+const completeJob = (job: TimelineItem): TimelineItem => ({ ...job, shownRole: job.shownRole ?? firstParts(job.role) });
+
+const completeTraining = (item: TrainingItem): TrainingItem => ({
+  ...item,
+  short: item.short ?? shortLines.get(item.id) ?? item.text,
+  ...(item.id === kribiTraining.id && !item.photos ? { photos: [kribiPhoto] } : {}),
+});
+
+const sentence = (text: string) => (text ? ` ${text.replace(/\.?$/, ".")}` : "");
+function completeProfile(profile: ProfileContent): ProfileContent {
+  const proof = profile.proof ? firstParts(profile.proof) : c("", "");
+  return {
+    ...profile,
+    heroText: profile.heroText ?? c(`${profile.name}, ingénieur logiciel.${sentence(proof.fr)}`, `${profile.name}, software engineer.${sentence(proof.en)}`),
+  };
+}
+
+export function completeContent(content: PortfolioContent): PortfolioContent {
+  const kribiMissing = !content.settings.trainingStored && !content.training.some((item) => item.id === kribiTraining.id);
+  const training = kribiMissing ? [...content.training, { ...kribiTraining, position: content.training.length, published: true }] : content.training;
+  return {
+    ...content,
+    profile: completeProfile(content.profile),
+    projects: content.projects.map(completeProject),
+    timeline: content.timeline.map(completeJob),
+    training: training.map(completeTraining),
+  };
+}

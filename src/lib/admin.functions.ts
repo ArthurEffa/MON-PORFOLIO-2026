@@ -3,12 +3,15 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "./admin.server";
 import { readPortfolio } from "./portfolio-content.server";
+import { defaultSettings } from "./portfolio-defaults";
+import { completeContent, kribiTraining } from "./portfolio-complete";
 import {
   collectionModules,
   contentJsonSchema,
   copySchema,
   profileSchema,
   settingsSchema,
+  withOwnerSpelling,
 } from "./portfolio-content";
 import { streamResponse } from "@lovable.dev/ai-gateway";
 
@@ -44,11 +47,30 @@ const mediaInput = z.object({
   linkHash: z.string().nullable(),
 });
 
+// The Kribi training lives in the code until the owner first changes the trainings: it then becomes a row like the others.
+async function storeTrainings() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const [settings, rows] = await Promise.all([
+    supabaseAdmin.from("site_settings").select("data").eq("id", "main").maybeSingle(),
+    supabaseAdmin.from("training_items").select("id"),
+  ]);
+  if (settings.error || rows.error) throw new Error("Les formations n’ont pas pu être lues.");
+  const current = settings.data ? settingsSchema.parse(settings.data.data) : defaultSettings;
+  if (current.trainingStored) return;
+  if (!rows.data.some((row) => row.id === kribiTraining.id)) {
+    const { id, ...data } = kribiTraining;
+    const { error } = await supabaseAdmin.from("training_items").insert({ id, data, position: rows.data.length, published: true });
+    if (error) throw new Error("La formation de Kribi n’a pas pu être enregistrée.");
+  }
+  const { error } = await supabaseAdmin.from("site_settings").upsert({ id: "main", data: { ...current, trainingStored: true }, updated_at: new Date().toISOString() });
+  if (error) throw new Error("Les formations n’ont pas pu être préparées.");
+}
+
 export const getAdminPortfolio = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
-    return readPortfolio(context.supabase);
+    return completeContent(withOwnerSpelling(await readPortfolio(context.supabase)));
   });
 
 export const saveCollectionItem = createServerFn({ method: "POST" })
@@ -57,6 +79,7 @@ export const saveCollectionItem = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.module === "training_items") await storeTrainings();
     const { error } = await supabaseAdmin.from(data.module).upsert(
       {
         id: data.id,
@@ -77,6 +100,7 @@ export const deleteCollectionItem = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.module === "training_items") await storeTrainings();
     const { error } = await supabaseAdmin.from(data.module).delete().eq("id", data.id);
     if (error) throw new Error("Le contenu n’a pas pu être supprimé.");
     return { ok: true };
@@ -88,6 +112,7 @@ export const reorderCollection = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.module === "training_items") await storeTrainings();
     for (const [index, id] of data.ids.entries()) {
       const { error } = await supabaseAdmin
         .from(data.module)
@@ -119,9 +144,13 @@ export const saveSettings = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Written by the server only: a page opened before the change must not undo it.
+    const { data: stored, error: readError } = await supabaseAdmin.from("site_settings").select("data").eq("id", "main").maybeSingle();
+    if (readError) throw new Error("Les paramètres n’ont pas pu être lus.");
+    const trainingStored = stored ? settingsSchema.parse(stored.data).trainingStored : undefined;
     const { error } = await supabaseAdmin.from("site_settings").upsert({
       id: "main",
-      data,
+      data: { ...data, ...(trainingStored ? { trainingStored } : {}) },
       updated_at: new Date().toISOString(),
     });
     if (error) throw new Error("Les paramètres n’ont pas pu être enregistrés.");
@@ -134,6 +163,7 @@ export const saveMedia = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.trainingId === kribiTraining.id) await storeTrainings();
     const { error } = await supabaseAdmin.from("media_items").update({
       position: data.position,
       published: data.published,
@@ -213,6 +243,7 @@ export const uploadMedia = createServerFn({ method: "POST" })
     const nullable = (name: string) => text(name) || null;
     const link = text("linkTo");
     const linkTo = link === "/a-propos" || link === "/realisations/$slug" ? link : null;
+    if (text("trainingId") === kribiTraining.id) await storeTrainings();
     const { error } = await supabaseAdmin.from("media_items").upsert({
       id,
       position: Number(data.get("position")) || 0,

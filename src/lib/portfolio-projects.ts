@@ -164,8 +164,8 @@ export const projects: Project[] = [
     }
   ],
   "context": {
-    "en": "Integrating generative AI into BCS consulting tasks in Douala.",
-    "fr": "Intégration de l’IA générative dans les tâches de consulting de BCS à Douala."
+    "en": "Integrating generative AI into BCS consulting tasks.",
+    "fr": "Intégration de l’IA générative dans les tâches de consulting de BCS."
   },
   "featured": true,
   "subtitle": {

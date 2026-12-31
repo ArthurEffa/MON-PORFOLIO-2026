@@ -43,15 +43,7 @@ const logos = new Map([
   ["vite", vite],
 ]);
 
-// Named by the owner for the featured projects, whose stored lists hold tasks and methods.
-const namedByOwner = new Map([
-  ["minerva-hq", ["Supabase", "PostgreSQL", "LLM", "Copilot AI"]],
-  ["safewings-gestock", ["Supabase", "PostgreSQL", "MySQL", "RAG", "LLM"]],
-  ["droo-vtc", ["Flutter", "Supabase", "PostgreSQL"]],
-  ["sentinelle-uptime", ["React", "TypeScript", "JavaScript", "Vite", "Supabase", "PostgreSQL"]],
-]);
-
 // A technology without an official logo keeps its name alone.
-export function projectTechnologies(project: { id: string; tools: string[] }) {
-  return (namedByOwner.get(project.id) ?? project.tools).map((name) => ({ name, logo: logos.get(name.toLowerCase()) }));
+export function projectTechnologies(project: { tools: string[]; technologies?: string[] | undefined }) {
+  return (project.technologies ?? project.tools).map((name) => ({ name, logo: logos.get(name.toLowerCase()) }));
 }

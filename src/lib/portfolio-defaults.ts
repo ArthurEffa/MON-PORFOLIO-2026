@@ -12,8 +12,8 @@ export const defaultProfile: ProfileContent = {
     "fr": "Ingénieur logiciel · IA"
   },
   "role": {
-    "en": "Software engineer · Douala",
-    "fr": "Ingénieur logiciel · Douala"
+    "en": "Software engineer",
+    "fr": "Ingénieur logiciel"
   },
   "intro": {
     "en": "I build AI into business management software.",
@@ -24,8 +24,8 @@ export const defaultProfile: ProfileContent = {
     "fr": "Agents IA intégrés à des SaaS de gestion financière et d’assurance · ≈ 350 personnes formées à l’IA générative."
   },
   "aboutIntro": {
-    "en": "I am a software engineer and head of information systems at IPS Engineering Africa in Douala.",
-    "fr": "Je suis ingénieur en génie logiciel et responsable des systèmes d’information d’IPS Engineering Africa, à Douala."
+    "en": "I am a software engineer and head of information systems at IPS Engineering Africa.",
+    "fr": "Je suis ingénieur en génie logiciel et responsable des systèmes d’information d’IPS Engineering Africa."
   },
   "aboutWork": [
     {
@@ -48,8 +48,8 @@ export const defaultProfile: ProfileContent = {
   "email": "effajunior237@gmail.com",
   "phone": "+237 6 90 90 30 45",
   "location": {
-    "en": "Douala, Cameroon",
-    "fr": "Douala, Cameroun"
+    "en": "Cameroon",
+    "fr": "Cameroun"
   },
   "linkedinUrl": "https://www.linkedin.com/in/arthur-effa/",
   "languages": {
@@ -117,8 +117,8 @@ export const defaultProfile: ProfileContent = {
         "fr": "Lieu"
       },
       "value": {
-        "en": "Douala, Cameroon",
-        "fr": "Douala, Cameroun"
+        "en": "Cameroon",
+        "fr": "Cameroun"
       }
     }
   ],
@@ -190,8 +190,8 @@ export const defaultSettings: SiteSettings = {
     "Arthur EFFA | Software engineering, AI and IT projects",
   ),
   seoDescription: c(
-    "Ingénieur logiciel à Douala : agents IA intégrés aux logiciels de gestion, applications métier et pilotage de projets IT.",
-    "Software engineer in Douala: AI agents built into management software, business applications and IT project leadership.",
+    "Ingénieur logiciel : agents IA intégrés aux logiciels de gestion, applications métier et pilotage de projets IT.",
+    "Software engineer: AI agents built into management software, business applications and IT project leadership.",
   ),
   sections: {
     projects: true,

@@ -87,15 +87,15 @@ export const expertise = inOrder(expertiseSource, [
   "formation",
 ]);
 export const isAI = (project: Project) => project.tags.includes("ia");
-// The consulting agents have no image to show and give their place to Sentinelle Uptime.
+// Chosen in the administration. Until then, the consulting agents have no image to show and give their place to Sentinelle Uptime.
 export const isFeatured = (project: Project) =>
-  project.id === "sentinelle-uptime" || (project.featured === true && project.id !== "agents-business-plans");
+  project.home ?? (project.id === "sentinelle-uptime" || (project.featured === true && project.id !== "agents-business-plans"));
 // The most recent first, by the last year of the period. Projects of the same year keep the order of the administration.
 const lastYear = (project: Project) => Number(project.year.match(/\d{4}/g)?.at(-1) ?? 0);
 export const byMostRecent = (items: Project[]) => items.toSorted((a, b) => lastYear(b) - lastYear(a));
 // The main visual of a project. A row without a linked image uses the screenshot kept in the code.
-export const projectCover = (project: Project) =>
-  project.photo ?? project.photos?.[0] ?? projects.find((item) => item.id === project.id)?.photo;
+export const siteCover = (id: string) => projects.find((item) => item.id === id)?.photo;
+export const projectCover = (project: Project) => project.photo ?? project.photos?.[0] ?? siteCover(project.id);
 // Each date is shown in the language of the page only.
 export const timelineDate = (item: TimelineItem, lang: Lang) =>
   lang === "en" && item.dateEn ? item.dateEn : item.date;

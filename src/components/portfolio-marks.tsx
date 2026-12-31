@@ -8,7 +8,8 @@ const logos = new Map([
   ["Collège François-Xavier Vogt", vogt],
 ]);
 
-export function SchoolLogo({ name }: { name: string }) {
-  const logo = logos.get(name);
+// The logo chosen in the administration, else the one supplied for that school.
+export function SchoolLogo({ name, chosen }: { name: string; chosen: string | undefined }) {
+  const logo = chosen ?? logos.get(name);
   return <span className="school-logo">{logo && <img src={logo} alt="" width={60} height={60} loading="lazy" />}</span>;
 }

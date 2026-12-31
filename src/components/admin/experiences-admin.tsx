@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AdminPageHeader, AdminList, BilingualField, TextField, useAdminRefresh, mutationMessage } from "./admin-ui";
+import { LogoField } from "./logo-field";
 import { deleteCollectionItem, reorderCollection, saveCollectionItem } from "@/lib/admin.functions";
 import { c } from "@/lib/copy";
 import type { PortfolioContent, TimelineItem } from "@/lib/portfolio-content";
@@ -48,9 +49,9 @@ export function ExperiencesAdmin({ content }: { content: PortfolioContent }) {
   const busy = saveMutation.isPending || deleteMutation.isPending || reorderMutation.isPending;
   return (
     <>
-      <AdminPageHeader title="Expériences" description="Vos missions, responsabilités et résultats professionnels." action={<Button size="lg" onClick={() => { setSelected(null); setDraft(blank()); }}><Plus size={15} /> Nouvelle expérience</Button>} />
+      <AdminPageHeader title="Expériences" description="Vos postes, dans l’ordre où ils apparaissent. Le premier est affiché en grand." action={<Button size="lg" onClick={() => { setSelected(null); setDraft(blank()); }}><Plus size={15} /> Nouvelle expérience</Button>} />
       <div className="admin-editor-layout">
-        <AdminList items={content.timeline} selectedId={selected} onSelect={select} onMove={move} onDelete={(id) => deleteMutation.mutate(id)} getTitle={(item) => item.company} getSubtitle={(item) => `${item.date} · ${item.role.fr}`} busy={busy} />
+        <AdminList items={content.timeline} selectedId={selected} onSelect={select} onMove={move} onDelete={(id) => deleteMutation.mutate(id)} getTitle={(item) => item.company} getSubtitle={(item) => `${item.date} · ${(item.shownRole ?? item.role).fr}`} busy={busy} />
         <form className="admin-form" onSubmit={(event) => { event.preventDefault(); saveMutation.mutate(draft); }}>
           <section className="admin-panel">
             <h2>{selected ? "Modifier l’expérience" : "Nouvelle expérience"}</h2>
@@ -60,8 +61,8 @@ export function ExperiencesAdmin({ content }: { content: PortfolioContent }) {
               <TextField label="Période (anglais)" value={draft.dateEn ?? ""} onChange={(dateEn) => setDraft((item) => ({ ...item, dateEn }))} />
               <TextField label="Organisation" value={draft.company} required onChange={(company) => setDraft((item) => ({ ...item, company }))} />
             </div>
-            <BilingualField label="Fonction" value={draft.role} required onChange={(role) => setDraft((item) => ({ ...item, role }))} />
-            <BilingualField label="Description (une ligne)" value={draft.desc} textarea required onChange={(desc) => setDraft((item) => ({ ...item, desc }))} />
+            <BilingualField label="Fonction" value={draft.shownRole ?? draft.role} required onChange={(role) => setDraft((item) => ({ ...item, role, shownRole: role }))} />
+            <LogoField value={draft.logo} media={content.media} onChange={(logo) => setDraft(({ logo: _old, ...item }) => (logo ? { ...item, logo } : item))} />
             <label className="admin-field"><span>Projet lié</span><Select value={draft.projectId ?? "none"} onValueChange={(value) => setDraft(({ projectId: _old, ...item }) => (value === "none" ? item : { ...item, projectId: value }))}><SelectTrigger><SelectValue placeholder="Aucun" /></SelectTrigger><SelectContent><SelectItem value="none">Aucun</SelectItem>{content.projects.map((project) => <SelectItem key={project.id} value={project.id}>{project.name}</SelectItem>)}</SelectContent></Select></label>
             <label className="admin-checkbox"><input type="checkbox" checked={draft.published !== false} onChange={(event) => setDraft((item) => ({ ...item, published: event.target.checked }))} /> Publier cette expérience</label>
             <div className="admin-form-footer">

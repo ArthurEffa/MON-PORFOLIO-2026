@@ -50,6 +50,12 @@ export type Project = {
   githubUrl?: string | undefined;
   featured?: boolean | undefined;
   problem?: Copy | undefined;
+  short?: Copy | undefined;
+  shownRole?: Copy | undefined;
+  teamWork?: boolean | undefined;
+  technologies?: string[] | undefined;
+  home?: boolean | undefined;
+  noImage?: boolean | undefined;
   position?: number;
   published?: boolean;
 };
@@ -71,6 +77,12 @@ export const projectDataSchema = z.object({
   githubUrl: z.string().optional(),
   featured: z.boolean().optional(),
   problem: copySchema.optional(),
+  short: copySchema.optional(),
+  shownRole: copySchema.optional(),
+  teamWork: z.boolean().optional(),
+  technologies: z.array(z.string()).optional(),
+  home: z.boolean().optional(),
+  noImage: z.boolean().optional(),
 });
 export type ProjectData = z.infer<typeof projectDataSchema>;
 
@@ -96,6 +108,8 @@ export type TimelineItem = {
   role: Copy;
   desc: Copy;
   projectId?: string | undefined;
+  shownRole?: Copy | undefined;
+  logo?: string | undefined;
   position?: number;
   published?: boolean;
 };
@@ -106,6 +120,8 @@ export const timelineDataSchema = z.object({
   role: copySchema,
   desc: copySchema,
   projectId: z.string().optional(),
+  shownRole: copySchema.optional(),
+  logo: z.string().optional(),
 });
 
 export type TrainingItem = {
@@ -113,6 +129,7 @@ export type TrainingItem = {
   title: string;
   kind: Copy;
   text: Copy;
+  short?: Copy | undefined;
   photos?: PhotoItem[];
   position?: number;
   published?: boolean;
@@ -121,6 +138,7 @@ export const trainingDataSchema = z.object({
   title: z.string(),
   kind: copySchema,
   text: copySchema,
+  short: copySchema.optional(),
 });
 
 export type EducationItem = {
@@ -128,6 +146,7 @@ export type EducationItem = {
   year: string;
   title: Copy;
   school: string;
+  logo?: string | undefined;
   position?: number;
   published?: boolean;
 };
@@ -135,6 +154,7 @@ export const educationDataSchema = z.object({
   year: z.string(),
   title: copySchema,
   school: z.string(),
+  logo: z.string().optional(),
 });
 
 export type ComplementaryItem = {
@@ -166,6 +186,7 @@ export type ProfileContent = {
   role: Copy;
   intro: Copy;
   proof?: Copy | undefined;
+  heroText?: Copy | undefined;
   // The story, contact texts and results are kept because the published site still reads them; no longer shown or edited here.
   aboutIntro: Copy;
   aboutWork: Copy[];
@@ -190,6 +211,7 @@ export const profileSchema = z.object({
   role: copySchema,
   intro: copySchema,
   proof: copySchema.optional(),
+  heroText: copySchema.optional(),
   aboutIntro: copySchema,
   aboutWork: z.array(copySchema),
   contactIntro: copySchema,
@@ -218,6 +240,9 @@ export type SiteSettings = {
     complementary: boolean;
     gallery: boolean;
   };
+  texts?: Record<string, Copy> | undefined;
+  // True once the trainings, Kribi included, are all rows of the database.
+  trainingStored?: boolean | undefined;
 };
 export const settingsSchema = z.object({
   siteUrl: z.string().url(),
@@ -232,6 +257,8 @@ export const settingsSchema = z.object({
     complementary: z.boolean(),
     gallery: z.boolean(),
   }),
+  texts: z.record(z.string(), copySchema).optional(),
+  trainingStored: z.boolean().optional(),
 });
 
 export type MediaItem = PhotoItem & {
@@ -280,10 +307,12 @@ export type CollectionRow = {
   data: ContentJson;
 };
 
-// The owner writes the family name in capitals, uses no long dash and took part in Minerva within a team; stored texts may still say otherwise.
+// The owner writes the family name in capitals, uses no long dash, took part in Minerva within a team and does not
+// give a city; stored texts may still say otherwise. The names of the schools keep theirs.
 export function withOwnerSpelling<T>(content: T): T {
   const spelled: T = JSON.parse(JSON.stringify(content).replace(/\b(Arthur|Junior) Effa\b/g, "$1 EFFA").replace(/\s*—\s*/g, ", ")
     .replace("J’ai développé un agent qui crée factures", "J’ai participé à l’agent IA qui crée factures")
-    .replace("I built an agent that creates invoices", "I contributed to the AI agent that creates invoices"));
+    .replace("I built an agent that creates invoices", "I contributed to the AI agent that creates invoices")
+    .replaceAll(/,? (?:·|à|in) Douala\b/g, "").replaceAll(/\bDouala, (?=Camero)/g, ""));
   return spelled;
 }

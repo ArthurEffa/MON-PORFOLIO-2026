@@ -11,25 +11,25 @@ const sectionLabels: { key: keyof SiteSettings["sections"]; label: string }[] = 
   { key: "skills", label: "Compétences" },
   { key: "experiences", label: "Expériences" },
   { key: "training", label: "Formations" },
-  { key: "complementary", label: "Contenus complémentaires" },
+  { key: "complementary", label: "Compléments" },
 ];
 
 export function SettingsAdmin({ content }: { content: PortfolioContent }) {
   const [draft, setDraft] = useState<SiteSettings>(content.settings);
   const save = useServerFn(saveSettings);
   const refresh = useAdminRefresh();
-  const mutation = useMutation({ mutationFn: (settings: SiteSettings) => save({ data: settings }), onSuccess: () => refresh() });
+  const mutation = useMutation({ mutationFn: (settings: SiteSettings) => save({ data: { ...settings, texts: content.settings.texts } }), onSuccess: () => refresh() });
   const update = (patch: Partial<SiteSettings>) => setDraft((current) => ({ ...current, ...patch }));
   return (
     <>
-      <AdminPageHeader title="Paramètres" description="Adresse du site, métadonnées de partage et sections visibles." />
+      <AdminPageHeader title="Paramètres" description="L’adresse du site, son titre dans Google et les sections visibles." />
       <form className="admin-form" onSubmit={(event) => { event.preventDefault(); mutation.mutate(draft); }}>
         <section className="admin-panel">
-          <h2>Métadonnées et partage</h2>
+          <h2>Google et partage</h2>
           <TextField label="Adresse publique du site" value={draft.siteUrl} type="url" required onChange={(siteUrl) => update({ siteUrl })} />
           <TextField label="Image de partage (URL absolue)" value={draft.ogImageUrl} type="url" required onChange={(ogImageUrl) => update({ ogImageUrl })} />
-          <BilingualField label="Titre du site" value={draft.seoTitle} required onChange={(seoTitle) => update({ seoTitle })} />
-          <BilingualField label="Description du site" value={draft.seoDescription} textarea required onChange={(seoDescription) => update({ seoDescription })} />
+          <BilingualField label="Titre dans Google" value={draft.seoTitle} required onChange={(seoTitle) => update({ seoTitle })} />
+          <BilingualField label="Description dans Google" value={draft.seoDescription} textarea required onChange={(seoDescription) => update({ seoDescription })} />
         </section>
         <section className="admin-panel">
           <h2>Sections publiques</h2>

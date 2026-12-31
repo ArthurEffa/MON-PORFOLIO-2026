@@ -12,6 +12,16 @@ import {
 } from "@/lib/portfolio";
 import { defaultEducation, defaultProfile, defaultSettings } from "@/lib/portfolio-defaults";
 
+import { completeContent, kribiTraining } from "@/lib/portfolio-complete";
+import { withOwnerSpelling, type PortfolioContent } from "@/lib/portfolio-content";
+import { defaultTexts, siteText, textGroups } from "@/lib/site-texts";
+
+const content: PortfolioContent = {
+  profile: defaultProfile, settings: defaultSettings, projects, expertise, timeline, training,
+  education: defaultEducation, complementary: [], media: [],
+};
+const trainingIds = (settings: PortfolioContent["settings"]) =>
+  completeContent({ ...content, settings }).training.map((item) => item.id);
 const project = (id: string) => projects.find((item) => item.id === id);
 const publicTexts = [
   ...projects.flatMap((p) => [p.name, p.org, p.subtitle, p.role, p.context, p.result, ...p.actions]),
@@ -104,6 +114,30 @@ describe("Portfolio content rules", () => {
     }
     expect(project("pakazure")?.photo?.url).toContain("kribi-2024-accompagnement.jpg");
     expect(project("agents-business-plans") && projectCover(project("agents-business-plans")!)).toBeUndefined();
+  });
+  it("lets the administration change every fixed text, once each", () => {
+    const keys = textGroups.flatMap((group) => group.fields.map((field) => field.key));
+    expect(keys.toSorted()).toEqual(Object.keys(defaultTexts).toSorted());
+  });
+  it("shows the saved text, the French one when English is missing, and nothing for an emptied figure", () => {
+    const texts = { "home.button": { fr: "Mes projets", en: "" }, "figure1.value": { fr: "", en: "" } };
+    expect(siteText(texts, "home.button", "en")).toBe("Mes projets");
+    expect(siteText(texts, "figure1.value", "fr")).toBe("");
+    expect(siteText(texts, "figure2.value", "fr")).toBe("9");
+  });
+  it("never replaces a saved value by the one of the code", () => {
+    const saved = { short: { fr: "Ma phrase", en: "My line" }, shownRole: { fr: "Mon poste", en: "My job" }, technologies: ["Go"], teamWork: false, home: false };
+    const [first] = completeContent({ ...content, projects: projects.slice(0, 1).map((item) => ({ ...item, ...saved })) }).projects;
+    expect(first).toMatchObject(saved);
+  });
+  it("adds the Kribi training only until the trainings are stored", () => {
+    expect(trainingIds(defaultSettings)).toContain(kribiTraining.id);
+    expect(trainingIds({ ...defaultSettings, trainingStored: true })).not.toContain(kribiTraining.id);
+  });
+  it("gives no city, except in the names of the schools", () => {
+    const stored = { a: "Ingénieur logiciel à Douala : agents IA", b: "Software engineer in Douala: AI", c: "Douala, Cameroun", d: "Université de Douala" };
+    expect(withOwnerSpelling(stored)).toEqual({ a: "Ingénieur logiciel : agents IA", b: "Software engineer: AI", c: "Cameroun", d: "Université de Douala" });
+    for (const text of publicTexts) expect(text).not.toContain("Douala");
   });
   it("presents artificial intelligence as the first of six skill areas", () => {
     expect(expertise[0]?.id).toBe("ia");

@@ -20,7 +20,8 @@ export function SkillsAdmin({ content }: { content: PortfolioContent }) {
   const refresh = useAdminRefresh();
   const saveMutation = useMutation({
     mutationFn: (item: Expertise) => {
-      const { id, position, published, ...data } = item;
+      const { id, position, published, ...rest } = item;
+      const data = { ...rest, tools: rest.tools.map((tool) => tool.trim()).filter(Boolean) };
       return save({ data: { module: "skills", id, data, position: position ?? 0, published: published ?? true } });
     },
     onSuccess: () => refresh(),
@@ -46,8 +47,7 @@ export function SkillsAdmin({ content }: { content: PortfolioContent }) {
             <h2>{selected ? "Modifier le domaine" : "Nouveau domaine"}</h2>
             {!selected && <TextField label="Identifiant" value={draft.id} required onChange={(id) => setDraft((item) => ({ ...item, id }))} />}
             <BilingualField label="Titre" value={draft.title} required onChange={(title) => setDraft((item) => ({ ...item, title }))} />
-            <BilingualField label="Description" value={draft.desc} textarea required onChange={(desc) => setDraft((item) => ({ ...item, desc }))} />
-            <label className="admin-field"><span>Compétences, une par ligne</span><Textarea value={draft.tools.join("\n")} onChange={(event) => setDraft((item) => ({ ...item, tools: event.target.value.split("\n").map((value) => value.trim()).filter(Boolean) }))} /></label>
+            <label className="admin-field"><span>Compétences, une par ligne</span><Textarea value={draft.tools.join("\n")} onChange={(event) => setDraft((item) => ({ ...item, tools: event.target.value.split("\n") }))} /></label>
             <label className="admin-checkbox"><input type="checkbox" checked={draft.published !== false} onChange={(event) => setDraft((item) => ({ ...item, published: event.target.checked }))} /> Publier ce domaine</label>
             <div className="admin-form-footer"><Button type="submit" disabled={busy}>{saveMutation.isPending ? "Enregistrement…" : "Enregistrer"}</Button>{saveMutation.isError && <p className="admin-form-error" role="alert">{mutationMessage(saveMutation.error)}</p>}{saveMutation.isSuccess && <p className="admin-form-success" role="status">Compétences enregistrées.</p>}</div>
           </section>

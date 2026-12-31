@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Images, BriefcaseBusiness, Layers3 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { projectCover } from "@/lib/portfolio";
 import { adminQueryOptions } from "@/lib/admin-query";
 import { AdminPageHeader, AdminError, AdminNotFound } from "@/components/admin/admin-ui";
 
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/_admin/admin/")({
 
 function Dashboard() {
   const { data } = useSuspenseQuery(adminQueryOptions());
-  const missingMedia = data.projects.filter((project) => !project.photo && !project.photos);
+  const missingMedia = data.projects.filter((project) => !project.noImage && !projectCover(project));
   const missingEnglish = data.projects.filter((project) => !project.subtitle.en.trim() || !project.context.en.trim());
   const missingProblem = data.projects.filter((project) => !project.problem?.fr.trim());
   const checks = [
@@ -55,8 +56,8 @@ function Dashboard() {
           <div className="admin-quick-links">
             <Link to="/admin/$module" params={{ module: "projets" }} activeOptions={{ exact: true, includeHash: true }}>Modifier une réalisation</Link>
             <Link to="/admin/$module" params={{ module: "medias" }} activeOptions={{ exact: true, includeHash: true }}>Importer une photo</Link>
-            <Link to="/admin/$module" params={{ module: "profil" }} activeOptions={{ exact: true, includeHash: true }}>Mettre à jour le profil</Link>
-            <Link to="/admin/$module" params={{ module: "parametres" }} activeOptions={{ exact: true, includeHash: true }}>Régler les métadonnées</Link>
+            <Link to="/admin/$module" params={{ module: "textes" }} activeOptions={{ exact: true, includeHash: true }}>Modifier les textes et les chiffres</Link>
+            <Link to="/admin/$module" params={{ module: "parametres" }} activeOptions={{ exact: true, includeHash: true }}>Changer le titre dans Google</Link>
           </div>
         </section>
       </div>

@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { BriefcaseBusiness, FilePlus2, FolderKanban, GraduationCap, Images, Layers3, LayoutDashboard, Settings, UserRound } from "lucide-react";
+import { BriefcaseBusiness, FilePlus2, FolderKanban, GraduationCap, Images, Layers3, LayoutDashboard, Settings, Type, UserRound } from "lucide-react";
 
 const groups = [
   {
     title: "Contenu du site",
     links: [
       { module: "profil", label: "Profil", icon: UserRound },
+      { module: "textes", label: "Textes du site", icon: Type },
       { module: "projets", label: "Projets", icon: FolderKanban },
       { module: "experiences", label: "Expériences", icon: BriefcaseBusiness },
       { module: "competences", label: "Compétences", icon: Layers3 },

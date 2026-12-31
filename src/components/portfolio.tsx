@@ -8,10 +8,11 @@ import {
   Download,
 } from "lucide-react";
 import { useState, type ComponentProps, type MouseEvent, type ReactNode } from "react";
-import { useCurrentSection, useLang } from "@/components/portfolio-hooks";
+import { useCurrentSection, useLang, useTexts } from "@/components/portfolio-hooks";
 import { availableCvs } from "@/lib/portfolio-cv";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { portfolioQueryOptions } from "@/lib/portfolio-query";
+import type { SiteSettings } from "@/lib/portfolio-content";
 import {
   Sheet,
   SheetContent,
@@ -24,12 +25,16 @@ import type { Project } from "@/lib/portfolio";
 export { useLang, useHydrated } from "@/components/portfolio-hooks";
 
 const navigation = [
-  { id: "projets", fr: "Projets", en: "Projects" },
-  { id: "experience", fr: "Expérience", en: "Experience" },
-  { id: "competences", fr: "Compétences", en: "Skills" },
-  { id: "contact", fr: "Contact", en: "Contact" },
+  { id: "projets", text: "nav.projects" },
+  { id: "experience", text: "nav.experience" },
+  { id: "competences", text: "nav.skills" },
+  { id: "contact", text: "nav.contact" },
 ] as const;
 const sectionIds = navigation.map(({ id }) => id);
+
+// A section hidden in the administration leaves the menu too. Skills always hold the education, and contact always shows.
+const visibleNavigation = ({ sections }: SiteSettings) => navigation.filter(({ id }) =>
+  id === "projets" ? sections.projects : id === "experience" ? sections.experiences || sections.training : true);
 
 // A link to a section of the home page, from any page.
 export function SectionLink({ section, current = false, children, ...rest }: { section: string; current?: boolean } & ComponentProps<"a">) {
@@ -49,12 +54,12 @@ export function SectionLink({ section, current = false, children, ...rest }: { s
 
 // Shown once the owner has supplied a CV in the administration; leads to the choice in Contact.
 export function CvButton({ variant }: { variant: "primary" | "secondary" }) {
-  const l = useLang();
+  const t = useTexts();
   const { data } = useSuspenseQuery(portfolioQueryOptions());
   if (availableCvs(data.profile).length === 0) return null;
   return (
     <SectionLink section="contact" className={variant === "secondary" ? "button secondary" : "button"}>
-      {l === "fr" ? "Télécharger mon CV" : "Download my CV"}
+      {t("cv.button")}
       <Download size={18} aria-hidden="true" />
     </SectionLink>
   );
@@ -95,15 +100,17 @@ function OutsideLink({ url, children = "LinkedIn" }: { url: string; children?: R
 
 export function Header() {
   const l = useLang();
+  const t = useTexts();
   const { data } = useSuspenseQuery(portfolioQueryOptions());
   const profile = data.profile;
   const current = useCurrentSection(sectionIds);
+  const links = visibleNavigation(data.settings);
   return (
     <header className="top-bar">
       <div className="container">
         <Link to="/" search={(p) => p} className="top-name" aria-label={l === "fr" ? `${profile.name}, accueil` : `${profile.name}, home`}>{profile.name}</Link>
         <nav className="top-links" aria-label={l === "fr" ? "Navigation principale" : "Main navigation"}>
-          {navigation.map((n) => <SectionLink key={n.id} section={n.id} current={current === n.id}>{n[l]}</SectionLink>)}
+          {links.map((n) => <SectionLink key={n.id} section={n.id} current={current === n.id}>{t(n.text)}</SectionLink>)}
           <OutsideLink url={profile.linkedinUrl} />
           <LanguageButton />
           <CvButton variant="primary" />
@@ -114,11 +121,11 @@ export function Header() {
             <SheetTitle className="menu-name">{profile.name}</SheetTitle>
             <SheetDescription className="sr-only">{l === "fr" ? "Menu du site" : "Site menu"}</SheetDescription>
             <nav className="menu-links" aria-label={l === "fr" ? "Navigation mobile" : "Mobile navigation"}>
-              <SheetClose asChild><Link to="/" search={(p) => p}>{l === "fr" ? "Accueil" : "Home"}</Link></SheetClose>
-              {navigation.map((n) => <SheetClose asChild key={n.id}><SectionLink section={n.id} current={current === n.id}>{n[l]}</SectionLink></SheetClose>)}
+              <SheetClose asChild><Link to="/" search={(p) => p}>{t("nav.home")}</Link></SheetClose>
+              {links.map((n) => <SheetClose asChild key={n.id}><SectionLink section={n.id} current={current === n.id}>{t(n.text)}</SectionLink></SheetClose>)}
             </nav>
             <div className="menu-tools">
-              {availableCvs(profile).length > 0 && <SheetClose asChild><SectionLink section="contact" className="button">{l === "fr" ? "Télécharger mon CV" : "Download my CV"}<Download size={18} aria-hidden="true" /></SectionLink></SheetClose>}
+              {availableCvs(profile).length > 0 && <SheetClose asChild><SectionLink section="contact" className="button">{t("cv.button")}<Download size={18} aria-hidden="true" /></SectionLink></SheetClose>}
               <LanguageButton />
               <OutsideLink url={profile.linkedinUrl} />
             </div>
@@ -131,6 +138,7 @@ export function Header() {
 
 export function Footer() {
   const l = useLang();
+  const t = useTexts();
   const { data } = useSuspenseQuery(portfolioQueryOptions());
   const profile = data.profile;
   return (
@@ -138,7 +146,7 @@ export function Footer() {
       <div className="container">
         <p>{profile.fullName}, {profile.location[l]}. © 2026</p>
         <OutsideLink url={profile.linkedinUrl} />
-        <a href="#top">{l === "fr" ? "Haut de page" : "Back to top"}</a>
+        <a href="#top">{t("footer.top")}</a>
       </div>
     </footer>
   );
@@ -184,32 +192,33 @@ function CopyButton({ value, name }: { value: string; name: string }) {
 
 export function ContactBanner() {
   const l = useLang();
+  const t = useTexts();
   const { data } = useSuspenseQuery(portfolioQueryOptions());
   const profile = data.profile;
   const cvs = availableCvs(profile);
   return (
     <section id="contact" className="closing" aria-labelledby="contact-title">
       <div className="container">
-        <h2 id="contact-title" data-reveal="rise">Contact</h2>
+        <h2 id="contact-title" data-reveal="rise">{t("contact.title")}</h2>
         <p data-reveal="rise">
-          <span>{l === "fr" ? "Vous recrutez un ingénieur logiciel spécialisé en IA ?" : "Hiring a software engineer who specialises in AI?"}</span>{" "}
-          <span>{l === "fr" ? "Écrivez-moi ou appelez-moi directement." : "Write to me or call me directly."}</span>
+          <span>{t("contact.question")}</span>{" "}
+          <span>{t("contact.invite")}</span>
         </p>
       </div>
       <dl className="contact-list">
         <div data-reveal="fade">
-          <dt>E-mail</dt>
+          <dt>{t("contact.email")}</dt>
           <dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd>
           <dd><CopyButton value={profile.email} name={l === "fr" ? "l’adresse e-mail" : "the email address"} /></dd>
         </div>
         <div data-reveal="fade">
-          <dt>{l === "fr" ? "Téléphone" : "Phone"}</dt>
+          <dt>{t("contact.phone")}</dt>
           <dd><a href={`tel:${profile.phone.replaceAll(" ", "")}`}>{profile.phone}</a></dd>
           <dd><CopyButton value={profile.phone} name={l === "fr" ? "le numéro de téléphone" : "the phone number"} /></dd>
         </div>
         <div data-reveal="fade">
           <dt>WhatsApp</dt>
-          <dd><OutsideLink url={`https://wa.me/${profile.phone.replace(/\D/g, "")}`}>{l === "fr" ? "M’envoyer un message" : "Send me a message"}</OutsideLink></dd>
+          <dd><OutsideLink url={`https://wa.me/${profile.phone.replace(/\D/g, "")}`}>{t("contact.whatsapp")}</OutsideLink></dd>
         </div>
         <div data-reveal="fade">
           <dt>LinkedIn</dt>
@@ -217,7 +226,7 @@ export function ContactBanner() {
         </div>
       </dl>
       {cvs.length > 0 && <div className="container">
-        <h3>{l === "fr" ? "Choisissez le CV selon le poste" : "Pick the CV for the role"}</h3>
+        <h3>{t("cv.title")}</h3>
         <ul className="cv-rows">
           {cvs.map((cv) => <li key={cv.url}><a href={cv.url} download target="_blank" rel="noopener noreferrer"><span>{cv.label[l]}<small>PDF, {l === "fr" ? "en français" : "in French"}</small></span><Download size={22} aria-hidden="true" /></a></li>)}
         </ul>

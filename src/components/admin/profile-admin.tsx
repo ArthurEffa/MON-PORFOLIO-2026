@@ -31,17 +31,15 @@ export function ProfileAdmin({ content }: { content: PortfolioContent }) {
             <TextField label="Téléphone" value={draft.phone} type="tel" required onChange={(phone) => update({ phone })} />
             <TextField label="LinkedIn" value={draft.linkedinUrl} type="url" required onChange={(linkedinUrl) => update({ linkedinUrl })} />
           </div>
-          <BilingualField label="Localisation" value={draft.location} required onChange={(location) => update({ location })} />
-          <BilingualField label="Titre affiché" value={draft.title} required onChange={(title) => update({ title })} />
-          <BilingualField label="Libellé d’accueil (après votre nom)" value={draft.role} required onChange={(role) => update({ role })} />
+          <BilingualField label="Lieu (pied de page)" value={draft.location} required onChange={(location) => update({ location })} />
           <BilingualField label="Grand titre d’accueil" value={draft.intro} textarea required onChange={(intro) => update({ intro })} />
-          <BilingualField label="Sous-titre d’accueil (ligne de preuve)" value={draft.proof ?? { fr: "", en: "" }} textarea onChange={(proof) => update({ proof })} />
+          <BilingualField label="Phrase sous le grand titre" value={draft.heroText ?? { fr: "", en: "" }} textarea onChange={(heroText) => update({ heroText })} />
           <BilingualField label="Langues" value={draft.languages} required onChange={(languages) => update({ languages })} />
         </section>
         <section className="admin-panel">
           <h2>CV à télécharger</h2>
           <p className="admin-help">Le bouton « Télécharger mon CV » apparaît sur le site dès qu’une nouvelle adresse remplace l’un des trois anciens documents.</p>
-          {draft.cvs.map((cv, index) => <div className="admin-repeatable" key={index}><BilingualField label={`CV ${index + 1} · titre`} value={cv.label} onChange={(label) => update({ cvs: draft.cvs.map((item, i) => i === index ? { ...item, label } : item) })} /><TextField label="Adresse du fichier" value={cv.url} type="url" required onChange={(url) => update({ cvs: draft.cvs.map((item, i) => i === index ? { ...item, url } : item) })} /></div>)}
+          {draft.cvs.map((cv, index) => <div className="admin-repeatable" key={index}><BilingualField label={`CV ${index + 1} · titre`} value={cv.label} onChange={(label) => update({ cvs: draft.cvs.map((item, i) => i === index ? { ...item, label } : item) })} /><TextField label="Adresse du fichier (vide : CV masqué)" value={cv.url} onChange={(url) => update({ cvs: draft.cvs.map((item, i) => i === index ? { ...item, url } : item) })} /></div>)}
         </section>
         <div className="admin-form-footer"><Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Enregistrement…" : "Enregistrer le profil"}</Button>{mutation.isError && <p className="admin-form-error" role="alert">{mutationMessage(mutation.error)}</p>}{mutation.isSuccess && <p className="admin-form-success" role="status">Profil enregistré.</p>}</div>
       </form>

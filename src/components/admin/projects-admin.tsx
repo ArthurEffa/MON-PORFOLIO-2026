@@ -8,9 +8,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { AdminPageHeader, AdminList, BilingualField, TextField, useAdminRefresh, mutationMessage } from "./admin-ui";
 import { deleteCollectionItem, reorderCollection, saveCollectionItem, saveMedia } from "@/lib/admin.functions";
 import { c } from "@/lib/copy";
+import { siteCover } from "@/lib/portfolio";
 import type { PortfolioContent, Project } from "@/lib/portfolio-content";
 
-const tagLabels: Record<string, string> = { ia: "IA", logiciel: "Logiciel", pilotage: "Pilotage", si: "Systèmes d’information", automatisation: "Automatisation", formation: "Formation" };
 const blank = (): Project => ({ id: "nouvelle-realisation", name: "", org: "", year: "", subtitle: c("", ""), context: c("", ""), role: c("", ""), actions: [c("", "")], result: c("", ""), metric: c("", ""), tools: [], tags: ["ia"], media: c("", "") });
 
 export function ProjectsAdmin({ content }: { content: PortfolioContent }) {
@@ -25,7 +25,9 @@ export function ProjectsAdmin({ content }: { content: PortfolioContent }) {
   const saveMutation = useMutation({
     mutationFn: async (item: Project) => {
       const { id, position, published, photo: _photo, photos: _photos, problem, ...rest } = item;
-      const data = problem && (problem.fr.trim() || problem.en.trim()) ? { ...rest, problem } : rest;
+      const names = (item.technologies ?? item.tools).map((name) => name.trim()).filter(Boolean);
+      const cleaned = { ...rest, tools: names, technologies: names };
+      const data = problem && (problem.fr.trim() || problem.en.trim()) ? { ...cleaned, problem } : cleaned;
       await save({ data: { module: "projects", id, data, position: position ?? 0, published: published ?? true } });
       const changed = content.media.filter((media) => {
         const shouldBelong = selectedMedia.includes(media.id);
@@ -51,29 +53,30 @@ export function ProjectsAdmin({ content }: { content: PortfolioContent }) {
     [rows[index], rows[target]] = [rows[target]!, rows[index]!];
     reorderMutation.mutate(rows.map((row, i) => ({ ...row, position: i })));
   };
+  const cover = siteCover(draft.id);
   const busy = saveMutation.isPending || deleteMutation.isPending || reorderMutation.isPending;
   const update = (patch: Partial<Project>) => setDraft((item) => ({ ...item, ...patch }));
   return (
     <>
       <AdminPageHeader title="Projets" description="Les réalisations visibles sur le site, leurs preuves et leurs liens." action={<Button size="lg" onClick={() => { setSelected(null); setDraft(blank()); setSelectedMedia([]); }}><Plus size={15} /> Nouvelle réalisation</Button>} />
       <div className="admin-editor-layout">
-        <AdminList items={content.projects} selectedId={selected} onSelect={select} onMove={move} onDelete={(id) => deleteMutation.mutate(id)} getTitle={(item) => item.name} getSubtitle={(item) => `${item.tags.map((tag) => tagLabels[tag] ?? tag).join(" · ")}${item.published === false ? " · Brouillon" : ""}`} busy={busy} />
+        <AdminList items={content.projects} selectedId={selected} onSelect={select} onMove={move} onDelete={(id) => deleteMutation.mutate(id)} getTitle={(item) => item.name} getSubtitle={(item) => `${item.home ? "Grand projet" : "Autre projet"} · ${item.year}${item.published === false ? " · Brouillon" : ""}`} busy={busy} />
         <form className="admin-form" onSubmit={(event) => { event.preventDefault(); saveMutation.mutate(draft); }}>
           <section className="admin-panel">
             <h2>{selected ? "Modifier la réalisation" : "Nouvelle réalisation"}</h2>
             {!selected && <TextField label="Identifiant" value={draft.id} required onChange={(id) => update({ id })} />}
             <TextField label="Nom" value={draft.name} required onChange={(name) => update({ name })} />
             <div className="admin-field-grid"><TextField label="Entreprise" value={draft.org} required onChange={(org) => update({ org })} /><TextField label="Année" value={draft.year} required onChange={(year) => update({ year })} /></div>
-            <BilingualField label="Phrase d’accroche (une ligne)" value={draft.subtitle} required onChange={(subtitle) => update({ subtitle })} />
+            <BilingualField label="Phrase sous le nom" value={draft.short ?? draft.subtitle} required onChange={(short) => update({ short, subtitle: short })} />
             <BilingualField label="Le contexte (2 phrases maximum)" value={draft.context} textarea required onChange={(context) => update({ context })} />
             <BilingualField label="Le problème" value={draft.problem ?? c("", "")} textarea onChange={(problem) => update({ problem })} />
             <p className="admin-help">Tant que « Le problème » est vide, la page du projet affiche [À COMPLÉTER].</p>
             <BilingualField label="Résultat" value={draft.result} textarea required onChange={(result) => update({ result })} />
-            <BilingualField label="Votre rôle" value={draft.role} textarea required onChange={(role) => update({ role })} />
-            <div className="admin-field"><span>Étiquettes</span><div className="admin-choice-row">{Object.entries(tagLabels).map(([tag, label]) => <label className="admin-tag-choice" key={tag}><input type="checkbox" checked={draft.tags.includes(tag)} onChange={(event) => update({ tags: event.target.checked ? [...draft.tags, tag] : draft.tags.filter((value) => value !== tag) })} /> {label}</label>)}</div></div>
-            <label className="admin-field"><span>Technologies, une par ligne</span><Textarea value={draft.tools.join("\n")} onChange={(event) => update({ tools: event.target.value.split("\n").map((tool) => tool.trim()).filter(Boolean) })} /></label>
+            <BilingualField label="Votre rôle" value={draft.shownRole ?? draft.role} required onChange={(role) => update({ role, shownRole: role })} />
+            <label className="admin-checkbox"><input type="checkbox" checked={draft.teamWork === true} onChange={(event) => update({ teamWork: event.target.checked })} /> Travail d’équipe : afficher « Contribution » au lieu de « Mon rôle »</label>
+            <label className="admin-field"><span>Technologies, une par ligne</span><Textarea value={(draft.technologies ?? draft.tools).join("\n")} onChange={(event) => { const names = event.target.value.split("\n"); update({ tools: names, technologies: names }); }} /></label>
             <div className="admin-field-grid"><TextField label="Site en ligne (facultatif)" value={draft.liveUrl ?? ""} type="url" onChange={(liveUrl) => update({ liveUrl })} /><TextField label="GitHub (facultatif)" value={draft.githubUrl ?? ""} type="url" onChange={(githubUrl) => update({ githubUrl })} /></div>
-            <label className="admin-checkbox"><input type="checkbox" checked={draft.featured === true} onChange={(event) => update({ featured: event.target.checked })} /> Projet phare (carte sur l’accueil et en tête de Projets)</label>
+            <label className="admin-checkbox"><input type="checkbox" checked={draft.home === true} onChange={(event) => update({ home: event.target.checked, featured: event.target.checked })} /> Grand projet (avec son image sur l’accueil)</label>
             <label className="admin-checkbox"><input type="checkbox" checked={draft.published !== false} onChange={(event) => update({ published: event.target.checked })} /> Publier cette réalisation</label>
           </section>
           <section className="admin-panel">
@@ -83,6 +86,8 @@ export function ProjectsAdmin({ content }: { content: PortfolioContent }) {
           <section className="admin-panel">
             <div className="admin-panel-heading"><h2>Images associées</h2><Link to="/admin/$module" params={{ module: "medias" }} activeOptions={{ exact: true, includeHash: true }} className="text-link">Gérer les médias</Link></div>
             <p className="admin-help">Cochez les images à faire apparaître sur cette réalisation. La première image sert de capture principale.</p>
+            {selectedMedia.length === 0 && cover && <div className="admin-media-preview"><p className="admin-help">Image affichée tant que rien n’est coché :</p><img src={cover.url} alt={cover.alt.fr} /></div>}
+            <label className="admin-checkbox"><input type="checkbox" checked={draft.noImage === true} onChange={(event) => update({ noImage: event.target.checked })} /> Projet sans image : ne pas afficher « À compléter »</label>
             <div className="admin-media-picker">{content.media.filter((media) => media.kind !== "document").map((media) => <label className={selectedMedia.includes(media.id) ? "admin-media-choice is-selected" : "admin-media-choice"} key={media.id}><input type="checkbox" checked={selectedMedia.includes(media.id)} onChange={() => setSelectedMedia((current) => current.includes(media.id) ? current.filter((id) => id !== media.id) : [...current, media.id])} /><img src={media.url} alt={media.alt?.fr ?? media.galleryLabel?.fr ?? "Média du portfolio"} /><span>{media.caption?.fr ?? media.galleryLabel?.fr ?? media.id}</span></label>)}</div>
           </section>
           <div className="admin-form-footer"><Button type="submit" disabled={busy}>{saveMutation.isPending ? "Enregistrement…" : "Enregistrer la réalisation"}</Button>{saveMutation.isError && <p className="admin-form-error" role="alert">{mutationMessage(saveMutation.error)}</p>}{saveMutation.isSuccess && <p className="admin-form-success" role="status">Réalisation et images enregistrées.</p>}</div>

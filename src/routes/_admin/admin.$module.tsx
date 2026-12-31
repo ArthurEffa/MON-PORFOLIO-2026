@@ -9,9 +9,10 @@ import { SkillsAdmin } from "@/components/admin/skills-admin";
 import { EducationAdmin } from "@/components/admin/education-admin";
 import { ExtrasAdmin } from "@/components/admin/extras-admin";
 import { MediaAdmin } from "@/components/admin/media-admin";
+import { TextsAdmin } from "@/components/admin/texts-admin";
 import { SettingsAdmin } from "@/components/admin/settings-admin";
 
-const modules = ["profil", "experiences", "projets", "competences", "formations", "contenus", "medias", "parametres"] as const;
+const modules = ["profil", "textes", "experiences", "projets", "competences", "formations", "contenus", "medias", "parametres"] as const;
 type Module = (typeof modules)[number];
 function isModule(value: string): value is Module {
   return modules.some((module) => module === value);
@@ -32,6 +33,7 @@ function ModulePage() {
   const { module } = Route.useParams();
   const { data } = useSuspenseQuery(adminQueryOptions());
   if (module === "profil") return <ProfileAdmin content={data} />;
+  if (module === "textes") return <TextsAdmin content={data} />;
   if (module === "experiences") return <ExperiencesAdmin content={data} />;
   if (module === "projets") return <ProjectsAdmin content={data} />;
   if (module === "competences") return <SkillsAdmin content={data} />;
