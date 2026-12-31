@@ -21,6 +21,14 @@ export function useHydrated() {
   return ready;
 }
 
+// The scroll that follows a click within the page is smooth; any other is immediate.
+let gliding: ReturnType<typeof setTimeout> | undefined;
+export function glide() {
+  clearTimeout(gliding);
+  document.documentElement.dataset["glide"] = "";
+  gliding = setTimeout(() => { delete document.documentElement.dataset["glide"]; }, 1000);
+}
+
 // The section in the middle of the screen, so that the menu can point at it.
 export function useCurrentSection(ids: readonly string[]) {
   const pathname = useRouterState({ select: (state) => state.resolvedLocation?.pathname });

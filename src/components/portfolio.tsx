@@ -8,7 +8,7 @@ import {
   Download,
 } from "lucide-react";
 import { useState, type ComponentProps, type MouseEvent, type ReactNode } from "react";
-import { useCurrentSection, useLang, useTexts } from "@/components/portfolio-hooks";
+import { glide, useCurrentSection, useLang, useTexts } from "@/components/portfolio-hooks";
 import { availableCvs } from "@/lib/portfolio-cv";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { portfolioQueryOptions } from "@/lib/portfolio-query";
@@ -44,6 +44,7 @@ export function SectionLink({ section, current = false, children, ...rest }: { s
   const follow = (event: MouseEvent<HTMLAnchorElement>) => {
     rest.onClick?.(event);
     // The router goes nowhere when the address is already this one, even if the visitor has scrolled away.
+    if (isHome) glide();
     const isSame = isHome && window.location.hash === `#${section}`;
     if (!isSame || event.ctrlKey || event.metaKey || event.shiftKey) return link.onClick?.(event);
     event.preventDefault();
@@ -146,7 +147,7 @@ export function Footer() {
       <div className="container">
         <p>{profile.fullName}, {profile.location[l]}. © 2026</p>
         <OutsideLink url={profile.linkedinUrl} />
-        <a href="#top">{t("footer.top")}</a>
+        <a href="#top" onClick={glide}>{t("footer.top")}</a>
       </div>
     </footer>
   );

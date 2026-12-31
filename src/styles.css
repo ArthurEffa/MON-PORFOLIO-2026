@@ -65,8 +65,11 @@
   border-color: var(--border);
 }
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 88px;
+}
+/* Only after a click on a link of the page (see glide): a page being placed must never slide by itself. */
+html[data-glide] {
+  scroll-behavior: smooth;
 }
 body {
   margin: 0;
@@ -232,7 +235,7 @@ small {
 /* Closing contact block and footer */
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html[data-glide] {
     scroll-behavior: auto;
   }
   * {

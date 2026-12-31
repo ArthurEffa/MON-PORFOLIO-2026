@@ -6,13 +6,21 @@ export const getRouter = () => {
   // One client per request: a module-level QueryClient leaks cached data between SSR requests.
   const queryClient = new QueryClient();
 
+  // The page is placed once, by the script in its markup. When the router starts, the visitor may already be scrolling:
+  // it only takes over from the first navigation.
+  let placesPage = typeof window === "undefined";
+
   const router = createRouter({
     routeTree,
     context: { queryClient },
-    scrollRestoration: true,
+    scrollRestoration: () => placesPage,
     defaultViewTransition: true,
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
+  });
+
+  router.subscribe("onBeforeLoad", ({ fromLocation, toLocation }) => {
+    if (fromLocation && fromLocation.state.__TSR_key !== toLocation.state.__TSR_key) placesPage = true;
   });
 
   return router;
