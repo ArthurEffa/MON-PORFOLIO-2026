@@ -33,7 +33,7 @@ function placeOf(element: HTMLElement, page: HTMLElement) {
   return { left, top, width: element.offsetWidth, height: element.offsetHeight };
 }
 
-export function startGuide({ page, star, sky, onMove }: { page: HTMLElement; star: HTMLButtonElement; sky: SVGSVGElement; onMove: () => void }) {
+export function startGuide({ page, star, sky, onMove, onRest }: { page: HTMLElement; star: HTMLButtonElement; sky: SVGSVGElement; onMove: () => void; onRest: () => void }) {
   const isWide = comesByItself();
   const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stops: Stop[] = [...page.querySelectorAll<HTMLElement>("[data-stop]")]
@@ -97,6 +97,7 @@ export function startGuide({ page, star, sky, onMove }: { page: HTMLElement; sta
     if (slot && !isParked) slot.dataset["here"] = "";
     star.dataset["state"] = isInField ? "away" : isParked ? "parked" : "waiting";
     show();
+    if (star.dataset["state"] === "waiting") onRest();
   };
   const takeOff = () => {
     isEntering = false;
@@ -299,6 +300,8 @@ export function startGuide({ page, star, sky, onMove }: { page: HTMLElement; sta
     // Nothing moves while the visitor is talking to it.
     hold: (value: boolean) => { const wasHeld = isHeld; isHeld = value; if (wasHeld && !value) scroll(); },
     where: () => point,
+    // The section it is waiting in, or none when it is left on a project.
+    section: () => (isParked || current === undefined ? undefined : stops[current]?.element.dataset["stop"]),
     stop: () => {
       guide = undefined;
       window.removeEventListener("scroll", scroll);

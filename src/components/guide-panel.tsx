@@ -19,6 +19,8 @@ type Props = {
   guide: Guide;
   // What the field says before the first question.
   about?: string;
+  // The section it is opened in: its own questions come first.
+  place?: string | undefined;
   isOpen: boolean;
   asks: readonly Ask[];
   isMinimized: boolean;
@@ -31,12 +33,17 @@ type Props = {
 
 // The prepared questions in small, a wide field under them. The first question turns it into a conversation, which can be
 // closed and taken up again.
-export function GuidePanel({ id, name, guide, about, isOpen, asks, isMinimized, live, onAsk, onMinimize, onLeave, bandRef }: Props) {
+export function GuidePanel({ id, name, guide, about, place, isOpen, asks, isMinimized, live, onAsk, onMinimize, onLeave, bandRef }: Props) {
   const l = useLang();
   const isFrench = l === "fr";
   const band = useRef<HTMLDivElement>(null);
   const thread = useRef<HTMLDivElement>(null);
   const isTalking = asks.length > 0 && !isMinimized;
+  const shown = guide.topics
+    .map(({ question, isHidden = false, places }, topic) => ({ question, topic, isHidden, isHere: places?.includes(place ?? "") ?? false }))
+    .filter(({ isHidden, isHere }) => (place ? isHere : !isHidden))
+    // What is only about this section comes before the general questions.
+    .toSorted((a, b) => Number(b.isHidden) - Number(a.isHidden));
 
   // The conversation is as high as its last question and answer; the end of the one before fades above, as a sign that there is more.
   useEffect(() => {
@@ -97,7 +104,7 @@ export function GuidePanel({ id, name, guide, about, isOpen, asks, isMinimized, 
           </div>
           : <div className="guide-questions">
             {asks.length > 0 && <button type="button" className="guide-resume" onClick={resume}>{isFrench ? "Reprendre" : "Resume"}<span className="sr-only"> {isFrench ? "la discussion" : "the conversation"}</span></button>}
-            {guide.topics.map(({ question, isHidden }, topic) => !isHidden && <button key={question.en} type="button" onClick={() => pick(topic)}>{question[l]}</button>)}
+            {shown.map(({ question, topic }) => <button key={question.en} type="button" onClick={() => pick(topic)}>{question[l]}</button>)}
           </div>}
         <form className="guide-field" onSubmit={send}>
           <span><GuideStar /></span>

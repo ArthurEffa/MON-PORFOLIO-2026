@@ -15,6 +15,23 @@
   &[data-state="parked"] { background: #fff; box-shadow: 0 0 0 1px rgb(11 20 51 / 0.08), 0 6px 18px rgb(11 20 51 / 0.2); }
   &:active svg { transform: scale(0.9); }
 }
+/* The word beside the star: small, strongly contrasted, pointing at it. One label whose text changes. */
+.site .guide-hint {
+  position: absolute; bottom: calc(50% + 34px); left: calc(50% - 14px + var(--shift, 0px)); display: none; background: var(--night); color: #fff; font-size: 14px; line-height: 20px; white-space: nowrap; opacity: 0; translate: 0 5px;
+  transition: opacity 0.4s var(--ease-soft), translate 0.4s var(--ease-soft), width 0.5s var(--ease-soft), display 0.4s allow-discrete;
+  & > span { position: relative; display: block; padding: 6px 12px; overflow: hidden; }
+  & b { display: inline-block; font-weight: 500; opacity: 0; transition: opacity 0.25s var(--ease-soft); }
+  & b[data-on="true"] { opacity: 1; transition: opacity 0.35s var(--ease-soft) 0.2s; }
+  & b + b { position: absolute; top: 6px; left: 12px; }
+  &::after { content: ""; position: absolute; top: 100%; left: calc(9px - var(--shift, 0px)); border: 5px solid transparent; border-top-color: var(--night); border-bottom: 0; }
+  &[data-shown="true"] { display: block; opacity: 1; translate: 0 0; @starting-style { opacity: 0; translate: 0 5px; } }
+}
+.site .guide-traveller[data-ground="night"] .guide-hint { background: #fff; color: var(--night); &::after { border-top-color: #fff; } }
+.site .guide-traveller[aria-expanded="true"] .guide-hint { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .site .guide-traveller:is(:hover, :focus-visible):not([aria-expanded="true"], [data-state="flying"]) .guide-hint { display: block; opacity: 1; translate: 0 0; transition-duration: 0.2s; @starting-style { opacity: 0; translate: 0 5px; } }
+}
+@media (prefers-reduced-motion: reduce) { .site .guide-hint { translate: 0 0 !important; transition-property: opacity, display; } }
 /* The way in: behind the letters of the name, over the header, then over the page. */
 .site .guide-behind { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
 .site .guide-wake { position: absolute; z-index: 5; inset: 0; pointer-events: none; }

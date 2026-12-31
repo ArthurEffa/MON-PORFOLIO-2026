@@ -55,6 +55,10 @@ describe("questions about the owner", () => {
     expect(topicOf(ownerGuide, "Comment le joindre ?")?.question.fr).toBe("Le contacter ?");
     expect(answerTo(ownerGuide, "Quelle heure ?")).toBe(-1);
   });
+  it("has questions of its own for each section", () => {
+    for (const place of ["projects", "others", "experience", "training", "skills", "contact"]) expect(ownerGuide.topics.filter(({ places }) => places?.includes(place)).length).toBe(2);
+    expect(topicOf(ownerGuide, "Il forme qui ?")?.question.fr).toBe("Il forme qui ?");
+  });
   it("never gives him Minerva alone", () => {
     for (const { answer } of ownerGuide.topics) expect(answer.fr).not.toMatch(/(créé|développé|conçu) Minerva/);
   });
