@@ -17,6 +17,7 @@ Pour lancer le site, voir le [README principal](../README.md). Ici, on explique 
 | Plan | État |
 |---|---|
 | [L'agent qui se déplace](plans/agent-qui-se-deplace.md) | Approuvé, en cours |
+| [Le vrai agent IA](plans/agent-ia.md) | Approuvé, en cours |
 
 ## Tenir la documentation à jour
 

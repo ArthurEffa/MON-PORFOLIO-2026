@@ -30,11 +30,12 @@ type Props = {
   onAsk: (ask: Ask) => void;
   onMinimize: (isMinimized: boolean) => void;
   onToggle: () => void;
+  onDepart: () => void;
   children: ReactNode;
 };
 
 // The card of the guide floats over the capture, and shows on it the detail it is talking about.
-export function ProjectGuide({ id, name, guide, isOpen, asks, isMinimized, live, onAsk, onMinimize, onToggle, children }: Props) {
+export function ProjectGuide({ id, name, guide, isOpen, asks, isMinimized, live, onAsk, onMinimize, onToggle, onDepart, children }: Props) {
   const l = useLang();
   const isFrench = l === "fr";
   const stage = useRef<HTMLDivElement>(null);
@@ -42,7 +43,7 @@ export function ProjectGuide({ id, name, guide, isOpen, asks, isMinimized, live,
   const isTalking = asks.length > 0 && !isMinimized;
   // The detail of the previous answer stays in view while the next one is being looked for.
   const shown = asks.at(live === "thinking" ? -2 : -1);
-  const spot = isOpen && isTalking && shown ? guide.topics[shown.topic]?.spot : undefined;
+  const spot = isOpen && isTalking && shown?.about === id ? guide.topics[shown.topic]?.spot : undefined;
 
   // The zoom follows the height of the band, which depends on the conversation.
   useEffect(() => {
@@ -77,7 +78,7 @@ export function ProjectGuide({ id, name, guide, isOpen, asks, isMinimized, live,
       <button type="button" className="guide-open" aria-expanded={isOpen} aria-controls={`guide-${id}`} onClick={onToggle}>
         <GuideStar />{isFrench ? "Demander à l’agent" : "Ask the agent"}<span className="sr-only"> {isFrench ? "à propos de" : "about"} {name}</span>
       </button>
-      <GuidePanel id={id} name={name} guide={guide} isOpen={isOpen} asks={asks} isMinimized={isMinimized} live={live} onAsk={onAsk} onMinimize={onMinimize} onLeave={leave} bandRef={band} />
+      <GuidePanel id={id} name={name} guide={guide} subject={id} at={id} isOpen={isOpen} asks={asks} isMinimized={isMinimized} live={live} onAsk={onAsk} onMinimize={onMinimize} onLeave={leave} onDepart={onDepart} bandRef={band} />
     </div>
   );
 }

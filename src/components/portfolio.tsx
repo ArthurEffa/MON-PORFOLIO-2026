@@ -170,7 +170,6 @@ export function ContactBanner() {
           <span>{t("contact.invite")}</span>
         </p>
       </div>
-      <GuideSummary content={data} />
       <dl className="contact-list">
         <div data-reveal="fade">
           <dt>{t("contact.email")}</dt>
@@ -191,6 +190,7 @@ export function ContactBanner() {
           <dd><OutsideLink url={profile.linkedinUrl}>{profile.linkedinUrl.replace(/^https?:\/\/(www\.)?linkedin\.com\/|\/$/g, "")}</OutsideLink></dd>
         </div>
       </dl>
+      <GuideSummary content={data} />
       {cvs.length > 0 && <div className="container">
         <h3>{t("cv.title")}</h3>
         <ul className="cv-rows">

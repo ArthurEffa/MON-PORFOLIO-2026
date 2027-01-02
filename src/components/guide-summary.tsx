@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { useLang } from "@/components/portfolio-hooks";
 import { guides } from "@/lib/guide-answers";
-import { useTalks } from "@/lib/guide-memory";
+import { useAsks } from "@/lib/guide-memory";
 import type { PortfolioContent } from "@/lib/portfolio-content";
 
 type Kind = "summary" | "message";
@@ -10,11 +10,13 @@ type Kind = "summary" | "message";
 // What the visitor looked at becomes a text to forward, or a message to the owner. The visitor edits it and sends it: nothing leaves by itself.
 export function GuideSummary({ content }: { content: PortfolioContent }) {
   const l = useLang();
-  const talks = useTalks();
+  const asks = useAsks();
   const [kind, setKind] = useState<Kind>("summary");
   const [edited, setEdited] = useState<Partial<Record<Kind, string>>>({});
   const { profile, projects } = content;
-  const viewed = talks.flatMap(({ id }) => projects.find((project) => project.id === id) ?? []);
+  // The projects the conversation was about, and those it led to.
+  const seen = new Set(asks.flatMap(({ about, to, choice }) => (to && (choice === "arrived" || choice === "back") ? [about, to] : [about])));
+  const viewed = [...seen].flatMap((id) => projects.find((project) => project.id === id && guides[id]) ?? []);
   if (viewed.length === 0) return null;
 
   const isFrench = l === "fr";

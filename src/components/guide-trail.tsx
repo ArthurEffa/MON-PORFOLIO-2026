@@ -1,14 +1,13 @@
 import { ScriptOnce } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { GuidePanel, GuideStar, type Live } from "@/components/guide-panel";
+import { GuidePanel, GuideStar, thinkingTime, type Live } from "@/components/guide-panel";
 import { useLang } from "@/components/portfolio-hooks";
-import { ownerGuide } from "@/lib/guide-answers";
+import { owner, ownerGuide } from "@/lib/guide-answers";
 import { enterFromName, wakePieces } from "@/lib/guide-entrance";
-import { startGuide } from "@/lib/guide-flight";
-import { rememberAsk, useTalks, type Ask } from "@/lib/guide-memory";
-
-const id = "arthur";
-const thinkingTime = 550;
+import { comesByItself, startGuide } from "@/lib/guide-flight";
+import { dropOffer, rememberAsk, useAsks, type Ask } from "@/lib/guide-memory";
+import { focusPanel, useHost } from "@/lib/guide-move";
+import { places } from "@/lib/guide-places";
 
 // Two short words beside the star, once per visit: that it can be asked something, then how.
 const hints = [{ fr: "Une question ?", en: "A question?" }, { fr: "Cliquez sur l’assistant", en: "Click the assistant" }] as const;
@@ -47,20 +46,23 @@ function useDismiss(isOpen: boolean, areas: readonly RefObject<HTMLElement | nul
   }, [isOpen]);
 }
 
-// The conversation about the owner. It is the same one in the opening and beside the star.
+// The conversation, as the opening and the star show it.
 function useOwnerTalk() {
-  const asks = useTalks().find((talk) => talk.id === id)?.asks ?? [];
+  const asks = useAsks();
   const [isMinimized, setMinimized] = useState(true);
   const [live, setLive] = useState<Live>();
   const thinking = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(thinking.current), []);
   const minimize = (value: boolean) => {
+    if (value) dropOffer();
     setMinimized(value);
     setLive(undefined);
   };
   const ask = (question: Ask) => {
     clearTimeout(thinking.current);
-    rememberAsk(id, question);
+    // No need to say any more that it can be asked something.
+    rememberHint();
+    rememberAsk(question);
     setMinimized(false);
     setLive("thinking");
     thinking.current = setTimeout(() => setLive("fresh"), thinkingTime);
@@ -74,10 +76,18 @@ export function HeroGuide() {
   const talk = useOwnerTalk();
   const area = useRef<HTMLDivElement>(null);
   const { isMinimized, onMinimize } = talk;
+  const leave = () => {
+    onMinimize(true);
+    requestAnimationFrame(() => area.current?.querySelector<HTMLElement>(".guide-resume")?.focus({ preventScroll: true }));
+  };
   useDismiss(!isMinimized, [area], () => onMinimize(true));
+  useHost({ has: (place) => place === "hero", open: () => {
+    onMinimize(false);
+    focusPanel("hero");
+  } });
   return (
     <div ref={area} className="hero-guide" data-stop="hero">
-      <GuidePanel id="hero" name="Arthur EFFA" guide={ownerGuide} isOpen about={l === "fr" ? "Posez une question sur Arthur" : "Ask a question about Arthur"} onLeave={() => onMinimize(true)} {...talk} />
+      <GuidePanel id="hero" name="Arthur EFFA" guide={ownerGuide} subject={owner} at="hero" isOpen about={l === "fr" ? "Posez une question sur Arthur" : "Ask a question about Arthur"} purpose={l === "fr" ? "Assistant IA : projets, parcours, contact" : "AI assistant: projects, background, contact"} onLeave={leave} onDepart={() => onMinimize(true)} {...talk} />
     </div>
   );
 }
@@ -99,6 +109,10 @@ export function GuideTrail() {
   const [place, setPlace] = useState<{ left: number; top: number; section: string | undefined }>();
   const [hint, setHint] = useState(noHint);
   const hinting = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Waits for the star at the end of a trip, to open the conversation beside it.
+  const arriving = useRef<() => void>(undefined);
+  // Brought to the contact details: the card would cover them. It opens on the conversation at the next click.
+  const isKeptAside = useRef(false);
   const talk = useOwnerTalk();
   const isOpen = place !== undefined;
 
@@ -136,7 +150,8 @@ export function GuideTrail() {
         setPlace(undefined);
       }, onRest: () => {
         // Said again whenever the page changes height: only the arrival counts.
-        if (!isResting) startHint();
+        if (arriving.current) arriving.current();
+        else if (!isResting) startHint();
         isResting = true;
       } });
     };
@@ -154,7 +169,7 @@ export function GuideTrail() {
   useEffect(() => {
     flight.current?.hold(isOpen);
     if (!isOpen) return;
-    card.current?.querySelector("input")?.focus({ preventScroll: true });
+    card.current?.querySelector<HTMLElement>(comesByItself() ? "input" : ".guide-thread, .guide-questions button")?.focus({ preventScroll: true });
   }, [isOpen]);
 
   // The label takes the width of its text. On a narrow screen, it moves to the left to stay whole.
@@ -172,23 +187,60 @@ export function GuideTrail() {
     label.style.width = `${widths[hint.word]}px`;
   }, [hint]);
 
+  const showCard = () => {
+    const point = flight.current?.where();
+    const page = star.current?.closest("main");
+    if (!point || !page) return;
+    const width = Math.min(480, page.clientWidth - 20);
+    setPlace({ left: Math.max(10, Math.min(point.x - 22, page.clientWidth - width - 10)), top: point.y + 26, section: flight.current?.section() });
+  };
+  useHost({
+    // The projects open their own card. Without a name: wherever the star is.
+    has: (name) => name === "" || (places[name] !== undefined && star.current?.closest("main")?.querySelector(`[data-stop="${name}"]`) !== null),
+    open: (name, signal) => new Promise<void>((resolve) => {
+      arriving.current = () => {
+        arriving.current = undefined;
+        isKeptAside.current = name === "contact" && talk.asks.at(-1)?.choice === "left";
+        if (isKeptAside.current) {
+          flight.current?.hold(false);
+          star.current?.focus({ preventScroll: true });
+        } else {
+          talk.onMinimize(false);
+          showCard();
+        }
+        resolve();
+      };
+      signal.addEventListener("abort", () => {
+        if (!arriving.current) return;
+        arriving.current = undefined;
+        flight.current?.hold(false);
+        resolve();
+      });
+      if (flight.current?.reach(name)) return;
+      arriving.current = undefined;
+      resolve();
+    }),
+  });
   const open = () => {
     rememberHint();
     clearTimeout(hinting.current);
     setHint(noHint);
     // The questions of this section first; the conversation can be taken up again from there.
-    talk.onMinimize(true);
-    const point = flight.current?.where();
-    const page = star.current?.closest("main");
-    if (!point || !page) return;
-    const width = Math.min(480, page.clientWidth - 20);
-    setPlace(isOpen ? undefined : { left: Math.max(10, Math.min(point.x - 22, page.clientWidth - width - 10)), top: point.y + 26, section: flight.current?.section() });
+    talk.onMinimize(!(isKeptAside.current && flight.current?.section() === "contact"));
+    isKeptAside.current = false;
+    if (isOpen) setPlace(undefined);
+    else showCard();
   };
   const close = () => {
+    dropOffer();
     setPlace(undefined);
     star.current?.focus({ preventScroll: true });
   };
-  useDismiss(isOpen, [card, star], (isByKey) => (isByKey ? close() : setPlace(undefined)));
+  useDismiss(isOpen, [card, star], (isByKey) => {
+    if (isByKey) return close();
+    dropOffer();
+    setPlace(undefined);
+  });
   return (
     <>
       <svg ref={sky} className="guide-sky" aria-hidden="true" />
@@ -200,7 +252,7 @@ export function GuideTrail() {
         </span>
       </button>
       {place && <div ref={card} className="guide-card" style={{ left: place.left, top: place.top }}>
-        <GuidePanel id="star" name="Arthur EFFA" guide={ownerGuide} place={place.section} isOpen about={l === "fr" ? "Posez une question sur Arthur" : "Ask a question about Arthur"} onLeave={close} {...talk} />
+        <GuidePanel id="star" name="Arthur EFFA" guide={ownerGuide} subject={owner} at={place.section} place={place.section} isOpen about={l === "fr" ? "Posez une question sur Arthur" : "Ask a question about Arthur"} onLeave={close} onDepart={() => setPlace(undefined)} {...talk} />
       </div>}
       <ScriptOnce>{`(${enterFromName.toString()})()`}</ScriptOnce>
     </>

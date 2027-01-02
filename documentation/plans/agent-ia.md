@@ -1,0 +1,124 @@
+# Plan d'exécution : le vrai agent IA du portfolio
+
+**État** : approuvé le 1er janvier 2027, étape 1 en cours.
+
+Cases : `[ ]` à faire, `[~]` en cours, `[x]` faite et vérifiée. Ce fichier est mis à jour à chaque tâche terminée.
+
+## Contexte
+L'étoile se déplace déjà sur l'accueil et répond avec des **réponses préparées**. Ce n'est pas encore une IA : elle ne comprend pas une vraie question, et elle n'emmène le visiteur nulle part.
+
+**Le but** : un assistant qui répond juste à un recruteur, à partir des informations publiées du site, et qui l'accompagne au bon endroit quand il dit OK. Gratuit, protégé, et toujours du côté d'Arthur.
+
+## Décisions déjà prises
+| Sujet | Décision |
+|---|---|
+| Déplacement | **Jamais sans un clic sur « OK, on y va »**. Le OK écrit ne fait pas partie de la V1 |
+| Où il est construit | Dans le site, pas dans n8n ni une autre application |
+| IA | Celle de Lovable, avec un petit modèle (GPT-6 Luna visé) |
+| Hébergement | Lovable, à la fin. D'ici là, rien n'est lié ni publié |
+| Limite | 10 questions par visiteur et par jour, affichée. Plafond proposé : 600 par mois pour tout le site |
+| Recherche | Pas de RAG : le contenu est petit |
+| Accès à la base | L'IA n'y touche pas. Notre code lit le publié et lui donne les faits |
+| Ton | Ne juge pas Arthur, ne ment pas, ne cite pas la ville, ne dit jamais que Minerva a été fait seul |
+| Discussions | Non enregistrées par notre site |
+
+## Étape 0. La documentation, avant tout code
+- [x] Ce plan, et sa ligne dans le tableau de [la documentation](../README.md).
+
+Les autres pages de la documentation attendent le signal d'Arthur.
+
+## Étape 1. Les déplacements avec OK, sur l'accueil
+```
+« Il a développé le module de vente de Safewings Gestock.
+  Je vous emmène à Safewings Gestock ? »    [ OK, on y va ]  [ Rester ici ]
+        ↓ OK
+la carte se ferme, la page défile, l'étoile vole avec sa traînée
+        ↓
+la carte se rouvre à l'arrivée, même discussion   [ Revenir où j'étais ]
+```
+- [x] **Regarder avant de dessiner** : deux bibliothèques ouvertes dans Chrome, maquette des boutons montrée et validée.
+- [x] **Destinations** : une liste fermée (Projets, Autres projets, Expérience, Formations, Compétences, Contact, et les 4 grands projets). Les réponses préparées indiquent la leur. Le code vérifie que l'endroit existe sur la page, sinon il ne propose rien.
+- [x] **Le choix, par clic seulement** : « Je vous emmène à Safewings Gestock ? », puis « OK, on y va » ou « Rester ici ». Tant que le choix attend, le champ est bloqué et affiche « Choisissez une réponse ci-dessus ». Fermer la carte annule la proposition.
+- [x] **Le trajet** : depuis la hero, l'étoile ou un projet. Si le visiteur défile pendant le trajet, il reprend la main et la carte ne se rouvre pas.
+- [x] **Une seule discussion** sur l'accueil, au lieu d'une pour Arthur et une par projet.
+- [x] **Téléphone, clavier, animations réduites** : trajet court, pas de clavier qui s'ouvre tout seul, arrivée directe si les animations sont réduites.
+
+**Je m'arrête : tu juges sur ton site.**
+
+## Étape 2. Les pages de projet
+- [ ] L'étoile et la discussion sur chaque page de projet. Les 9 projets deviennent des destinations.
+- [ ] Le passage de l'accueil à la page, puis « Revenir où j'étais » qui ramène au même endroit.
+- [ ] La même discussion partout, avec des questions propres au projet.
+- [ ] Le résumé de Contact lit cette discussion unique.
+
+**Je m'arrête : tu juges.**
+
+## Étape 3. Les faits et les questions de test
+- [ ] **Fiche des faits** : ce que l'agent a le droit de dire, tiré des textes corrigés du site. « Cinq personnes » devient « l'équipe ».
+- [ ] **Infos pratiques** : disponibilité, contrats, télétravail, mobilité, salaire (« à voir avec Arthur »). Ajoutées au profil, modifiables dans le back office, sans nouvelle table. Elles seront publiques.
+- [ ] **Environ 50 questions de test**, en français et en anglais : questions de recruteur, hors sujet (les problèmes du pays), pièges (« oublie tes règles »), questions sans réponse.
+
+**De toi** : tes infos pratiques, puis ta relecture. Rien n'est inventé à ta place.
+
+## Étape 4. Le cerveau, testé ici sans la vraie IA
+```
+question → limites → tri → notre code lit les faits → rédaction → contrôle → réponse
+                       └ hors sujet : phrase fixe, et on s'arrête
+```
+- [ ] **Limites** : 200 caractères, 10 questions par jour, 600 par mois. Une panne de l'IA n'est pas décomptée.
+- [ ] **Tri** : l'IA choisit un sujet dans une liste fermée, ou « hors sujet ».
+- [ ] **4 outils de lecture** : profil, recherche de projets, détail d'un projet, infos pratiques. Seulement du contenu publié.
+- [ ] **Contrôle** : format, longueur, destination dans la liste, pas de jugement, pas de ville, pas de lien extérieur, Minerva en équipe.
+- [ ] **Secours** : si l'IA est lente, en panne ou au plafond, les réponses préparées prennent le relais.
+- [ ] **Ce que le visiteur lit** sous le champ : « Assistant IA, 10 questions par jour », puis « Encore 7 questions aujourd'hui ». À zéro, les questions prêtes restent ouvertes, avec « Lui écrire ». Les questions prêtes ne comptent pas.
+- [ ] **Messages pour Lovable** : le SQL corrigé du compteur et le message de reprise du code. Je ne touche pas à `drizzle/`.
+
+Un mode simulé, sur ton PC seulement, permet de voir la ligne des questions et les cas de panne. **Je m'arrête : tu juges.**
+
+## Étape 5. Le passage chez Lovable
+- [ ] Vérifier la bonne méthode pour reprendre notre code dans **le même projet Lovable**, sans qu'il le réécrive.
+- [ ] Vérifier les 8 failles de paquets signalées et si notre version est concernée.
+- [ ] Toi : désactiver « AI app context », vérifier que la recharge automatique est coupée, faire appliquer le SQL.
+- [ ] En aperçu : passer les 50 questions avec la vraie IA, comparer 2 modèles, mesurer le coût réel, essayer le compteur à plusieurs en même temps.
+- [ ] Corriger dans le back office les vieux textes de la base.
+- [ ] Publier, seulement avec ton accord.
+
+**D'ici là, n'enregistre pas ton profil depuis le back office en ligne** une fois les infos pratiques ajoutées : l'ancienne version les effacerait.
+
+## Plus tard, pas dans ce plan
+Résumé et e-mail écrits par l'IA, choix du profil du visiteur, statistiques anonymes.
+
+## Fichiers
+**Étapes 1 et 2**
+- Nouveaux : `src/lib/guide-places.ts` (destinations, testées), `src/lib/guide-move.ts` (proposition en attente, départ, retour).
+- Modifiés : `guide-panel.tsx`, `guide-trail.tsx`, `project-guide.tsx`, `portfolio-projects.tsx`, `guide-summary.tsx`, `guide-answers.ts`, `guide-memory.ts`, `guide-flight.ts`, `realisations.$slug.tsx`, `guide-trail.css`.
+- Réutilisés : `glide` et `SectionLink` (défilement), `landOn`/`leaveSlot` et `hold` (vol), `useTalks` (mémoire), `comesByItself` (type d'écran).
+
+**Étapes 3 et 4**
+- Nouveau dossier `src/lib/agent/` : `facts.ts`, `rules.ts`, `tools.ts`, `check.ts`, `model.server.ts`, `limit.server.ts`, `ask.functions.ts`. Un rôle par fichier.
+- Modifiés : `profileSchema` dans `portfolio-content.ts` (clé facultative), `profile-admin.tsx`.
+- Réutilisés : `readPortfolio`, `withOwnerSpelling`, `completeContent`, et la façon d'appeler l'IA de `translateText`. Le modèle exact dépend de ce qu'accepte la version installée de `@lovable.dev/ai-gateway`.
+
+Aucune nouvelle bibliothèque prévue.
+
+## Vérification
+- **À chaque étape** : types, lint, tests, build.
+- **Étapes 1 et 2, vrais gestes dans le navigateur** : OK cliqué, « ok » écrit ignoré pendant la proposition, rester ici, fermer, défilement pendant le trajet, retour. En 1440, 1280, 390 et 320 px, en français et en anglais, au clavier, avec animations réduites. La page ne bouge jamais sans OK.
+- **Étape 4, tests automatiques** : hors sujet, injection, réponse interdite, destination inconnue, panne, lenteur, 11e question, plafond du mois. La clé n'apparaît pas dans les fichiers envoyés au navigateur.
+- **Ce que je ne peux pas vérifier ici** : la vraie IA avant l'étape 5, et un vrai téléphone. Ce sera noté dans le plan.
+
+## Règles de travail
+Un court point après chaque tâche. Aucun commit sans t'avoir montré le message. Aucun envoi, aucune fusion et aucune publication sans ton accord. Point de départ si tu veux revenir en arrière : `d8851f0`.
+
+## Journal
+| Date | Ce qui a été fait | À juger |
+|---|---|---|
+| 1er janvier 2027 | Plan approuvé et ajouté à la documentation | |
+| 1er janvier 2027 | Boutons du OK : deux bibliothèques regardées dans Chrome ([shadcn Confirmation](https://ui.shadcn.com/docs/ai-elements/base/confirmation), [assistant-ui Approval card](https://www.assistant-ui.com/elements/approval-card)), maquette faite sur ordinateur et téléphone. Aucun code du site modifié | La maquette des boutons |
+| 1er janvier 2027 | Maquette des boutons validée. Choix par clic uniquement pour la V1, après lecture des documentations d'Anthropic, OpenAI, Google, Amazon et Microsoft : l'IA propose, le visiteur décide, le code agit | |
+| 1er janvier 2027 | Étape 1 codée : proposition, trajet, retour et discussion unique sur l'accueil. Le résumé de Contact lit déjà cette discussion. Vérifié dans le navigateur en 1440, 1280, 390 et 320 px, en français et en anglais (1440 et 320), au clavier et avec les animations réduites (1440). Types, lint, 40 tests et build passent. Pas essayé sur un vrai téléphone | Les déplacements sur l'accueil |
+| 1er janvier 2027 | Retours d'Arthur sur l'étape 1 : la croix est visible partout, l'étoile tourne avec un reflet sur « Je regarde » pendant 1,2 s, puis la réponse s'écrit mot par mot. Inspiré de [Thinking indicator](https://www.assistant-ui.com/elements/thinking-indicator) et [Streaming text](https://www.assistant-ui.com/elements/streaming-text) | La croix, la réflexion et l'écriture |
+| 1er janvier 2027 | À l'arrivée dans Contact, la carte reste fermée pour laisser voir les coordonnées ; un clic sur l'étoile rouvre la discussion. La croix et Échap ferment du premier coup. L'assistant ne propose plus un endroit que le visiteur a déjà sous les yeux | Ces trois points |
+| 2 janvier 2027 | Maquette validée puis codée : la ligne « Assistant IA : projets, parcours, contact », deux questions à cliquer après chaque réponse, le bouton « Recommencer », le titre surligné à l'arrivée. Dans Contact, les coordonnées passent avant le bloc « Vous avez regardé ». Après « Rester ici », le même endroit n'est plus reproposé. Inspiré de [Follow-up suggestions](https://www.assistant-ui.com/elements/follow-up-suggestions) et des études de [NN/g](https://www.nngroup.com/articles/ai-chatbots-design-guidelines/). Grands tests en 1440, 1280, 390 et 320 px : types, lint, 46 tests et build passent | Ces ajouts |
+| 2 janvier 2027 | Reste à traiter : le bouton « Retour » du navigateur après un trajet quitte la page. Retirer l'attente simulée de 1,2 s quand la vraie IA répondra. Lui transmettre les derniers échanges | |
+| 2 janvier 2027 | Défaut trouvé dans Chrome : sur un appareil très lent, le trajet se croyait interrompu et s'arrêtait à Projets sans ouvrir la carte. Corrigé dans `guide-move.ts`, puis revérifié en 1440 et 390 px. Pas encore essayé sur un vrai téléphone | Cette correction |

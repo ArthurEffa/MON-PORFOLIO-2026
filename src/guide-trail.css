@@ -40,6 +40,16 @@
 /* One star only: a field shows its own when the traveller is in it. */
 .site :is(.guided[data-guide="live"], .hero-guide) .guide-field > span:not([data-here]) { visibility: hidden; }
 
+/* Where a trip ends: a stroke of highlighter goes through the title, then fades. */
+.site [data-stop][data-arrived] {
+  position: relative; isolation: isolate; width: fit-content;
+  &::before { content: ""; position: absolute; z-index: -1; top: 58%; right: 0; left: 0; height: 34%; background: var(--highlight-soft); animation: guide-mark 2.6s var(--ease-soft) both; }
+}
+.site .closing [data-stop][data-arrived]::before { background: rgb(140 196 255 / 0.3); }
+@keyframes guide-mark { from { clip-path: inset(0 100% 0 0); } 24%, 60% { clip-path: inset(0); opacity: 1; } to { clip-path: inset(0); opacity: 0; } }
+@keyframes guide-mark-still { 15%, 60% { opacity: 1; } from, to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .site [data-stop][data-arrived]::before { animation-name: guide-mark-still !important; } }
+
 /* The conversation beside the star */
 .site .guide-card {
   position: absolute; z-index: 7; width: min(480px, 100% - 20px); animation: appear 0.2s ease;
@@ -51,7 +61,7 @@
 
 /* The field of the opening. Its place is kept: the conversation grows upwards over the text. */
 .site .hero-guide {
-  position: relative; max-width: 560px; height: 80px; margin-top: 28px; animation: appear 0.7s var(--ease-soft) 0.3s backwards;
+  position: relative; max-width: 560px; height: 104px; margin-top: 28px; animation: appear 0.7s var(--ease-soft) 0.3s backwards;
   & .guide-band.guide-band { top: auto; right: 0; bottom: 0; left: 0; padding: 0; }
   & .guide-band[data-talking="false"] { background: none; box-shadow: none; & .guide-close { display: none; } }
   & .guide-band[data-talking="true"] { right: -8px; bottom: -8px; left: -8px; padding: 8px; }

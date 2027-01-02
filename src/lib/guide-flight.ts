@@ -314,6 +314,16 @@ export function startGuide({ page, star, sky, onMove, onRest }: { page: HTMLElem
   return {
     // Nothing moves while the visitor is talking to it.
     hold: (value: boolean) => { const wasHeld = isHeld; isHeld = value; if (wasHeld && !value) scroll(); },
+    // At the end of a trip: goes and waits at this stop, or at the one in view. False when there is nowhere to wait.
+    reach: (name: string) => {
+      clearTimeout(waiting);
+      const index = name ? stops.findIndex(({ element }) => element.dataset["stop"] === name) : (wanted() ?? -1);
+      if (index < 0 || stops[index]?.slot) return false;
+      isHeld = true;
+      if (index !== current || isParked || isEntering) goTo(index);
+      else if (!flight) settle();
+      return true;
+    },
     where: () => point,
     // The section it is waiting in, or none when it is left on a project.
     section: () => (isParked || current === undefined ? undefined : stops[current]?.element.dataset["stop"]),

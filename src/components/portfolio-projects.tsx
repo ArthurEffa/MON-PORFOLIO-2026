@@ -2,11 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { ToComplete } from "@/components/portfolio-media";
 import { useLang } from "@/components/portfolio-hooks";
-import type { Live } from "@/components/guide-panel";
+import { thinkingTime, type Live } from "@/components/guide-panel";
 import { ProjectGuide } from "@/components/project-guide";
 import { guides } from "@/lib/guide-answers";
 import { comesByItself } from "@/lib/guide-flight";
-import { rememberAsk, useTalks, type Ask } from "@/lib/guide-memory";
+import { dropOffer, rememberAsk, useAsks, type Ask } from "@/lib/guide-memory";
+import { focusPanel, isTravelling, useHost } from "@/lib/guide-move";
 import { projectCover, type Project } from "@/lib/portfolio";
 import { projectTechnologies } from "@/lib/technologies";
 
@@ -27,8 +28,8 @@ function ProjectMedia({ project }: { project: Project }) {
   );
 }
 
-// Time to stay on a project before the guide comes, to leave it before it goes, and for it to find an answer.
-export const wait = { come: 200, leave: 150, think: 550 };
+// Time to stay on a project before the guide comes, and to leave it before it goes.
+const wait = { come: 200, leave: 150 };
 
 // The capture, the name, one line and the logos. The link covers all of it; everything else is on the project page.
 // One guide for all the projects.
@@ -36,31 +37,64 @@ export function FeaturedProjects({ items }: { items: Project[] }) {
   const l = useLang();
   const moving = useRef<ReturnType<typeof setTimeout>>(undefined);
   const thinking = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const talks = useTalks();
+  const folding = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const asks = useAsks();
+  // The project the visitor was brought to: the mouse is elsewhere, and only counts once it moves.
+  const arrived = useRef<{ id: string; hasMoved: boolean }>(undefined);
   const [open, setOpen] = useState<string>();
-  const [minimized, setMinimized] = useState<readonly string[]>([]);
+  // Where the conversation is unfolded; the other projects show their questions.
+  const [talking, setTalking] = useState<string>();
   const [live, setLive] = useState<{ id: string; state: Live }>();
 
-  useEffect(() => () => { clearTimeout(moving.current); clearTimeout(thinking.current); }, []);
+  useEffect(() => () => { clearTimeout(moving.current); clearTimeout(folding.current); clearTimeout(thinking.current); }, []);
 
+  // Closed with its cross, which gives the focus back to the project: that must not bring it again.
+  const isClosing = useRef(false);
+  const putAway = (id: string) => {
+    isClosing.current = true;
+    requestAnimationFrame(() => { isClosing.current = false; });
+    show(undefined);
+    // Once faded: the conversation must not fold up in view. It waits behind "Resume".
+    folding.current = setTimeout(() => minimize(id, true), 200);
+  };
   const show = (id: string | undefined) => {
     clearTimeout(moving.current);
+    clearTimeout(folding.current);
     if (id === open) return;
+    arrived.current = undefined;
     // An answer is written word by word once, not each time the guide comes back.
     if (live?.state === "fresh") setLive(undefined);
     setOpen(id);
   };
   const minimize = (id: string, isMinimized: boolean) => {
     if (live?.state === "fresh") setLive(undefined);
-    setMinimized(isMinimized ? [...minimized, id] : minimized.filter((other) => other !== id));
+    if (isMinimized) dropOffer();
+    setTalking(isMinimized ? undefined : id);
   };
   const ask = (id: string, question: Ask) => {
     clearTimeout(thinking.current);
-    rememberAsk(id, question);
-    setMinimized(minimized.filter((other) => other !== id));
+    rememberAsk(question);
+    setTalking(id);
     setLive({ id, state: "thinking" });
-    thinking.current = setTimeout(() => setLive({ id, state: "fresh" }), wait.think);
+    thinking.current = setTimeout(() => setLive({ id, state: "fresh" }), thinkingTime);
   };
+  useHost({
+    has: (place) => items.some(({ id }) => id === place && guides[id]),
+    open: (id) => {
+      show(id);
+      setTalking(id);
+      const mark = { id, hasMoved: false };
+      arrived.current = mark;
+      // The browser also says "move" when the page has scrolled under a still mouse.
+      const move = ({ movementX, movementY }: PointerEvent) => {
+        if (movementX === 0 && movementY === 0) return;
+        mark.hasMoved = true;
+        window.removeEventListener("pointermove", move);
+      };
+      window.addEventListener("pointermove", move);
+      focusPanel(id);
+    },
+  });
   // Under a button, a touch anywhere else sends the guide away.
   useEffect(() => {
     if (!open) return;
@@ -72,19 +106,19 @@ export function FeaturedProjects({ items }: { items: Project[] }) {
   }, [open]);
 
   const enter = (id: string) => {
-    if (!comesByItself()) return;
+    if (!comesByItself() || isTravelling() || (arrived.current && !arrived.current.hasMoved)) return;
     clearTimeout(moving.current);
     moving.current = setTimeout(() => show(id), wait.come);
   };
   // A question already begun keeps the guide there, wherever the mouse goes.
-  const leave = (event: MouseEvent<HTMLElement>) => {
-    if (!comesByItself()) return;
+  const leave = (event: MouseEvent<HTMLElement>, id: string) => {
+    if (!comesByItself() || (arrived.current && arrived.current.id !== id)) return;
     clearTimeout(moving.current);
     const isTyping = document.activeElement instanceof HTMLInputElement && document.activeElement.value !== "" && event.currentTarget.contains(document.activeElement);
     if (!isTyping) moving.current = setTimeout(() => show(undefined), wait.leave);
   };
   const focus = (event: FocusEvent<HTMLElement>, id: string) => {
-    if (comesByItself() && event.target.matches(":focus-visible")) show(id);
+    if (!isClosing.current && comesByItself() && event.target.matches(":focus-visible")) show(id);
   };
   // Only the project that has the guide sends it away: a click on another one also takes the focus from this one.
   const blur = (event: FocusEvent<HTMLElement>, id: string) => {
@@ -92,10 +126,9 @@ export function FeaturedProjects({ items }: { items: Project[] }) {
   };
   const press = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key !== "Escape" || !open) return;
-    if (talks.some(({ id }) => id === open) && !minimized.includes(open)) return minimize(open, true);
     const card = event.currentTarget;
     if (document.activeElement?.closest(".guide-band")) card.querySelector<HTMLElement>(".guide-open")?.focus();
-    show(undefined);
+    putAway(open);
   };
 
   return (
@@ -105,9 +138,9 @@ export function FeaturedProjects({ items }: { items: Project[] }) {
           const { id, name } = project;
           const guide = guides[id];
           return (
-            <li key={id} data-project={id} data-reveal="capture" {...(guide && { onMouseEnter: () => enter(id), onMouseLeave: leave, onFocus: (event: FocusEvent<HTMLElement>) => focus(event, id), onBlur: (event: FocusEvent<HTMLElement>) => blur(event, id), onKeyDown: press })}>
+            <li key={id} data-project={id} data-reveal="capture" {...(guide && { onMouseEnter: () => enter(id), onMouseLeave: (event: MouseEvent<HTMLElement>) => leave(event, id), onFocus: (event: FocusEvent<HTMLElement>) => focus(event, id), onBlur: (event: FocusEvent<HTMLElement>) => blur(event, id), onKeyDown: press })}>
               {guide
-                ? <ProjectGuide id={id} name={name} guide={guide} isOpen={open === id} asks={talks.find((talk) => talk.id === id)?.asks ?? []} isMinimized={minimized.includes(id)} live={live?.id === id ? live.state : undefined} onToggle={() => show(open === id ? undefined : id)}
+                ? <ProjectGuide id={id} name={name} guide={guide} isOpen={open === id} asks={asks} isMinimized={talking !== id} live={live?.id === id ? live.state : undefined} onToggle={() => (open === id ? putAway(id) : show(id))} onDepart={() => { show(undefined); setTalking(undefined); }}
                     onAsk={(question) => ask(id, question)} onMinimize={(isMinimized) => minimize(id, isMinimized)}>
                     <ProjectMedia project={project} />
                   </ProjectGuide>
