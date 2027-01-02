@@ -190,6 +190,13 @@ describe("Portfolio content rules", () => {
     expect(JSON.stringify([minervaWith({}), guides["minerva-hq"]])).not.toMatch(/crée (les )?factures|creates invoices/);
     expect(minervaWith({ problem: { fr: "Mon texte", en: "My text" } })?.problem?.fr).toBe("Mon texte");
   });
+  it("replaces the old website screenshot of Droo with the screens of the app", () => {
+    const droo = project("droo-vtc");
+    const older: object = { photos: undefined, photo: { url: "/a/droo-mobility.webp", width: 1, height: 1, alt: { fr: "-", en: "-" }, caption: { fr: "-", en: "-" } } };
+    const stored = completeContent({ ...content, projects: droo ? [{ ...droo, ...older }] : [] }).projects[0];
+    expect(stored?.photos?.map(({ caption }) => caption.fr)).toEqual(["L’espace client", "L’espace chauffeur", "L’espace propriétaire"]);
+    expect(stored?.photo?.url).toContain("droo-carte");
+  });
   it("adds the Kribi training only until the trainings are stored", () => {
     expect(trainingIds(defaultSettings)).toContain(kribiTraining.id);
     expect(trainingIds({ ...defaultSettings, trainingStored: true })).not.toContain(kribiTraining.id);

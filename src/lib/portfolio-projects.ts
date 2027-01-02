@@ -1,5 +1,5 @@
 import type { Project } from "./portfolio-content";
-import { kribiPhoto, minervaScreens, drooScreen, safewingsScreen, sentinelleScreen } from "./portfolio-career";
+import { kribiPhoto, minervaScreens, drooScreen, drooScreens, safewingsScreen, sentinelleScreen } from "./portfolio-career";
 
 // Projects in display order: the four featured ones first, then the others.
 export const projects: Project[] = [
@@ -241,7 +241,8 @@ export const projects: Project[] = [
     "en": "Ride-hailing mobile app: design and leadership of a five-person team.",
     "fr": "Application mobile de VTC : conception et pilotage d’une équipe de cinq personnes."
   },
-  "photo": drooScreen
+  "photo": drooScreen,
+  "photos": drooScreens
 },
 {
   "id": "sentinelle-uptime",

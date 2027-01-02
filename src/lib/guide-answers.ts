@@ -68,7 +68,7 @@ export const guides: Partial<Record<string, Guide>> = {
   },
   "droo-vtc": {
     topics: [
-      { question: purpose, spot: { x: 3, y: 47, w: 79, h: 33 }, answer: c("Droo Mobility sert à réserver un véhicule avec chauffeur depuis son téléphone, à l’heure ou pour un trajet précis.", "Droo Mobility is for booking a car with a driver from a phone, by the hour or for a set trip.") },
+      { question: purpose, spot: { x: 39.5, y: 16, w: 21, h: 20 }, answer: c("Droo Mobility sert à réserver un véhicule avec chauffeur depuis son téléphone, à l’heure ou pour un trajet précis.", "Droo Mobility is for booking a car with a driver from a phone, by the hour or for a set trip.") },
       { question: role, isDetailed: true, answer: c("Arthur a rédigé le cahier des charges, conçu les maquettes et coordonné l’équipe, dont deux stagiaires qu’il a encadrés.", "Arthur wrote the specifications, designed the mock-ups and coordinated the team, including two interns he supervised.") },
       { question: ai, answer: c("Un agent IA est prévu dans la version 2, pour le support, la réservation et la recherche de véhicules.", "An AI agent is planned for version 2, for support, booking and vehicle search.") },
       { question: technical, isDetailed: true, answer: c("L’application est en Flutter. Les données sont dans Supabase et PostgreSQL.", "The app is built with Flutter. The data is in Supabase and PostgreSQL.") },

@@ -10,7 +10,6 @@ import garouaSession from "@/assets/garoua-2026-session.jpg.asset.json";
 import garouaAtelier from "@/assets/garoua-2026-atelier.jpg.asset.json";
 import kribiAccompagnement from "@/assets/kribi-2024-accompagnement.jpg.asset.json";
 import soutenance from "@/assets/soutenance-2026.jpg.asset.json";
-import droo from "@/assets/droo-mobility.webp.asset.json";
 import safewings from "@/assets/safewings-gestock.webp.asset.json";
 import sentinelle from "@/assets/sentinelle-uptime.webp.asset.json";
 
@@ -135,11 +134,30 @@ export const minervaScreens: [PhotoItem, ...PhotoItem[]] = [
     caption: c("Une relance préparée par l’IA, à vérifier avant l’envoi", "A reminder prepared by the AI, to check before sending"),
   },
 ];
+// The client's screens in the proportions of the home card, so the phones are not cut.
 export const drooScreen: PhotoItem = {
-  url: droo.url, width: 1883, height: 906,
-  alt: c("Page d’accueil de Droo Mobility", "Droo Mobility homepage"),
-  caption: c("Droo Mobility · Site de présentation", "Droo Mobility · Presentation website"),
+  url: "/images/projets/droo-carte.webp", width: 2220, height: 1200,
+  alt: c("Droo Mobility : fiche d’un véhicule, devis et suivi du chauffeur sur la carte", "Droo Mobility: vehicle details, quote and driver tracking on the map"),
+  caption: c("L’espace client", "The client area"),
 };
+// Three screens of the app per image, with example data. They fill the project page.
+export const drooScreens: PhotoItem[] = [
+  {
+    url: "/images/projets/droo-client.webp", width: 2880, height: 1800,
+    alt: c("Droo Mobility, espace client : fiche d’un véhicule, devis et suivi du chauffeur sur la carte", "Droo Mobility, client area: vehicle details, quote and driver tracking on the map"),
+    caption: c("L’espace client", "The client area"),
+  },
+  {
+    url: "/images/projets/droo-chauffeur.webp", width: 2880, height: 1800,
+    alt: c("Droo Mobility, espace chauffeur : nouvelle course, guidage et recharge du solde", "Droo Mobility, driver area: new ride, navigation and balance top-up"),
+    caption: c("L’espace chauffeur", "The driver area"),
+  },
+  {
+    url: "/images/projets/droo-proprietaire.webp", width: 2880, height: 1800,
+    alt: c("Droo Mobility, espace propriétaire : photo du véhicule, relevé avant la remise et revenus", "Droo Mobility, owner area: vehicle photo, condition report before handover and income"),
+    caption: c("L’espace propriétaire", "The owner area"),
+  },
+];
 export const safewingsScreen: PhotoItem = {
   url: safewings.url, width: 1882, height: 918,
   alt: c("Page de connexion de Safewings Gestock", "Safewings Gestock sign-in page"),

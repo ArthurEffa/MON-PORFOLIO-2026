@@ -1,6 +1,6 @@
 import { c, type Copy } from "./copy";
 import { isFeatured } from "./portfolio";
-import { bcsJob, bcsTeam, currentJob, garoua, kribiPhoto, minervaScreens } from "./portfolio-career";
+import { bcsJob, bcsTeam, currentJob, drooScreen, drooScreens, garoua, kribiPhoto, minervaScreens } from "./portfolio-career";
 import { defaultProfile, defaultSettings } from "./portfolio-defaults";
 import type { PortfolioContent, ProfileContent, Project, TimelineItem, TrainingItem } from "./portfolio-content";
 
@@ -65,6 +65,8 @@ const firstParts = (text: Copy) => c(firstPart(text.fr), firstPart(text.en));
 
 // Minerva's first screenshot gives way to the new ones. Photos added in the back office are kept.
 const hasOldScreen = ({ id, photo, photos }: Project) => id === "minerva-hq" && !photos && (!photo || photo.url.endsWith("/minerva-hq.webp"));
+// The screenshot of Droo's website gives way to the screens of the app.
+const hasOldWebsite = ({ id, photo, photos }: Project) => id === "droo-vtc" && !photos && (!photo || photo.url.endsWith("/droo-mobility.webp"));
 
 const completeProject = (project: Project): Project => ({
   ...project,
@@ -83,6 +85,7 @@ const completeProject = (project: Project): Project => ({
   home: isFeatured(project),
   noImage: project.noImage ?? withoutImage.has(project.id),
   ...(hasOldScreen(project) && { photo: minervaScreens[0], photos: minervaScreens }),
+  ...(hasOldWebsite(project) && { photo: drooScreen, photos: drooScreens }),
 });
 
 const completeJob = (job: TimelineItem): TimelineItem => ({ ...job, desc: current(job.desc), shownRole: job.shownRole ?? firstParts(job.role) });
