@@ -109,9 +109,9 @@ Demande d'Arthur, le 2 janvier 2027. Détails : [Tokens et consigne](../09-token
 - [ ] Toi : connecter le projet Lovable à GitHub. Puis mettre notre code dans une branche à part.
 - [x] Vérifier les 8 failles de paquets signalées : elles viennent de `bun.lock`, notre version est déjà corrigée. À mettre à jour par Lovable.
 - [ ] Toi : désactiver « AI app context », vérifier que la recharge automatique est coupée, faire appliquer le SQL.
-- [ ] En aperçu : passer les 62 questions avec la vraie IA, comparer 2 modèles, mesurer le coût réel, essayer le compteur à plusieurs en même temps.
+- [ ] En aperçu : passer les 63 questions avec la vraie IA, comparer 2 modèles, mesurer le coût réel, essayer le compteur à plusieurs en même temps.
 - [ ] Revoir l'attente de 1,2 s des réponses préparées. La devinette par mots-clés est déjà retirée. Sortir les réponses préparées du code vers le back office.
-- [ ] Corriger dans le back office les vieux textes de la base.
+- [ ] Corriger dans le back office les vieux textes de la base. Dont les formations : les 50 managers étaient à Garoua en 2026, avec les 300 jeunes. À BCS, une équipe, sans nombre.
 - [ ] Publier, seulement avec ton accord.
 
 **D'ici là, n'enregistre pas ton profil depuis le back office en ligne** une fois les infos pratiques ajoutées : l'ancienne version les effacerait.
@@ -173,3 +173,5 @@ Un court point après chaque tâche. Aucun commit sans t'avoir montré le messag
 | 2 janvier 2027 | Étape 4 ter codée. Répétition : 55 réponses acceptées sur 56. Deux défauts corrigés : « Université de Douala » refusée à tort, et du remplissage dans la liste des points forts | Les listes sur le site |
 | 2 janvier 2027 | Étape 5 commencée : méthode et alertes vérifiées. Rien n'est lié ni envoyé à Lovable | |
 | 2 janvier 2027 | Étape 6, partie contact codée avec des textes provisoires : suggestion dès la 3e question, proposition une seule fois quand il reste 3 questions, message qui reprend les questions sans réponse. Testé en 1440, 390 et 320 px | Le chemin sur le site, et les textes à écrire |
+| 2 janvier 2027 | Style d'Arthur ajouté à la consigne : ses règles, et ses réponses validées comme modèles. 62 questions, puis 25 après correction (chiffres, ordre des dates, jargon, texte du poste actuel). Le champ attend la fin de la réponse avant de proposer un choix | Les prochaines réponses à valider |
+| 2 janvier 2027 | Formations corrigées par Arthur : 300 jeunes et environ 50 managers à Garoua en 2026, une équipe sans nombre à BCS en 2025. Le chiffre de l’accueil reste « +300 », et le signe « environ égal » n’est plus utilisé : il est remplacé à la lecture de la base (`withOwnerSpelling`) et dans les réponses de l’IA (`check.ts`). Nos textes remplacent ceux de la base à l’affichage (`replaced`, dans `portfolio-complete.ts`) | « Son expérience en IA ? » et « Ses atouts ? » |

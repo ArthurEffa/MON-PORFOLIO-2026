@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Lang } from "../copy";
 import type { Sheet } from "./facts";
 import { listed, type Reply } from "./reply";
 
@@ -54,9 +55,9 @@ function problemOf(text: string, sheet: string, facts: readonly Sheet[], known: 
 }
 
 // "facts" in both languages: an answer in English may come from a page in French.
-export function checkAnswer(raw: string, facts: readonly Sheet[], asked: readonly string[]): Checked {
+export function checkAnswer(raw: string, facts: readonly Sheet[], asked: readonly string[], l: Lang = "fr"): Checked {
   let json: unknown;
-  try { json = JSON.parse(raw); } catch { return { problem: "it is not the expected form" }; }
+  try { json = JSON.parse(raw.replace(/≈\s*/g, l === "fr" ? "environ " : "about ")); } catch { return { problem: "it is not the expected form" }; }
   const parsed = writtenSchema.safeParse(json);
   if (!parsed.success) return { problem: "it is not the expected form" };
   const { kind, sheet, nextSheet } = parsed.data;

@@ -320,12 +320,14 @@ export type CollectionRow = {
   data: ContentJson;
 };
 
-// The owner writes the family name in capitals, uses no long dash, took part in Minerva within a team, speaks of
+// The owner writes the family name in capitals, uses no long dash and no "≈", took part in Minerva within a team, speaks of
 // his team without counting it and does not give a city; stored texts may still say otherwise. The names of the schools keep theirs.
 export function withOwnerSpelling<T>(content: T): T {
   const spelled: T = JSON.parse(JSON.stringify(content).replace(/\b(Arthur|Junior) Effa\b/g, "$1 EFFA").replace(/\s*—\s*/g, ", ")
     .replace("J’ai développé un agent qui crée factures", "J’ai participé à l’agent IA qui crée factures")
     .replace("I built an agent that creates invoices", "I contributed to the AI agent that creates invoices")
+    .replaceAll('"fr":"≈ 350"', '"fr":"+300"').replaceAll('"en":"≈ 350"', '"en":"300+"')
+    .replaceAll(/≈\s*(?=\d+ people)/g, "about ").replaceAll(/≈\s*/g, "environ ")
     .replaceAll(" de cinq personnes", "").replaceAll(/\bfive-person /g, "")
     .replaceAll(/,? (?:·|à|in) Douala\b/g, "").replaceAll(/\bDouala, (?=Camero)/g, ""));
   return spelled;

@@ -78,6 +78,7 @@ Une liste a un nom (50 caractères) et quelques mots (80). `check.ts` lit chaque
 Ajouté le 2 janvier 2027. Deux choses dans la consigne :
 
 - **Ses règles** (« How to write ») : phrases courtes, sujet, verbe, complément. Un fait par phrase, pas de remplissage, « Arthur EFFA » quand on le présente.
+- **La justesse**, ajoutée après les essais : le chiffre le plus fort d’abord, les dates de la plus récente à la plus ancienne, et un mot technique expliqué simplement, sauf si la question le demande.
 - **Ses réponses validées** (« MODELS »). Pour en ajouter une : mettre `isModel: true` sur la question, dans `guide-answers.ts`. Au clic, le visiteur lit ce texte mot pour mot. S’il écrit la même question, l’IA le reprend ou s’en approche.
 
 Un test vérifie que chaque modèle passe notre contrôle. Si un modèle et les faits se contredisent, l’IA suit les faits.

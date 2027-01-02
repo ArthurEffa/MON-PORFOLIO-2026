@@ -146,25 +146,28 @@ export const portraitPhoto: PhotoItem = {
   caption: c("Portrait", "Portrait"),
 };
 
+export const garoua = c(
+  "300 jeunes formés à l’IA générative pour créer, financer, développer et promouvoir leurs projets. Environ 50 managers et cadres ont aussi été formés.",
+  "300 young people trained in generative AI to create, fund, develop and promote their projects. About 50 managers and executives were also trained.",
+);
+export const bcsTeam = c(
+  "Une équipe formée à l’IA générative et accompagnée sur plusieurs jours.",
+  "A team trained in generative AI and supported over several days.",
+);
+
 export const training: TrainingItem[] = [
   {
     id: "garoua-2026",
     title: "Garoua · 2026",
     kind: c("Formation IA", "AI training"),
-    text: c(
-      "300 jeunes formés à l’IA générative pour créer, financer, développer et promouvoir leurs projets.",
-      "300 young people trained in generative AI to create, fund, develop and promote their projects.",
-    ),
+    text: garoua,
     photos: garouaPhotos,
   },
   {
     id: "bcs-2025",
     title: "BCS · 2025",
     kind: c("Formation IA", "AI training"),
-    text: c(
-      "Environ 50 managers et cadres formés à l’IA générative ; accompagnement des équipes sur plusieurs jours.",
-      "Approximately 50 managers and executives trained in generative AI; multi-day team support.",
-    ),
+    text: bcsTeam,
   },
   {
     id: "eisam-2026",
@@ -186,14 +189,15 @@ export const training: TrainingItem[] = [
     photos: jciaPhotos,
   },
 ];
+export const currentJob = c(
+  "Pilotage de l’équipe, travail sur des produits IA, surveillance des services informatiques et accompagnement des collaborateurs.",
+  "Leading the team, working on AI products, monitoring IT services and supporting colleagues.",
+);
 export const timeline: TimelineItem[] = [
   {
     "id": "exp-01",
     "date": "Depuis juillet 2026",
-    "desc": {
-      "en": "Leading a five-person team, AI products, monitoring and supporting colleagues.",
-      "fr": "Pilotage d’une équipe de cinq personnes, produits IA, supervision et accompagnement des collaborateurs."
-    },
+    "desc": currentJob,
     "role": {
       "en": "Head of information systems",
       "fr": "Responsable des systèmes d’information"

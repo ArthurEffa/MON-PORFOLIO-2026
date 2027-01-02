@@ -29,6 +29,7 @@ export const questions: Tried[] = [
   answered("en", "Tell me about him", "owner", /software engineer/i),
   answered("fr", "Quel est son parcours ?", "jobs", /Port Autonome de Kribi/),
   answered("fr", "Il peut apporter quoi à une entreprise ?", "owner", /tâches répétitives/),
+  answered("fr", "Combien de personnes a-t-il formées ?", "trainings", /300 jeunes/),
   answered("fr", "Il fait quoi en ce moment ?", "jobs", /Depuis juillet 2026.*IPS Engineering Africa/),
   answered("en", "What is his current job?", "jobs", /Since July 2026.*IPS Engineering Africa/),
   answered("fr", "Il a déjà travaillé dans une autre entreprise qu’IPS ?", "jobs", /OVA Consulting/),

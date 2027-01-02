@@ -41,7 +41,7 @@ export async function respond(asked: Asked, { read, model, counter, wait = patie
     // Refused once, it is told why and tries again. Refused twice, the visitor is told that there is no answer.
     let problem: string | undefined;
     for (let attempt = 0; attempt < 2; attempt++) {
-      const checked = checkAnswer(await Promise.race([model(promptFor(sheets, asked, problem), sheets, signal, spend), late]), facts, before);
+      const checked = checkAnswer(await Promise.race([model(promptFor(sheets, asked, problem), sheets, signal, spend), late]), facts, before, asked.l);
       if ("reply" in checked) return withTokens({ reply: checked.reply, left });
       problem = checked.problem;
     }

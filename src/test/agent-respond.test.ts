@@ -56,6 +56,8 @@ describe("what the visitor may read", () => {
   });
   it("takes out long dashes and markdown", () => {
     expect(check({ text: "**Arthur** a créé la base — et le module." })).toMatchObject({ reply: { text: "Arthur a créé la base, et le module." } });
+    expect(check({ text: "Il a formé ≈ 50 managers.", sheet: "trainings" })).toMatchObject({ reply: { text: "Il a formé environ 50 managers." } });
+    expect(checkAnswer(form({ text: "He trained ≈50 managers.", sheet: "trainings" }), facts, [], "en")).toMatchObject({ reply: { text: "He trained about 50 managers." } });
   });
   it("accepts a short list, and reads each of its lines", () => {
     const three = [{ name: "Safewings Gestock :", text: "un logiciel pour courtiers." }, { name: "Droo", text: "une application mobile" }, { name: "Minerva HQ", text: "en équipe, un agent IA" }];

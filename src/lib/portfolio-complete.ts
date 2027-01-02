@@ -1,6 +1,6 @@
 import { c, type Copy } from "./copy";
 import { isFeatured } from "./portfolio";
-import { kribiPhoto } from "./portfolio-career";
+import { bcsTeam, currentJob, garoua, kribiPhoto } from "./portfolio-career";
 import { defaultProfile, defaultSettings } from "./portfolio-defaults";
 import type { PortfolioContent, ProfileContent, Project, TimelineItem, TrainingItem } from "./portfolio-content";
 
@@ -12,9 +12,9 @@ const shortLines = new Map<string, Copy>([
   ["safewings-gestock", c("Logiciel pour courtiers en assurance", "Software for insurance brokers")],
   ["droo-vtc", c("Application mobile de VTC", "Ride-hailing mobile app")],
   ["sentinelle-uptime", c("Supervision de sites en temps réel", "Real-time website monitoring")],
-  ["garoua-2026", c("300 jeunes formés à l’IA générative", "300 young people trained in generative AI")],
+  ["garoua-2026", c("300 jeunes et environ 50 managers formés à l’IA générative", "300 young people and about 50 managers trained in generative AI")],
   ["enspy-jcia-2025", c("Panéliste aux Journées Camerounaises de l’IA", "Panellist at the Cameroon AI Days")],
-  ["bcs-2025", c("Environ 50 managers et cadres formés à l’IA générative", "About 50 managers and executives trained in generative AI")],
+  ["bcs-2025", c("Une équipe formée à l’IA générative", "A team trained in generative AI")],
   ["eisam-2026", c("Conférence sur l’IA et les mathématiques, 150 participants", "Talk on AI and mathematics, 150 attendees")],
 ]);
 
@@ -59,10 +59,11 @@ const completeProject = (project: Project): Project => ({
   noImage: project.noImage ?? withoutImage.has(project.id),
 });
 
-const completeJob = (job: TimelineItem): TimelineItem => ({ ...job, shownRole: job.shownRole ?? firstParts(job.role) });
+const completeJob = (job: TimelineItem): TimelineItem => ({ ...job, desc: current(job.desc), shownRole: job.shownRole ?? firstParts(job.role) });
 
 const completeTraining = (item: TrainingItem): TrainingItem => ({
   ...item,
+  text: current(item.text),
   short: item.short ?? shortLines.get(item.id) ?? item.text,
   ...(item.id === kribiTraining.id && !item.photos ? { photos: [kribiPhoto] } : {}),
 });
@@ -71,6 +72,9 @@ const completeTraining = (item: TrainingItem): TrainingItem => ({
 const replaced = new Map<string, Copy>([
   ["J’intègre l’IA dans les logiciels de gestion des entreprises.", defaultProfile.intro],
   ["Ingénieur logiciel : agents IA intégrés aux logiciels de gestion, applications métier et pilotage de projets IT.", defaultSettings.seoDescription],
+  ["Pilotage d’une équipe, produits IA, supervision et accompagnement des collaborateurs.", currentJob],
+  ["300 jeunes formés à l’IA générative pour créer, financer, développer et promouvoir leurs projets.", garoua],
+  ["Environ 50 managers et cadres formés à l’IA générative ; accompagnement des équipes sur plusieurs jours.", bcsTeam],
 ]);
 const current = (text: Copy) => replaced.get(text.fr) ?? text;
 

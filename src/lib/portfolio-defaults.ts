@@ -20,8 +20,8 @@ export const defaultProfile: ProfileContent = {
     "fr": "Je développe des applications métier avec des agents IA intégrés."
   },
   "proof": {
-    "en": "AI agents built into financial management and insurance SaaS · ≈ 350 people trained in generative AI.",
-    "fr": "Agents IA intégrés à des SaaS de gestion financière et d’assurance · ≈ 350 personnes formées à l’IA générative."
+    "en": "AI agents built into financial management and insurance SaaS · about 350 people trained in generative AI.",
+    "fr": "Agents IA intégrés à des SaaS de gestion financière et d’assurance · environ 350 personnes formées à l’IA générative."
   },
   "aboutIntro": {
     "en": "I am a software engineer and head of information systems at IPS Engineering Africa.",
@@ -139,8 +139,8 @@ export const defaultProfile: ProfileContent = {
         "fr": "Personnes formées à l’IA générative"
       },
       "value": {
-        "en": "≈ 350",
-        "fr": "≈ 350"
+        "en": "300+",
+        "fr": "+300"
       }
     },
     {

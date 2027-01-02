@@ -43,6 +43,11 @@ describe("Portfolio content rules", () => {
     expect(shownTitle("J’intègre l’IA dans les logiciels de gestion des entreprises.")).toBe(defaultProfile.intro.fr);
     expect(shownTitle("Mon titre")).toBe("Mon titre");
   });
+  it("says what the owner monitors in his job, even when the older text is stored", () => {
+    const stored = { fr: "Pilotage d’une équipe de cinq personnes, produits IA, supervision et accompagnement des collaborateurs.", en: "Leading" };
+    const [job] = completeContent(withOwnerSpelling({ ...content, timeline: timeline.slice(0, 1).map((item) => ({ ...item, desc: stored })) })).timeline;
+    expect(job?.desc.fr).toContain("surveillance des services informatiques");
+  });
   it("shows four featured projects first, in the requested order", () => {
     expect(projects.filter(isFeatured).map((p) => p.id)).toEqual([
       "minerva-hq",
@@ -97,7 +102,7 @@ describe("Portfolio content rules", () => {
     expect(degree?.year).toBe("2023–2026");
   });
   it("keeps exactly three key figures", () => {
-    expect(defaultProfile.results.map((r) => r.value.fr)).toEqual(["3 jours → ½ journée", "≈ 350", "1,5×"]);
+    expect(defaultProfile.results.map((r) => r.value.fr)).toEqual(["3 jours → ½ journée", "+300", "1,5×"]);
   });
   it("describes each project with at most three actions", () => {
     for (const p of projects) expect(p.actions.length).toBeLessThanOrEqual(3);
@@ -134,6 +139,22 @@ describe("Portfolio content rules", () => {
     const saved = { short: { fr: "Ma phrase", en: "My line" }, shownRole: { fr: "Mon poste", en: "My job" }, technologies: ["Go"], teamWork: false, home: false };
     const [first] = completeContent({ ...content, projects: projects.slice(0, 1).map((item) => ({ ...item, ...saved })) }).projects;
     expect(first).toMatchObject(saved);
+  });
+  it("places the managers in Garoua, and gives no number for BCS, even when the older texts are stored", () => {
+    const older = new Map([
+      ["garoua-2026", "300 jeunes formés à l’IA générative pour créer, financer, développer et promouvoir leurs projets."],
+      ["bcs-2025", "Environ 50 managers et cadres formés à l’IA générative ; accompagnement des équipes sur plusieurs jours."],
+    ]);
+    const stored = training.map((item) => ({ ...item, text: { fr: older.get(item.id) ?? item.text.fr, en: item.text.en } }));
+    const shown = completeContent(withOwnerSpelling({ ...content, training: stored })).training;
+    const textOf = (id: string) => shown.filter((item) => item.id === id).map(({ text, short }) => `${text.fr} ${short?.fr}`).join("");
+    expect(textOf("garoua-2026")).toMatch(/300 jeunes.*50 managers/);
+    expect(textOf("bcs-2025")).toContain("Une équipe");
+    expect(textOf("bcs-2025")).not.toMatch(/\d/);
+  });
+  it("no longer shows the sign the owner refuses, even when it is stored", () => {
+    const stored = { value: { fr: "≈ 350", en: "≈ 350" }, proof: { fr: "≈ 350 personnes formées", en: "≈ 350 people trained" } };
+    expect(withOwnerSpelling(stored)).toEqual({ value: { fr: "+300", en: "300+" }, proof: { fr: "environ 350 personnes formées", en: "about 350 people trained" } });
   });
   it("adds the Kribi training only until the trainings are stored", () => {
     expect(trainingIds(defaultSettings)).toContain(kribiTraining.id);
