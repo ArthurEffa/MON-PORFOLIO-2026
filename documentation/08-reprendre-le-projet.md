@@ -53,7 +53,7 @@ Puis regarder dans un navigateur : ordinateur (1440 et 1280), téléphone (390 e
 5. **Relire aussi les bonnes réponses** : le contrôle ne juge pas si une phrase est belle ou bien choisie.
 
 ## Mettre l'assistant en ligne
-C'est l'étape 5 du plan. Le message à envoyer à Lovable et le SQL du compteur sont dans [`lovable/`](lovable/message.md).
+C'est l'étape 5 du plan. Commencer par [Donner le code à Lovable](lovable/passage.md). Le message à envoyer à Lovable et le SQL du compteur sont dans [`lovable/`](lovable/message.md).
 
 ## Si quelque chose ne va pas
 

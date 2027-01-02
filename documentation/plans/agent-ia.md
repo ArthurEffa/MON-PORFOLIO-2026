@@ -105,8 +105,9 @@ Demande d'Arthur, le 2 janvier 2027. Détails : [Tokens et consigne](../09-token
 ## Étape 5. Le passage chez Lovable
 - [ ] Une courte page de confidentialité, à écrire avec Arthur avant de publier : cookie, IA, statistiques.
 - [ ] Envoyer à Lovable [le message et le SQL préparés](../lovable/message.md). Le SQL n'a pas encore été exécuté.
-- [ ] Vérifier la bonne méthode pour reprendre notre code dans **le même projet Lovable**, sans qu'il le réécrive.
-- [ ] Vérifier les 8 failles de paquets signalées et si notre version est concernée.
+- [x] Vérifier la bonne méthode pour reprendre notre code dans **le même projet Lovable**, sans qu'il le réécrive : [passage.md](../lovable/passage.md).
+- [ ] Toi : connecter le projet Lovable à GitHub. Puis mettre notre code dans une branche à part.
+- [x] Vérifier les 8 failles de paquets signalées : elles viennent de `bun.lock`, notre version est déjà corrigée. À mettre à jour par Lovable.
 - [ ] Toi : désactiver « AI app context », vérifier que la recharge automatique est coupée, faire appliquer le SQL.
 - [ ] En aperçu : passer les 56 questions avec la vraie IA, comparer 2 modèles, mesurer le coût réel, essayer le compteur à plusieurs en même temps.
 - [ ] Revoir l'attente de 1,2 s des réponses préparées. La devinette par mots-clés est déjà retirée. Sortir les réponses préparées du code vers le back office.
@@ -169,3 +170,4 @@ Un court point après chaque tâche. Aucun commit sans t'avoir montré le messag
 | 2 janvier 2027 | Décision d'Arthur : changer de navigateur redonne 10 questions, on laisse. Les raisons sont dans [L'agent IA](../06-agent-ia.md#changer-de-navigateur-redonne-10-questions--cest-voulu). À l'étape 5, essayer les limites de 40 par connexion et de 600 par mois | |
 | 2 janvier 2027 | Étape 4 bis codée. Barres inspirées de [Plausible](https://plausible.io/plausible.io) et [Tremor](https://tremor.so/docs/visualizations/bar-list). Ajout : le clic sur un moyen de contact. Découvert : le back office ne s'ouvre pas en local, il manque les secrets de connexion. Les infos pratiques se rempliront donc dans l'aperçu de Lovable | La page, sur l'image et dans l'aperçu |
 | 2 janvier 2027 | Étape 4 ter codée. Répétition : 55 réponses acceptées sur 56. Deux défauts corrigés : « Université de Douala » refusée à tort, et du remplissage dans la liste des points forts | Les listes sur le site |
+| 2 janvier 2027 | Étape 5 commencée : méthode et alertes vérifiées. Rien n'est lié ni envoyé à Lovable | |

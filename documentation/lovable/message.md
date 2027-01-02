@@ -1,13 +1,14 @@
 # Message pour Lovable
 
-À envoyer à l'étape 5, **quand Arthur l'aura décidé**. Ne rien publier avant les essais en aperçu.
+À envoyer à l'étape 5, une fois le code dans Lovable ([comment](passage.md)), **quand Arthur l'aura décidé**. Ne rien publier avant les essais en aperçu.
 
 > Voici un assistant déjà codé et testé. Ne le réécris pas et ne change pas son apparence.
 >
 > 1. **Base.** Applique `documentation/lovable/compteur.sql`, puis `documentation/lovable/statistiques.sql`, comme migrations, sans les modifier. S'il y a un problème, explique-le avant de changer quoi que ce soit. Puis régénère les types.
 > 2. **Modèle.** Ajoute `openai/gpt-6-luna` avec `npx ai-gateway generate --model openai/gpt-6-luna`. Puis mets ce nom dans `src/lib/agent/model.server.ts`, seul endroit où le modèle est choisi.
 > 3. **Secrets.** Vérifie que `LOVABLE_API_KEY` et `SUPABASE_SERVICE_ROLE_KEY` existent côté serveur. Ne les affiche pas.
-> 4. **Ne publie pas.** Donne l'adresse d'aperçu.
+> 4. **Paquets.** Mets à jour dans `bun.lock`, sans changer de version majeure : `ws` (8.23.4 ou plus), `js-yaml` (4.3.3 ou plus), `semver` (6.3.2 et 7.8.6 ou plus). Puis vérifie que le site se construit.
+> 5. **Ne publie pas.** Donne l'adresse d'aperçu.
 >
 > Ensuite, réponds à ces questions :
 > - Quel en-tête donne l'adresse du visiteur sur ton hébergement ? Le code lit `cf-connecting-ip`.
