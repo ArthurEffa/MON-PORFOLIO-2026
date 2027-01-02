@@ -2,11 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { ToComplete } from "@/components/portfolio-media";
 import { useLang } from "@/components/portfolio-hooks";
-import { thinkingTime, type Live } from "@/components/guide-panel";
+import { type Live } from "@/components/guide-panel";
 import { ProjectGuide } from "@/components/project-guide";
 import { guides } from "@/lib/guide-answers";
+import { answer } from "@/lib/guide-ask";
 import { comesByItself } from "@/lib/guide-flight";
-import { dropOffer, rememberAsk, useAsks, type Ask } from "@/lib/guide-memory";
+import { dropOffer, useAsks, type Ask } from "@/lib/guide-memory";
 import { focusPanel, isTravelling, useHost } from "@/lib/guide-move";
 import { projectCover, type Project } from "@/lib/portfolio";
 import { projectTechnologies } from "@/lib/technologies";
@@ -36,7 +37,7 @@ const wait = { come: 200, leave: 150 };
 export function FeaturedProjects({ items }: { items: Project[] }) {
   const l = useLang();
   const moving = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const thinking = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const asked = useRef<Ask>(undefined);
   const folding = useRef<ReturnType<typeof setTimeout>>(undefined);
   const asks = useAsks();
   // The project the visitor was brought to: the mouse is elsewhere, and only counts once it moves.
@@ -46,7 +47,7 @@ export function FeaturedProjects({ items }: { items: Project[] }) {
   const [talking, setTalking] = useState<string>();
   const [live, setLive] = useState<{ id: string; state: Live }>();
 
-  useEffect(() => () => { clearTimeout(moving.current); clearTimeout(folding.current); clearTimeout(thinking.current); }, []);
+  useEffect(() => () => { clearTimeout(moving.current); clearTimeout(folding.current); asked.current = undefined; }, []);
 
   // Closed with its cross, which gives the focus back to the project: that must not bring it again.
   const isClosing = useRef(false);
@@ -71,12 +72,11 @@ export function FeaturedProjects({ items }: { items: Project[] }) {
     if (isMinimized) dropOffer();
     setTalking(isMinimized ? undefined : id);
   };
-  const ask = (id: string, question: Ask) => {
-    clearTimeout(thinking.current);
-    rememberAsk(question);
+  const ask = (id: string, question: Ask, placeOf: (sheet: string) => string | undefined) => {
+    asked.current = question;
     setTalking(id);
     setLive({ id, state: "thinking" });
-    thinking.current = setTimeout(() => setLive({ id, state: "fresh" }), thinkingTime);
+    void answer(question, asks, l, placeOf).then(() => { if (asked.current === question) setLive({ id, state: "fresh" }); });
   };
   useHost({
     has: (place) => items.some(({ id }) => id === place && guides[id]),
@@ -141,7 +141,7 @@ export function FeaturedProjects({ items }: { items: Project[] }) {
             <li key={id} data-project={id} data-reveal="capture" {...(guide && { onMouseEnter: () => enter(id), onMouseLeave: (event: MouseEvent<HTMLElement>) => leave(event, id), onFocus: (event: FocusEvent<HTMLElement>) => focus(event, id), onBlur: (event: FocusEvent<HTMLElement>) => blur(event, id), onKeyDown: press })}>
               {guide
                 ? <ProjectGuide id={id} name={name} guide={guide} isOpen={open === id} asks={asks} isMinimized={talking !== id} live={live?.id === id ? live.state : undefined} onToggle={() => (open === id ? putAway(id) : show(id))} onDepart={() => { show(undefined); setTalking(undefined); }}
-                    onAsk={(question) => ask(id, question)} onMinimize={(isMinimized) => minimize(id, isMinimized)}>
+                    onAsk={(question, placeOf) => ask(id, question, placeOf)} onMinimize={(isMinimized) => minimize(id, isMinimized)}>
                     <ProjectMedia project={project} />
                   </ProjectGuide>
                 : <ProjectMedia project={project} />}

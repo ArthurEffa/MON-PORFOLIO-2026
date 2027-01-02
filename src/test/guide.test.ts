@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerTo, guides, ownerGuide, type Guide } from "@/lib/guide-answers";
+import { guides, ownerGuide, type Guide } from "@/lib/guide-answers";
 import { alongside, arrival, bow, climb, leanTo, pointAt, seenFrom } from "@/lib/guide-path";
 import { projects } from "@/lib/portfolio";
 
@@ -9,8 +9,6 @@ const guideOf = (id: string): Guide => {
   if (!guide) throw new Error(`No guide for ${id}`);
   return guide;
 };
-
-const topicOf = (guide: Guide, question: string) => guide.topics[answerTo(guide, question)];
 
 describe("guide of the projects", () => {
   it("answers in both languages, about existing projects", () => {
@@ -22,15 +20,6 @@ describe("guide of the projects", () => {
         expect(text.fr + text.en).not.toMatch(/—|Douala/);
       }
     }
-  });
-  it("finds the topic of a free question", () => {
-    const sentinelle = guideOf("sentinelle-uptime");
-    expect(topicOf(sentinelle, "Quelles technologies ?")?.question.fr).toBe("Technique");
-    expect(topicOf(sentinelle, "Il l’a développé seul ?")?.question.fr).toBe("Son rôle ?");
-    expect(topicOf(guideOf("safewings-gestock"), "How does the AI agent work?")?.question.en).toBe("And the AI?");
-  });
-  it("finds nothing rather than a wrong answer", () => {
-    for (const { guide } of all) for (const question of ["Combien ça coûte ?", "Quelle heure est-il ?", "?!", "Is he any good?"]) expect(answerTo(guide, question)).toBe(-1);
   });
   it("presents Minerva as teamwork and the Droo agent as planned", () => {
     const minerva = guideOf("minerva-hq");
@@ -49,15 +38,8 @@ describe("questions about the owner", () => {
       expect(text.fr + text.en).not.toMatch(/—|Douala/);
     }
   });
-  it("finds who he is, his job and how to reach him", () => {
-    expect(topicOf(ownerGuide, "C’est qui ?")?.question.fr).toBe("Qui est Arthur ?");
-    expect(topicOf(ownerGuide, "What is his job?")?.question.en).toBe("His job?");
-    expect(topicOf(ownerGuide, "Comment le joindre ?")?.question.fr).toBe("Le contacter ?");
-    expect(answerTo(ownerGuide, "Quelle heure ?")).toBe(-1);
-  });
   it("has questions of its own for each section", () => {
     for (const place of ["projects", "others", "experience", "training", "skills", "contact"]) expect(ownerGuide.topics.filter(({ places }) => places?.includes(place)).length).toBe(2);
-    expect(topicOf(ownerGuide, "Il forme qui ?")?.question.fr).toBe("Il forme qui ?");
   });
   it("never gives him Minerva alone", () => {
     for (const { answer } of ownerGuide.topics) expect(answer.fr).not.toMatch(/(créé|développé|conçu) Minerva/);

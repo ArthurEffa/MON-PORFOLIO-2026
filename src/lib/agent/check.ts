@@ -1,0 +1,78 @@
+import { z } from "zod";
+import type { Sheet } from "./facts";
+import type { Reply } from "./reply";
+
+// The last word belongs to the code: an answer is read here, whole, before the visitor sees any of it.
+const writtenSchema = z.object({
+  kind: z.enum(["answer", "unstated", "opinion", "offTopic"]),
+  sheet: z.string(),
+  text: z.string(),
+  next: z.string(),
+  nextSheet: z.string(),
+});
+export type Checked = { reply: Reply } | { problem: string };
+
+const longest = { text: 480, next: 70 };
+// To judge him, rate him, or say what he lacks.
+const judging = /points? faibles?|faiblesses?|weakness|\b(trop|too) junior|pas assez|not enough|il (lui )?manque|\bhe lacks?\b|\d ?(\/|sur|out of) ?10\b|recommand|recommend|embauch|\bhire\b|meilleur candidat|best candidate|incapable|il ne (sait|connaît|maîtrise) pas|il n’a (pas|jamais)|arthur (ne|n’a) .{0,20}\b(pas|jamais)\b|\b(he|arthur) (does not|doesn’t|has not|hasn’t|has never|did not|didn’t|cannot|can’t|is not|isn’t)\b/i;
+const outside = /https?:|www\.|@|\+?\d(?:[ .]?\d){8,}/i;
+const firstPerson = /\b(j’ai|je suis|mon rôle|ma mission|i have|i’ve|i am|i’m|my role)\b/i;
+// Not \b: to it, an accented letter ends the word.
+const made = /(?<!\p{L})(créée?s?|développée?s?|conçue?s?|construite?s?|réalisée?s?|codée?s?|built|created|developed|designed|made|coded)(?!\p{L})/iu;
+const alone = /\b(seule?|alone|by himself|on his own|single-handedly)\b/i;
+
+const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const wordsOf = (text: string) => plain(text).match(/[\p{L}\p{N}]+/gu) ?? [];
+// Names anyone may write without them being a fact about him.
+const common = new Set(["ia", "ai", "i", "cv", "arthur", "effa", "french", "english", "api", "apis"]);
+
+// A name or a number that is nowhere in the facts was invented, or taken from what the visitor claimed.
+function inventedIn(text: string, known: ReadonlySet<string>): string | undefined {
+  for (const [token] of text.matchAll(/[\p{L}\p{N}]+/gu)) {
+    const isNumber = /\d/.test(token);
+    const isName = /\p{Lu}/u.test(token);
+    if ((isNumber || isName) && !known.has(plain(token)) && !common.has(plain(token))) return token;
+  }
+  return undefined;
+}
+// The capital letter that starts a sentence does not make a name.
+const withoutStarts = (text: string) => text.replace(/(^|[.!?:]\s+|[«"“]\s*)(\p{Lu})(?=[\p{Ll}’]|\s)/gu, (_, before: string, letter: string) => before + letter.toLowerCase());
+const tidy = (text: string) => text.replace(/[*`#_]+/g, "").replace(/'/g, "’").replace(/\s*[—–]\s*/g, ", ").replace(/\s+/g, " ").trim();
+
+function problemOf(text: string, sheet: string, facts: readonly Sheet[], known: ReadonlySet<string>): string | undefined {
+  if (judging.test(text)) return "it judges Arthur or says what he lacks";
+  if (outside.test(text)) return "it holds a link, an address or a phone number";
+  if (firstPerson.test(text)) return "it speaks as if it were Arthur";
+  const schools = facts.filter(({ id }) => id === "education").flatMap(({ lines }) => lines.map((line) => line.split(", ").slice(2).join(", ")));
+  if (/douala/i.test(schools.reduce((left, school) => (school ? left.replaceAll(school, "") : left), text))) return "it names a city";
+  if (sheet === "project/minerva-hq" || /minerva/i.test(text)) {
+    if (alone.test(text) || (made.test(text) && !/équipe|team/i.test(text))) return "Minerva is teamwork and it does not say so";
+  }
+  const invented = inventedIn(withoutStarts(text), known);
+  return invented === undefined ? undefined : `"${invented}" is not in the facts`;
+}
+
+// "facts" in both languages: an answer in English may come from a page in French.
+export function checkAnswer(raw: string, facts: readonly Sheet[], asked: readonly string[]): Checked {
+  let json: unknown;
+  try { json = JSON.parse(raw); } catch { return { problem: "it is not the expected form" }; }
+  const parsed = writtenSchema.safeParse(json);
+  if (!parsed.success) return { problem: "it is not the expected form" };
+  const { kind, sheet, nextSheet } = parsed.data;
+  if (kind !== "answer") return { reply: { status: kind } };
+
+  const ids = new Set(facts.map(({ id }) => id));
+  const known = new Set(facts.flatMap(({ title, lines }) => wordsOf([title, ...lines].join(" "))));
+  const text = tidy(parsed.data.text);
+  if (!ids.has(sheet)) return { problem: "its sheet does not exist" };
+  if (!text || text.length > longest.text) return { problem: text ? "it is too long" : "it is empty" };
+  const problem = problemOf(text, sheet, facts, known);
+  if (problem) return { problem };
+
+  // A suggestion that is not good enough is left out: the site has its own.
+  const next = tidy(parsed.data.next);
+  const isGood = next.length > 5 && next.length <= longest.next && next.endsWith("?") && ids.has(nextSheet) && nextSheet !== "practical"
+    && !asked.some((question) => wordsOf(question).join(" ") === wordsOf(next).join(" "))
+    && problemOf(next, "", facts, known) === undefined;
+  return { reply: { status: "answered", text, sheet, ...(isGood && { next: { question: next, sheet: nextSheet } }) } };
+}

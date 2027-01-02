@@ -11,6 +11,8 @@ Pour lancer le site, voir le [README principal](../README.md). Ici, on explique 
 | [05-design-et-animations.md](05-design-et-animations.md) | Couleurs, polices, sections, mouvements |
 | [06-agent-ia.md](06-agent-ia.md) | L'agent qui répond aux questions |
 | [07-qualite-et-livraison.md](07-qualite-et-livraison.md) | Contrôles, branches, commits, points à vérifier |
+| [08-reprendre-le-projet.md](08-reprendre-le-projet.md) | **Par où commencer** quand on ne connaît pas le projet |
+| [lovable/](lovable/message.md) | Le message et le SQL à donner à Lovable pour la mise en ligne |
 
 ## Plans
 

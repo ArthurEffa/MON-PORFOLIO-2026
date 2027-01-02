@@ -1,11 +1,12 @@
 import { ScriptOnce } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { GuidePanel, GuideStar, thinkingTime, type Live } from "@/components/guide-panel";
+import { GuidePanel, GuideStar, type Live } from "@/components/guide-panel";
 import { useLang } from "@/components/portfolio-hooks";
 import { guides, owner, ownerGuide } from "@/lib/guide-answers";
+import { answer } from "@/lib/guide-ask";
 import { enterFromName, wakePieces } from "@/lib/guide-entrance";
 import { comesByItself, startGuide } from "@/lib/guide-flight";
-import { dropOffer, rememberAsk, useAsks, type Ask } from "@/lib/guide-memory";
+import { dropOffer, useAsks, type Ask } from "@/lib/guide-memory";
 import { focusPanel, useHost, usePlacing, useTripHistory } from "@/lib/guide-move";
 import { pageOf } from "@/lib/guide-places";
 
@@ -48,24 +49,24 @@ function useDismiss(isOpen: boolean, areas: readonly RefObject<HTMLElement | nul
 
 // The conversation, as the opening and the star show it.
 function useOwnerTalk() {
+  const l = useLang();
   const asks = useAsks();
   const [isMinimized, setMinimized] = useState(true);
   const [live, setLive] = useState<Live>();
-  const thinking = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(thinking.current), []);
+  const asked = useRef<Ask>(undefined);
+  useEffect(() => () => { asked.current = undefined; }, []);
   const minimize = (value: boolean) => {
     if (value) dropOffer();
     setMinimized(value);
     setLive(undefined);
   };
-  const ask = (question: Ask) => {
-    clearTimeout(thinking.current);
+  const ask = (question: Ask, placeOf: (sheet: string) => string | undefined) => {
+    asked.current = question;
     // No need to say any more that it can be asked something.
     rememberHint();
-    rememberAsk(question);
     setMinimized(false);
     setLive("thinking");
-    thinking.current = setTimeout(() => setLive("fresh"), thinkingTime);
+    void answer(question, asks, l, placeOf).then(() => { if (asked.current === question) setLive("fresh"); });
   };
   return { asks, isMinimized, live, onAsk: ask, onMinimize: minimize };
 }

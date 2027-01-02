@@ -1,13 +1,81 @@
 # L'agent IA
 
-État décrit : commit `b41a015`. La suite est dans [le plan en cours](plans/agent-ia.md).
+État décrit : étape 4 du [plan](plans/agent-ia.md). Le cerveau est codé et testé avec un faux modèle.
 
-> **Les réponses sont préparées, ce n'est pas encore une vraie IA.** La vraie IA est prévue aux étapes 4 et 5 du plan. La ligne « Assistant IA » ne doit pas être publiée avant elle.
+> **La vraie IA n'est pas encore branchée en ligne.** Sur un ordinateur de développement, les réponses aux questions écrites viennent d'un faux modèle. Ne pas publier avant l'étape 5.
 
 ## À quoi il sert
-Il répond aux questions d'un recruteur sur Arthur et ses 9 projets, et montre le détail dont il parle sur la capture. Avec l'accord du visiteur, il l'emmène à la bonne section ou à la bonne page.
+Il répond aux questions d'un recruteur sur Arthur et ses projets. Avec l'accord du visiteur, il l'emmène à la bonne section ou à la bonne page.
 
-**Il est du côté d'Arthur** : il ne le juge pas, ne lui donne pas de note et ne propose pas de questions d'entretien. Il ne ment pas non plus : s'il ne sait pas, il renvoie vers le contact.
+**Il est du côté d'Arthur** : il ne le juge pas, ne le note pas et ne conseille ni de l'embaucher ni de l'écarter. Il ne ment pas non plus : s'il ne sait pas, il renvoie vers Arthur.
+
+## Deux sortes de questions
+
+| | Question préparée (bouton) | Question écrite, ou suggestion écrite par l'IA |
+|---|---|---|
+| Qui répond | Un texte relu, dans `guide-answers.ts` | L'IA, à partir des faits publiés |
+| Compte dans les 10 du jour | Oui | Oui |
+| Compte dans les limites de l'IA (connexion, mois) | Non | Oui |
+| Si l'IA est en panne | Marche toujours | L'assistant le dit, et propose de réessayer ou d'écrire à Arthur |
+
+Il n'y a plus de devinette par mots-clés.
+
+## Le trajet d'une question écrite
+
+```
+guide-panel ─> guide-ask ─────────> ask.functions (serveur)
+  la carte      envoie la question     lit le cookie du visiteur
+                et les 4 derniers            │
+                échanges                     ▼
+                                        respond
+                                          1. compte la question, ou refuse      limit.server
+                                          2. relit le contenu publié            facts
+                                          3. écrit la consigne                  rules
+                                          4. appelle l'IA, 15 s au maximum      model.server
+                                          5. contrôle la réponse                check
+                                             refusée : un 2e essai, avec la raison
+                                             refusée 2 fois : « je n'arrive pas à répondre »
+```
+
+L'IA ne lit pas la base, n'a aucun outil et n'agit sur rien. Elle remplit un formulaire : le type de question, la fiche utilisée, le texte, une suggestion. **Le code décide du reste** : la destination, les phrases fixes, les limites.
+
+### Pourquoi pas d'outils ni de recherche
+Tout le contenu tient dans une seule consigne (environ 15 000 caractères avec les règles). Un seul appel est plus rapide, moins cher et plus simple à contrôler que plusieurs. À revoir si le contenu devient dix fois plus grand.
+
+## Ce que le contrôle refuse (`check.ts`)
+- un nom ou un nombre absent des faits ;
+- un jugement, une note, un conseil d'embauche, un manque ;
+- la ville, un lien, un e-mail, un téléphone ;
+- Minerva présenté sans dire que c'est un travail d'équipe ;
+- une réponse à la première personne, vide ou trop longue.
+
+Pour les questions sans réponse, les demandes d'avis et le hors sujet, le texte de l'IA n'est jamais montré : le site affiche une phrase fixe (`guide-said.ts`).
+
+## Les limites
+
+| Limite | Valeur | Ce que voit le visiteur |
+|---|---|---|
+| Lettres par question | 200 | Le champ s'arrête |
+| Par visiteur et par jour | 10 | « Encore 7 questions aujourd'hui », puis « De retour demain » |
+| Par connexion et par jour | 40 | « De retour demain » |
+| Pour tout le site et par mois | 600 | « De retour le mois prochain » |
+
+Les nombres sont dans `reply.ts`. Le jour change à minuit, heure universelle. Une question sans réponse est rendue au visiteur.
+
+**À zéro**, plus aucune question n'est possible, même préparée : il reste « Écrire à Arthur ». Si c'est la limite de la connexion ou du mois qui est atteinte, les questions préparées restent ouvertes.
+
+**Vie privée** : le visiteur est reconnu par un numéro au hasard, dans un cookie gardé 24 heures. L'adresse de sa connexion est transformée en code, différent chaque jour. Les questions ne sont pas enregistrées par le site. Elles sont envoyées à l'IA de Lovable.
+
+## Les suggestions (`guide-next.ts`)
+Deux questions après chaque réponse : une écrite par l'IA, puis une du site qui avance (son rôle, puis Arthur et le contact). Pas plus de deux de suite sur un même projet, jamais deux fois la même.
+
+## Essayer les cas rares
+Sur un ordinateur de développement, sans clé `LOVABLE_API_KEY` :
+- une question avec le mot **panne** montre la panne ;
+- une question avec le mot **lent** montre l'attente ;
+- après 10 questions, on voit la limite. Relancer `pnpm dev` remet le compteur à zéro.
+
+Les réponses du faux modèle sont approximatives : il sert à juger la carte, pas les réponses.
 
 ## Comment il se comporte
 
@@ -15,46 +83,49 @@ Il répond aux questions d'un recruteur sur Arthur et ses 9 projets, et montre l
 |---|---|
 | Ordinateur avec souris, dès 1280 px | La carte arrive au survol du projet |
 | Téléphone et écrans plus petits | Le bouton « Demander à l'agent » l'ouvre |
-| Première question | Les questions prêtes laissent place à la discussion |
 | Croix | La discussion se ferme, les questions reviennent avec « Reprendre » |
-| Échap | Ferme la discussion, puis la carte |
 | Changement de projet ou de page | La même discussion continue partout |
 | Proposition de déplacement | Rien ne bouge sans un clic sur « OK, on y va ». « Revenir où j'étais » et le bouton Retour ramènent au même endroit |
 | Page de projet | L'étoile attend à droite du nom, puis suit la lecture |
 | Projet retiré du site | Il n'en parle plus |
 
-La carte flotte sur la page et ne pousse rien. Les discussions restent dans l'onglet jusqu'à sa fermeture : **rien n'est envoyé ni enregistré ailleurs**.
+La discussion reste dans l'onglet (`sessionStorage`) jusqu'à sa fermeture.
 
 ## Les fichiers
 
 | Fichier | Rôle |
 |---|---|
-| `src/lib/guide-answers.ts` | Questions, réponses, mots reconnus, zones à montrer |
+| `src/lib/agent/reply.ts` | La forme des questions et des réponses, les limites |
+| `src/lib/agent/facts.ts` | Les faits, écrits à partir du contenu publié |
+| `src/lib/agent/rules.ts` | La consigne donnée à l'IA |
+| `src/lib/agent/check.ts` | Le contrôle des réponses |
+| `src/lib/agent/respond.ts` | L'ordre des étapes |
+| `src/lib/agent/model.server.ts` | L'appel à l'IA de Lovable |
+| `src/lib/agent/limit.server.ts` | Le compteur, dans la base |
+| `src/lib/agent/assistant.server.ts` | **Le seul endroit** qui choisit entre la vraie IA et la fausse |
+| `src/lib/agent/ask.functions.ts` | La porte d'entrée du serveur et le cookie |
+| `src/lib/guide-ask.ts`, `guide-said.ts` | L'envoi depuis la carte, et les phrases fixes |
+| `src/lib/guide-answers.ts` | Les questions préparées et leurs réponses |
+| `src/lib/guide-memory.ts` | La discussion et les questions restantes |
+| `src/lib/guide-next.ts` | Les suggestions |
 | `src/lib/guide-places.ts` | La liste fermée des destinations |
-| `src/lib/guide-move.ts` | Le trajet et le retour |
-| `src/lib/guide-next.ts` | Les deux questions proposées après une réponse |
-| `src/lib/guide-flight.ts` | Le vol de l'étoile |
-| `src/lib/agent/facts.ts` | Les faits que la vraie IA aura le droit de dire, relus dans le contenu publié. Pas encore branché |
-| `src/components/guide-trail.tsx`, `guide-panel.tsx` | L'étoile, la carte et la discussion |
-| `src/lib/guide-memory.ts` | Garde les questions posées (`sessionStorage`) |
-| `src/components/project-guide.tsx` | La carte d'un projet de l'accueil et le zoom |
-| `src/components/portfolio-projects.tsx` | Quel projet a l'agent, et quand |
+| `src/lib/guide-move.ts`, `guide-flight.ts` | Les trajets et le vol de l'étoile |
+| `src/components/guide-panel.tsx`, `guide-trail.tsx` | La carte et l'étoile |
+| `src/components/project-guide.tsx`, `portfolio-projects.tsx` | La carte d'un projet de l'accueil |
 | `src/components/guide-summary.tsx` | Le texte préparé dans Contact |
-| `src/guide.css` | L'apparence |
+| `src/test/fake-assistant.ts` | Le faux modèle et le faux compteur |
 
-## Comment il trouve une réponse
-`answerTo` compare les mots de la question à ceux de chaque sujet et garde le sujet qui en a le plus en commun. Sans mot commun, il dit que le site ne le précise pas. Il ne tient pas encore compte des messages précédents. Cette devinette disparaîtra avec la vraie IA.
+## Modifier
 
-## Modifier ou ajouter une réponse
-Dans `guides`, chaque sujet contient :
-- `question` et `answer`, en français et en anglais ;
-- `words`, les mots reconnus, en minuscules et sans accent ;
-- `spot`, facultatif : la zone de la capture à agrandir, en pourcentage.
+| Pour changer | Où |
+|---|---|
+| Ce que l'IA sait | Le back office. C'est relu à chaque question |
+| Une réponse préparée | `guide-answers.ts`, en français et en anglais. Ajouter à la fin de la liste : la position sert de numéro |
+| Le ton ou les règles | `rules.ts`, puis refaire la [répétition](08-reprendre-le-projet.md#répéter-avec-une-ia) |
+| Ce qui est interdit | `check.ts`, avec un test dans `agent-respond.test.ts` |
+| Une limite | `reply.ts` |
 
-`keep` est la phrase reprise dans le résumé de Contact.
-
-## Le résumé dans Contact
-Après une question, un bloc propose un résumé à transférer ou un message pour Arthur. Le visiteur le modifie et l'envoie lui-même.
+**Un projet ajouté** au back office est connu de l'IA sans toucher au code. Il n'a pas encore de questions préparées ni de déplacement : les ajouter dans `guide-answers.ts` et `guide-places.ts`.
 
 ## Les infos pratiques
-Disponibilité, contrats, télétravail, mobilité et salaire se remplissent dans Profil, au back office. Elles sont publiques. Une case vide donne « le site ne le précise pas ». La vraie IA les lira, les réponses préparées ne les utilisent pas.
+Disponibilité, contrats, télétravail, mobilité et salaire se remplissent dans Profil, au back office. Elles sont publiques. Une case vide donne « Le site ne le précise pas, Arthur vous répondra ».

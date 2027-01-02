@@ -1,32 +1,44 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useRef, type FormEvent, type Ref } from "react";
+import { useEffect, useRef, useState, type FormEvent, type Ref } from "react";
 import { ArrowUp, RotateCcw, X } from "lucide-react";
 import { GuideChoice } from "@/components/guide-choice";
 import { SectionLink } from "@/components/section-link";
 import { useLang } from "@/components/portfolio-hooks";
 import type { Lang } from "@/lib/copy";
-import { findAnswer, guideOf, type Guide } from "@/lib/guide-answers";
+import { limits } from "@/lib/agent/reply";
+import { guideOf, type Guide } from "@/lib/guide-answers";
 import { comesByItself } from "@/lib/guide-flight";
-import { decide, forget, isWaiting, type Ask, type Origin } from "@/lib/guide-memory";
+import { decide, forget, isPending, isWaiting, useLeft, type Ask, type Origin } from "@/lib/guide-memory";
 import { useLeaveTalk, useTrips } from "@/lib/guide-move";
-import { nextAsks } from "@/lib/guide-next";
-import { destinationOf, pageOf, see } from "@/lib/guide-places";
+import { nextAsks, type Next } from "@/lib/guide-next";
+import { destinationOf, destinationOfSheet, pageOf, see } from "@/lib/guide-places";
+import { said } from "@/lib/guide-said";
 import { portfolioQueryOptions } from "@/lib/portfolio-query";
 
 // Looking for the answer to the last question, or having just found it.
 export type Live = "thinking" | "fresh" | undefined;
 
-// Long enough to see it look for the answer, then the time between two words.
-export const thinkingTime = 1200;
+// Between two words, then before it says that the answer takes longer than usual.
 const wordTime = 55;
+const slowTime = 5000;
 
 export function GuideStar() {
   return <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 0C54 32 68 46 100 50 68 54 54 68 50 100 46 68 32 54 0 50 32 46 46 32 50 0Z" /></svg>;
 }
 
-const answerOf = ({ about, topic }: Ask, l: Lang) => guideOf(about)?.topics[topic]?.answer[l] ?? (l === "fr" ? "Le site ne le précise pas, Arthur vous répondra." : "The site does not say, Arthur will answer you.");
+function Looking() {
+  const isFrench = useLang() === "fr";
+  const [isSlow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), slowTime);
+    return () => clearTimeout(timer);
+  }, []);
+  const words = isSlow ? (isFrench ? "C’est un peu plus long que prévu" : "This is taking a little longer") : (isFrench ? "Je regarde" : "Looking");
+  return <p className="guide-looking"><GuideStar /><span>{words}</span></p>;
+}
+
 // What follows an answer comes once it is written.
-const writingTime = (ask: Ask | undefined, l: Lang) => (ask ? answerOf(ask, l).split(" ").length * wordTime + 150 : 0);
+const writingTime = (ask: Ask | undefined, l: Lang) => (ask ? said.answer(ask, l).split(" ").length * wordTime + 150 : 0);
 
 type Props = {
   id: string;
@@ -46,7 +58,7 @@ type Props = {
   asks: readonly Ask[];
   isMinimized: boolean;
   live: Live;
-  onAsk: (ask: Ask) => void;
+  onAsk: (ask: Ask, placeOf: (sheet: string) => string | undefined) => void;
   onMinimize: (isMinimized: boolean) => void;
   onLeave: () => void;
   // It closes before the page moves.
@@ -66,9 +78,16 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
   // While the offer is there, the answer is one of its two buttons.
   const isChoosing = isTalking && isWaiting(last);
   const choice = last?.choice;
+  // The AI may still be looking when the card is opened again, here or on another page.
+  const isThinking = live === "thinking" || isPending(last);
+  const questionsLeft = useLeft();
+  const closing = questionsLeft?.closing;
+  // The ten questions are used: nothing more can be asked, and writing to him remains. When only the AI has reached its
+  // limit, the prepared questions stay open.
+  const isDayOver = closing === "day";
   const { data: { projects, settings: { sections } } } = useSuspenseQuery(portfolioQueryOptions());
   const isOnSite = (project: string) => projects.some(({ id: known }) => known === project);
-  const next = isTalking && !isChoosing && live !== "thinking" ? nextAsks(asks, at, isOnSite) : [];
+  const next = isTalking && !isChoosing && !isThinking && !isDayOver ? nextAsks(asks, at, isOnSite, !closing) : [];
   const shown = guide.topics
     .map(({ question, isHidden = false, places }, topic) => ({ question, topic, isHidden, isHere: places?.includes(place ?? "") ?? false }))
     .filter(({ isHidden, isHere }) => (place ? isHere : !isHidden))
@@ -85,19 +104,21 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
     const above = asks.length > 1 || said ? 34 : 12;
     thread.current?.style.setProperty("--last", `${exchange.offsetTop + exchange.offsetHeight - top + above + 12}px`);
     thread.current?.scrollTo({ top: top - above, behavior: live === "fresh" ? "smooth" : "instant" });
-  }, [isOpen, isTalking, asks.length, live, choice]);
+  }, [isOpen, isTalking, asks.length, live, isThinking, choice, closing]);
 
   // The button that was pressed goes away with its view: the focus goes to what replaces it.
   const focusNext = (selector: string) => requestAnimationFrame(() => band.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }));
-  const ask = (about: string, topic: number, typed?: string) => {
+  const ask = (question: Ask) => {
     const page = /^\/realisations\/([^/]+)/.exec(window.location.pathname)?.[1];
-    const place = destinationOf(about, topic, at, { page, see, isPublished });
+    const look = { page, see, isPublished };
     // Someone who chose to stay is not asked again about the same place, and the page of a project is offered once on its card.
-    const to = asks.some((past) => past.to === place && (past.choice === "stayed" || about === at)) ? undefined : place;
-    onAsk({ about, topic, ...(typed !== undefined && { typed }), ...(to !== undefined && { to }) });
+    const unlessSaid = (about: string, place: string | undefined) => (asks.some((past) => past.to === place && (past.choice === "stayed" || about === at)) ? undefined : place);
+    const to = question.typed === undefined ? unlessSaid(question.about, destinationOf(question.about, question.topic, at, look)) : undefined;
+    onAsk({ ...question, ...(to !== undefined && { to }) }, (sheet) => unlessSaid(sheet.replace("project/", ""), destinationOfSheet(sheet, at, look)));
   };
-  const pick = (topic: number, who = subject) => {
-    ask(who, topic);
+  const pick = ({ about, topic, written }: Next) => {
+    if (isThinking || isDayOver) return;
+    ask({ about, topic, ...(written !== undefined && { typed: written }) });
     // On a phone, the field would bring up the keyboard over the answer.
     focusNext(comesByItself() ? "input" : ".guide-thread");
   };
@@ -137,55 +158,73 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
   };
   const send = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isChoosing) return;
+    if (isChoosing || isThinking || closing) return;
     const field = event.currentTarget.elements.namedItem("question");
     if (!(field instanceof HTMLInputElement)) return;
     const typed = field.value.trim();
     if (!typed) return field.focus();
-    const found = findAnswer(subject, typed, isOnSite);
-    ask(found.about, found.topic, typed);
+    ask({ about: subject, topic: -1, typed });
     field.value = "";
   };
 
+  const left = questionsLeft?.left;
+  const note = isDayOver ? (isFrench ? `Vos ${limits.perDay} questions du jour sont posées` : `Your ${limits.perDay} questions for today are asked`)
+    : closing ? (isFrench ? "Les questions ci-dessus restent ouvertes" : "The questions above stay open")
+    : left === undefined && purpose ? (isFrench ? `${limits.perDay} questions par jour` : `${limits.perDay} questions a day`)
+    : left === undefined ? (isFrench ? `Assistant IA, ${limits.perDay} questions par jour` : `AI assistant, ${limits.perDay} questions a day`)
+    : isFrench ? `Encore ${left} question${left > 1 ? "s" : ""} aujourd’hui` : `${left} question${left > 1 ? "s" : ""} left today`;
+
   return (
-    <div ref={bandRef} id={`guide-${id}`} className="guide-band" data-talking={isTalking} data-choosing={isChoosing} data-thinking={live === "thinking"} role="group" aria-label={isFrench ? `Discussion sur ${name}` : `Conversation about ${name}`}>
+    <div ref={bandRef} id={`guide-${id}`} className="guide-band" data-talking={isTalking} data-choosing={isChoosing} data-thinking={isThinking} role="group" aria-label={isFrench ? `Discussion sur ${name}` : `Conversation about ${name}`}>
       <div ref={band}>
         <button type="button" className="guide-close" aria-label={isTalking ? (isFrench ? "Fermer la discussion" : "Close the conversation") : (isFrench ? "Fermer" : "Close")} onClick={onLeave}><X size={16} aria-hidden="true" /></button>
         {isTalking && <button type="button" className="guide-close guide-restart" aria-label={isFrench ? "Recommencer la discussion" : "Start the conversation again"} onClick={restart}><RotateCcw size={15} aria-hidden="true" /></button>}
         {purpose && !isTalking && <p className="guide-purpose">{purpose}</p>}
         {isTalking
           ? <div ref={thread} className="guide-thread" data-more={asks.length > 1 || (choice !== undefined && choice !== "closed")} role="log" tabIndex={-1} aria-label="Messages">
-            {asks.map((ask, index) => {
+            {asks.map((past, index) => {
               const isLast = index === asks.length - 1;
-              const topic = guideOf(ask.about)?.topics[ask.topic];
-              const words = answerOf(ask, l).split(" ");
+              const status = past.reply?.status;
               const isFresh = isLast && live === "fresh";
+              const isLooking = isLast && isThinking;
+              // What closes the day is said once, under the last exchange.
+              const isOver = isLast && !isThinking && !isChoosing && closing !== undefined;
+              const isRefused = status === "day" || status === "busy" || status === "month";
+              const words = isRefused && isOver ? [] : said.answer(past, l).split(" ");
+              const delay = isFresh ? writingTime(past, l) : 0;
               return (
                 <div key={index} className="guide-exchange">
-                  <p className="guide-asked"><span className="sr-only">{isFrench ? "Vous :" : "You:"} </span>{ask.typed ?? topic?.question[l]}</p>
-                  {isLast && live === "thinking"
-                    ? <p className="guide-looking"><GuideStar /><span>{isFrench ? "Je regarde" : "Looking"}</span></p>
-                    : <p className="guide-answer" data-fresh={isFresh}>
+                  <p className="guide-asked"><span className="sr-only">{isFrench ? "Vous :" : "You:"} </span>{said.question(past, l)}</p>
+                  {isLooking
+                    ? <Looking />
+                    : words.length > 0 && <p className="guide-answer" data-fresh={isFresh}>
                         {words.map((word, place) => <span key={place} style={{ animationDelay: `${place * wordTime}ms` }}>{word} </span>)}
-                        {!topic && <SectionLink section="contact">{isFrench ? "Lui écrire" : "Write to him"}</SectionLink>}
+                        {(status === "unstated" || status === "opinion") && <SectionLink section="contact">{isFrench ? "Lui écrire" : "Write to him"}</SectionLink>}
                       </p>}
-                  {!(isLast && live === "thinking") && <GuideChoice ask={ask} isLast={isLast} delay={isFresh ? writingTime(ask, l) : 0} onGo={go} onStay={stay} onBack={comeBack} />}
+                  {!isLooking && <GuideChoice ask={past} isLast={isLast} delay={delay} onGo={go} onStay={stay} onBack={comeBack} />}
+                  {isOver && <p className="guide-over" style={{ animationDelay: `${delay}ms` }}>{said.closing(closing, l)}</p>}
+                  {(isOver || (isLast && !isThinking && status === "failed")) && <div className="guide-acts" style={{ animationDelay: `${delay}ms` }}>
+                    {!isOver && <button type="button" onClick={() => ask({ about: past.about, topic: -1, ...(past.typed !== undefined && { typed: past.typed }) })}>{isFrench ? "Réessayer" : "Try again"}</button>}
+                    <SectionLink section="contact">{isFrench ? "Écrire à Arthur" : "Write to Arthur"}</SectionLink>
+                  </div>}
                 </div>
               );
             })}
           </div>
           : <div className="guide-questions">
             {asks.length > 0 && <button type="button" className="guide-resume" onClick={resume}>{isFrench ? "Reprendre" : "Resume"}<span className="sr-only"> {isFrench ? "la discussion" : "the conversation"}</span></button>}
-            {shown.map(({ question, topic }) => <button key={question.en} type="button" onClick={() => pick(topic)}>{question[l]}</button>)}
+            {isDayOver && <SectionLink section="contact">{isFrench ? "Écrire à Arthur" : "Write to Arthur"}</SectionLink>}
+            {!isDayOver && shown.map(({ question, topic }) => <button key={question.en} type="button" onClick={() => pick({ about: subject, topic })}>{question[l]}</button>)}
           </div>}
-        {next.length > 0 && <div key={asks.length} className="guide-questions guide-next" style={{ animationDelay: `${live === "fresh" ? writingTime(last, l) : 0}ms` }}>
-          {next.map(({ about: who, topic }) => <button key={`${who}-${topic}`} type="button" onClick={() => pick(topic, who)}>{guideOf(who)?.topics[topic]?.question[l]}</button>)}
+        {next.length > 0 && <div key={asks.length} className="guide-questions guide-next" style={{ animationDelay: `${live === "fresh" && choice === undefined ? writingTime(last, l) : 0}ms` }}>
+          {next.map((to) => <button key={`${to.about}-${to.topic}`} type="button" onClick={() => pick(to)}>{to.written ?? guideOf(to.about)?.topics[to.topic]?.question[l]}</button>)}
         </div>}
         <form className="guide-field" onSubmit={send}>
           <span><GuideStar /></span>
-          <input name="question" type="text" maxLength={200} autoComplete="off" enterKeyHint="send" readOnly={isChoosing} placeholder={isChoosing && live !== "thinking" ? (isFrench ? "Choisissez une réponse ci-dessus" : "Choose an answer above") : isTalking ? (isFrench ? "Continuer la discussion" : "Continue the conversation") : (about ?? (isFrench ? "Posez votre question" : "Ask your question"))} aria-label={isFrench ? `Votre question sur ${name}` : `Your question about ${name}`} />
-          <button type="submit" disabled={isChoosing} aria-label={isFrench ? "Envoyer la question" : "Send the question"}><ArrowUp size={18} aria-hidden="true" /></button>
+          <input name="question" type="text" maxLength={200} autoComplete="off" enterKeyHint="send" readOnly={isChoosing || closing !== undefined} placeholder={closing ? (closing === "month" ? (isFrench ? "De retour le mois prochain" : "Back next month") : (isFrench ? "De retour demain" : "Back tomorrow")) : isChoosing && !isThinking ? (isFrench ? "Choisissez une réponse ci-dessus" : "Choose an answer above") : isTalking ? (isFrench ? "Continuer la discussion" : "Continue the conversation") : (about ?? (isFrench ? "Posez votre question" : "Ask your question"))} aria-label={isFrench ? `Votre question sur ${name}` : `Your question about ${name}`} />
+          <button type="submit" disabled={isChoosing || isThinking || closing !== undefined} aria-label={isFrench ? "Envoyer la question" : "Send the question"}><ArrowUp size={18} aria-hidden="true" /></button>
         </form>
+        <p className="guide-left" aria-live="polite">{note}</p>
       </div>
     </div>
   );

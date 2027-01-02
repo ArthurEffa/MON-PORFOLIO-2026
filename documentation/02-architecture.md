@@ -44,5 +44,8 @@ Supabase ──> readPortfolio ──> withOwnerSpelling ──> completeContent
 | `admin/` | [L'administration](04-back-office.md) |
 | `ui/` | Composants shadcn, à laisser tels quels |
 
+## L'assistant (`src/lib/agent/`)
+Il a son propre dossier, décrit dans [L'agent IA](06-agent-ia.md). Les fichiers en `.server.ts` ne vont jamais dans le navigateur.
+
 ## Ce qui ne se modifie pas à la main
 Le projet est relié à Lovable (voir `AGENTS.md`). Ne pas modifier `drizzle/`, `supabase/migrations/`, ni les fichiers marqués comme générés. Ne pas réécrire l'historique déjà poussé.

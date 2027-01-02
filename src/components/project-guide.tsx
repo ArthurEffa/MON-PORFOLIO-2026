@@ -27,7 +27,7 @@ type Props = {
   asks: readonly Ask[];
   isMinimized: boolean;
   live: Live;
-  onAsk: (ask: Ask) => void;
+  onAsk: (ask: Ask, placeOf: (sheet: string) => string | undefined) => void;
   onMinimize: (isMinimized: boolean) => void;
   onToggle: () => void;
   onDepart: () => void;

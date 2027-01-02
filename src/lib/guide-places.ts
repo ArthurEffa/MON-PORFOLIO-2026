@@ -52,18 +52,32 @@ export function see(place: string): Sight {
 // What the visitor is looking at: the project whose page is open, what shows on it, and what the site has.
 export type Look = { page: string | undefined; see: (place: string) => Sight; isPublished: (place: string) => boolean };
 
-// Where an answer leads, or nowhere: unknown place, not published, or the visitor is already there.
+// Where a prepared answer leads, or nowhere.
 export function destinationOf(about: string, topic: number, at: string | undefined, look: Look): string | undefined {
   const known = guideOf(about)?.topics[topic];
   const to = known?.to ?? (known && about !== owner ? about : undefined);
-  if (!known || to === undefined) return undefined;
+  return to === undefined ? undefined : reach(to, at, look, Boolean(known?.isDetailed) && about === to);
+}
+
+// The sheets of facts that have a section on the site. The AI says which one it used, and this list decides where it leads.
+const sectionOf: Partial<Record<string, string>> = { jobs: "experience", trainings: "training", skills: "skills", education: "skills", contact: "contact" };
+const projectOf = (sheet: string) => (sheet.startsWith("project/") ? sheet.slice(8) : undefined);
+// Who an answer of the AI is about, and where it leads.
+export const aboutOf = (sheet = "") => projectOf(sheet) ?? owner;
+export function destinationOfSheet(sheet: string, at: string | undefined, look: Look): string | undefined {
+  const to = projectOf(sheet) ?? sectionOf[sheet];
+  return to === undefined ? undefined : reach(to, at, look, projectOf(sheet) !== undefined);
+}
+
+// Nowhere when the place is unknown, not published, or when the visitor is already there. "isDetailed": its page says more.
+function reach(to: string, at: string | undefined, look: Look, isDetailed: boolean): string | undefined {
   if (guides[to]) {
     const itsPage = `page/${to}`;
     if (look.page === to || !look.isPublished(itsPage)) return undefined;
     const sight = look.see(to);
     if (sight === "missing") return itsPage;
     // Already in front of its card: its page, when it says more.
-    if (to === at || sight === "here") return known.isDetailed && about === to ? itsPage : undefined;
+    if (to === at || sight === "here") return isDetailed ? itsPage : undefined;
     return to;
   }
   if (!places[to] || to === at || !look.isPublished(to)) return undefined;

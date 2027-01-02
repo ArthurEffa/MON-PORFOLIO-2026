@@ -10,6 +10,7 @@ import {
   timelineDataSchema,
   trainingDataSchema,
   complementaryDataSchema,
+  withOwnerSpelling,
   type CollectionModule,
   type CollectionRow,
   type MediaItem,
@@ -17,6 +18,7 @@ import {
   type PortfolioContent,
   type Project,
 } from "./portfolio-content";
+import { completeContent } from "./portfolio-complete";
 import { defaultEducation, defaultProfile, defaultSettings } from "./portfolio-defaults";
 import {
   portraitPhoto as fallbackPortrait,
@@ -197,6 +199,9 @@ export async function readPortfolio(client: Client): Promise<PortfolioContent> {
     ...(soutenanceMedia ? { soutenancePhoto: toPhoto(soutenanceMedia) } : {}),
   };
 }
+
+// What visitors see: the published rows, with the corrections of the site.
+export const readPublishedPortfolio = async () => completeContent(withOwnerSpelling(await readPortfolio(createPublicClient())));
 
 export function fallbackPortfolioContent(): PortfolioContent {
   return {

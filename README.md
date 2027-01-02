@@ -29,6 +29,8 @@ Portfolio bilingue (français / anglais) d'Arthur Junior EFFA Mekinda, ingénieu
 - Import de médias dans un stockage privé
 - Traduction anglaise proposée par IA, à relire avant enregistrement
 
+Pour reprendre ce projet sans le connaître : [documentation/08-reprendre-le-projet.md](documentation/08-reprendre-le-projet.md).
+
 ## Technologies
 
 | Domaine | Outils |
@@ -74,6 +76,7 @@ Ces variables suffisent pour les pages publiques. La connexion à l'administrati
 |---|---|
 | `pnpm dev` | Lancer le serveur de développement |
 | `pnpm build` | Construire la version de production |
+| `pnpm check:build` | Vérifier qu'aucune clé ni outil d'essai n'est dans cette version |
 | `pnpm preview` | Prévisualiser cette version |
 | `pnpm test` | Lancer les tests |
 | `pnpm lint` | Analyser le code |

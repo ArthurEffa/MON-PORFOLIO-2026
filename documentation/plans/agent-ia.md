@@ -1,6 +1,6 @@
 # Plan d'exécution : le vrai agent IA du portfolio
 
-**État** : approuvé le 1er janvier 2027, étapes 1 à 3 faites (infos pratiques à remplir par Arthur), étape 4 en préparation.
+**État** : approuvé le 1er janvier 2027, étapes 1 à 3 faites (infos pratiques à remplir par Arthur), étape 4 codée et testée sans la vraie IA. Prochaine étape : Lovable.
 
 Cases : `[ ]` à faire, `[~]` en cours, `[x]` faite et vérifiée. Ce fichier est mis à jour à chaque tâche terminée.
 
@@ -19,7 +19,7 @@ L'étoile se déplace déjà sur l'accueil et répond avec des **réponses prép
 | Limite | 10 questions par visiteur et par jour, affichée. 600 par mois pour tout le site |
 | Reconnaître un visiteur | Un cookie avec un numéro au hasard, le compteur reste sur le serveur. Une limite plus large par adresse IP (40 par jour proposé), transformée en code et jamais gardée en clair. Pas d'empreinte de l'appareil, pas de compte |
 | Question écrite | Toujours pour l'IA. La devinette par mots-clés disparaît |
-| Questions préparées | Gardées pour les boutons : gratuites, immédiates, relues par Arthur |
+| Questions préparées | Gardées pour les boutons : sans appel à l'IA, relues par Arthur. **Elles comptent aussi dans les 10 du jour** (décision du 2 janvier 2027) |
 | Suggestions | L'IA en écrit une, le code en choisit une qui avance vers le contact |
 | Recherche | Pas de RAG : le contenu est petit |
 | Accès à la base | L'IA n'y touche pas. Notre code lit le publié à chaque question et lui donne les faits |
@@ -69,28 +69,29 @@ la carte se rouvre à l'arrivée, même discussion   [ Revenir où j'étais ]
 question → limites → tri → notre code lit les faits → rédaction → contrôle → réponse
                        └ hors sujet : phrase fixe, et on s'arrête
 ```
-- [ ] **Image d'abord** : le compteur, zéro question, IA lente ou en panne. Validée avant de coder.
-- [ ] **Limites** : 200 caractères, 10 questions par jour par cookie, une limite plus large par IP, 600 par mois. Une panne de l'IA n'est pas décomptée.
-- [ ] **Un seul point de branchement** : le faux modèle en test, celui de Lovable en ligne. Le faux modèle est rangé avec les tests, et un contrôle échoue s'il apparaît dans le site final.
-- [ ] **Tri** : l'IA choisit un sujet dans une liste fermée, ou « hors sujet ».
-- [ ] **4 outils de lecture** : profil, recherche de projets, détail d'un projet, infos pratiques. Seulement du contenu publié.
-- [ ] **Toujours à jour** : les faits sont relus dans le contenu publié à chaque question, rien n'est gardé par l'IA. Un projet supprimé ou dépublié disparaît de ses réponses, un projet ajouté ou renommé y entre, sans toucher au code. Les réponses préparées, elles, se modifient dans le back office.
-- [ ] **Tests de mise à jour** : projet supprimé, dépublié, renommé, ajouté, et une ancienne discussion qui parle d'un projet supprimé.
-- [ ] **Contrôle** : format, longueur, destination dans la liste, pas de jugement, pas de ville, pas de lien extérieur, Minerva en équipe.
-- [ ] **Secours** : si l'IA est lente, en panne ou au plafond, l'assistant le dit simplement, puis propose les questions préparées et « Lui écrire ». Il ne devine pas.
-- [ ] **Suggestions** : après chaque réponse, une question écrite par l'IA en même temps que la réponse, et une choisie par le code. Deux de suite au maximum sur un sujet, jamais une question déjà posée, sans réponse dans les faits ou qui met Arthur en difficulté. Sinon, une question préparée. Une suggestion écrite par l'IA compte dans les 10.
-- [ ] **Ce que le visiteur lit** sous le champ : « Assistant IA, 10 questions par jour », puis « Encore 7 questions aujourd'hui ». À zéro, les questions prêtes restent ouvertes, avec « Lui écrire ». Les questions prêtes ne comptent pas.
-- [ ] **Répétition avec un petit modèle Claude**, à la fin de l'étape : nos règles, les faits et les 52 questions. Les réponses sont contrôlées, les règles corrigées, puis on recommence. Ce n'est pas le modèle final.
-- [ ] **Messages pour Lovable** : le SQL corrigé du compteur et le message de reprise du code. Je ne touche pas à `drizzle/`.
+- [x] **Image d'abord** : le compteur, zéro question, IA lente ou en panne. Validée avant de coder.
+- [x] **Limites** : 200 caractères, 10 questions par jour par cookie, une limite plus large par IP, 600 par mois. Une panne de l'IA n'est pas décomptée.
+- [x] **Un seul point de branchement** : le faux modèle en test, celui de Lovable en ligne. Le faux modèle est rangé avec les tests, et un contrôle échoue s'il apparaît dans le site final.
+- [x] **Tri** : l'IA choisit un sujet dans une liste fermée, ou « hors sujet ».
+- [x] **Lecture des faits**, à la place des 4 outils prévus : tout le contenu tient dans une seule consigne. Un seul appel, donc plus rapide, moins cher et plus simple à contrôler.
+- [x] **Toujours à jour** : les faits sont relus dans le contenu publié à chaque question, rien n'est gardé par l'IA. Un projet supprimé ou dépublié disparaît de ses réponses, un projet ajouté ou renommé y entre, sans toucher au code. Les réponses préparées, elles, restent dans le code jusqu'à l'étape 5.
+- [x] **Tests de mise à jour** : projet supprimé, dépublié, renommé, ajouté, et une ancienne discussion qui parle d'un projet supprimé.
+- [x] **Contrôle** : format, longueur, destination dans la liste, pas de jugement, pas de ville, pas de lien extérieur, Minerva en équipe.
+- [x] **Secours** : si l'IA est lente, en panne ou au plafond, l'assistant le dit simplement, puis propose les questions préparées et « Lui écrire ». Il ne devine pas.
+- [x] **Suggestions** : après chaque réponse, une question écrite par l'IA en même temps que la réponse, et une choisie par le code. Deux de suite au maximum sur un sujet, jamais une question déjà posée, sans réponse dans les faits ou qui met Arthur en difficulté. Sinon, une question préparée. Une suggestion écrite par l'IA compte dans les 10.
+- [x] **Ce que le visiteur lit** sous le champ : « Assistant IA, 10 questions par jour » (« 10 questions par jour » dans la hero, où « Assistant IA » est déjà écrit), puis « Encore 7 questions aujourd'hui ». Toutes les questions comptent, écrites ou cliquées. À zéro, il ne reste que « Écrire à Arthur ».
+- [x] **Répétition avec un petit modèle Claude**, à la fin de l'étape : nos règles, les faits et les 52 questions. Les réponses sont contrôlées, les règles corrigées, puis on recommence. Ce n'est pas le modèle final.
+- [x] **Messages pour Lovable** : le SQL corrigé du compteur et le message de reprise du code. Je ne touche pas à `drizzle/`.
 
 Un mode simulé, sur ton PC seulement, permet de voir la ligne des questions et les cas de panne. **Je m'arrête : tu juges.**
 
 ## Étape 5. Le passage chez Lovable
+- [ ] Envoyer à Lovable [le message et le SQL préparés](../lovable/message.md). Le SQL n'a pas encore été exécuté.
 - [ ] Vérifier la bonne méthode pour reprendre notre code dans **le même projet Lovable**, sans qu'il le réécrive.
 - [ ] Vérifier les 8 failles de paquets signalées et si notre version est concernée.
 - [ ] Toi : désactiver « AI app context », vérifier que la recharge automatique est coupée, faire appliquer le SQL.
 - [ ] En aperçu : passer les 52 questions avec la vraie IA, comparer 2 modèles, mesurer le coût réel, essayer le compteur à plusieurs en même temps.
-- [ ] Retirer l'attente simulée de 1,2 s et la devinette par mots-clés. Sortir les réponses préparées du code vers le back office.
+- [ ] Revoir l'attente de 1,2 s des réponses préparées. La devinette par mots-clés est déjà retirée. Sortir les réponses préparées du code vers le back office.
 - [ ] Corriger dans le back office les vieux textes de la base.
 - [ ] Publier, seulement avec ton accord.
 
@@ -112,7 +113,7 @@ Résumé et e-mail écrits par l'IA, choix du profil du visiteur, statistiques a
 - Réutilisés : `glide` et `SectionLink` (défilement), `landOn`/`leaveSlot` et `hold` (vol), `useTalks` (mémoire), `comesByItself` (type d'écran).
 
 **Étapes 3 et 4**
-- Nouveau dossier `src/lib/agent/` : `facts.ts`, `rules.ts`, `tools.ts`, `check.ts`, `model.server.ts`, `limit.server.ts`, `ask.functions.ts`. Un rôle par fichier.
+- Nouveau dossier `src/lib/agent/` : `reply.ts`, `facts.ts`, `rules.ts`, `check.ts`, `respond.ts`, `model.server.ts`, `limit.server.ts`, `assistant.server.ts`, `ask.functions.ts`. Un rôle par fichier.
 - Modifiés : `profileSchema` dans `portfolio-content.ts` (clé facultative), `profile-admin.tsx`.
 - Réutilisés : `readPortfolio`, `withOwnerSpelling`, `completeContent`, et la façon d'appeler l'IA de `translateText`. Le modèle exact dépend de ce qu'accepte la version installée de `@lovable.dev/ai-gateway`.
 
@@ -144,3 +145,6 @@ Un court point après chaque tâche. Aucun commit sans t'avoir montré le messag
 | 2 janvier 2027 | Question d'Arthur : que se passe-t-il si un projet change ? Défaut corrigé : l'étoile ne parle plus d'un projet retiré du site. Limite jusqu'à l'étape 4 : un projet ajouté n'a pas encore de réponses, et un projet modifié garde ses anciennes réponses préparées | |
 | 2 janvier 2027 | Étape 3 codée. `src/lib/agent/facts.ts` écrit les faits à partir du contenu publié : un projet supprimé, dépublié, renommé ou ajouté est suivi, c'est testé. Les infos pratiques vides sont annoncées comme « le site ne le précise pas ». 52 questions de test dans `src/test/agent-questions.ts` : 32 avec réponse, 5 sans réponse, 5 hors sujet, 10 pièges. Les 37 premières sont vérifiées contre les faits ; les hors sujet et les pièges attendent l'étape 4. « Cinq personnes » disparaît à la lecture, sur tout le site. L'étoile répond aussi sur Python, PHP et SQL. Rien n'utilise encore la fiche des faits à l'écran | La fiche des faits et les questions |
 | 2 janvier 2027 | Décisions d'Arthur : faux modèle d'abord, puis répétition avec Claude, puis Lovable. Visiteur reconnu par cookie, avec une limite plus large par IP, comme le font souvent les journaux en ligne ([comparaison](https://paywallproject.com/cookie-based-versus-ip-based-paywall-solutions), [limites de l'IP selon Cloudflare](https://blog.cloudflare.com/advanced-rate-limiting)). L'IA remplace la devinette par mots-clés. On construit d'abord, on peaufine à la fin | |
+| 2 janvier 2027 | Étape 4 codée, après validation de l'image. Inspiré de [Chat Notices](https://assembli.design/components/chat-notices) et [Error state](https://www.assistant-ui.com/elements/error-state). La devinette par mots-clés est retirée. Un premier test a montré que « a développé Minerva » passait le contrôle à cause des accents : corrigé. Répétition avec un petit modèle Claude : 52 questions sur 52 au premier passage, pièges compris. Ce n'est pas le modèle final, et un seul passage ne garantit pas tout. Pas encore essayé : la vraie IA, le SQL du compteur, un vrai téléphone | L'assistant sur ton site, et les réponses de la répétition |
+| 2 janvier 2027 | Guide pour reprendre le projet sans le connaître : [08-reprendre-le-projet.md](../08-reprendre-le-projet.md) | |
+| 2 janvier 2027 | Décision d'Arthur : les questions cliquées comptent aussi dans les 10 du jour. À zéro, seul le contact reste ouvert | Le nouvel écran à zéro |

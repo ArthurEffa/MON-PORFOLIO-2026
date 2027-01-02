@@ -1,14 +1,15 @@
 import { useSyncExternalStore } from "react";
+import { closings, limits, replySchema, type Closing, type Reply } from "./agent/reply";
 
-// The conversation with the guide: a single one, wherever it is opened, kept until the tab is closed. Nothing leaves the browser.
+// The conversation with the guide: a single one, wherever it is opened, kept until the tab is closed.
 // "about" is who the answer talks about: the owner or a project. A prepared question is only its topic, so that it follows
-// the language; -1 is a question the site does not answer.
+// the language. A typed one has the topic -1 and its "reply", which is missing while the AI is looking for it.
 // "to" is where the guide offers to go, "choice" what came of it, and "from" the place to come back to.
 export type Choice = "stayed" | "closed" | "left" | "arrived" | "back";
 export type Origin = { at: string; y: number; path?: string };
-export type Ask = { about: string; topic: number; typed?: string; to?: string; choice?: Choice; from?: Origin };
+export type Ask = { about: string; topic: number; typed?: string; reply?: Reply; to?: string; choice?: Choice; from?: Origin };
 
-const key = "guide-talk";
+const key = "guide-talk-2";
 const none: readonly Ask[] = [];
 let asks: readonly Ask[] | undefined;
 const listeners = new Set<() => void>();
@@ -16,13 +17,16 @@ const listeners = new Set<() => void>();
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 const isText = (value: unknown) => value === undefined || typeof value === "string";
 const isOrigin = (value: unknown) => value === undefined || (isRecord(value) && typeof value["at"] === "string" && typeof value["y"] === "number" && isText(value["path"]));
-const isAsk = (value: unknown): value is Ask => isRecord(value) && typeof value["about"] === "string" && typeof value["topic"] === "number" && isText(value["typed"]) && isText(value["to"]) && isText(value["choice"]) && isOrigin(value["from"]);
+const isAsk = (value: unknown): value is Ask => isRecord(value) && typeof value["about"] === "string" && typeof value["topic"] === "number" && isText(value["typed"]) && (value["reply"] === undefined || replySchema.safeParse(value["reply"]).success) && isText(value["to"]) && isText(value["choice"]) && isOrigin(value["from"]);
+
+// The page was reloaded before the answer came.
+const interrupted = (ask: Ask): Ask => (isPending(ask) ? { ...ask, reply: { status: "failed" } } : ask);
 
 function read(): readonly Ask[] {
   if (asks) return asks;
   try {
     const saved: unknown = JSON.parse(sessionStorage.getItem(key) ?? "[]");
-    asks = Array.isArray(saved) ? saved.filter(isAsk) : none;
+    asks = Array.isArray(saved) ? saved.filter(isAsk).map(interrupted) : none;
   } catch {
     asks = none;
   }
@@ -34,6 +38,14 @@ function write(next: readonly Ask[]) {
   for (const listener of listeners) listener();
 }
 
+export const isPending = (ask: Ask | undefined) => ask?.typed !== undefined && ask.reply === undefined;
+// The answer came, unless the conversation was started again in the meantime.
+export function settle(asked: Ask, reply: Reply, more: Pick<Ask, "about" | "to">) {
+  const { to: _, ...rest } = asked;
+  if (read().includes(asked)) write(read().map((ask) => (ask === asked ? { ...rest, ...more, reply } : ask)));
+}
+// A question without an answer makes room for the same one, asked again.
+export const withdraw = (asked: Ask) => write(read().filter((ask) => ask !== asked));
 export const rememberAsk = (ask: Ask) => write([...read(), ask]);
 // Starts again from nothing.
 export const forget = () => write(none);
@@ -54,3 +66,27 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 export const useAsks = () => useSyncExternalStore(subscribe, read, () => none);
+
+// How many questions are left today, as the server last said. Forgotten when its day changes.
+type Left = { left: number; closing?: Closing | undefined; day: string };
+const leftKey = "guide-left";
+let known: Left | undefined | null = null;
+const today = () => new Date().toISOString().slice(0, 10);
+function readLeft(): Left | undefined {
+  if (known === null) {
+    known = undefined;
+    try {
+      const saved: unknown = JSON.parse(sessionStorage.getItem(leftKey) ?? "null");
+      if (isRecord(saved) && typeof saved["left"] === "number" && typeof saved["day"] === "string") known = { left: saved["left"], closing: closings.find((closing) => closing === saved["closing"]), day: saved["day"] };
+    } catch { /* Private browsing: the server says it again with the next answer. */ }
+  }
+  return known?.day === today() ? known : undefined;
+}
+export function rememberLeft(left: number, closing?: Closing) {
+  known = { left: Math.min(Math.max(0, left), limits.perDay), closing: closing ?? (left <= 0 ? "day" : undefined), day: today() };
+  try { sessionStorage.setItem(leftKey, JSON.stringify(known)); } catch { /* Private browsing: kept for this page only. */ }
+  for (const listener of listeners) listener();
+}
+// A prepared question does not say whether the AI is open again: what closed it stays.
+export const rememberCounted = (left: number, closing?: Closing) => rememberLeft(left, closing ?? (left > 0 ? readLeft()?.closing : undefined));
+export const useLeft = () => useSyncExternalStore(subscribe, readLeft, () => undefined);

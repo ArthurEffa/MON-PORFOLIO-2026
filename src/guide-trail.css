@@ -63,9 +63,9 @@
 
 /* The field of the opening. Its place is kept: the conversation grows upwards over the text. */
 .site .hero-guide {
-  position: relative; max-width: 560px; height: 104px; margin-top: 28px; animation: appear 0.7s var(--ease-soft) 0.3s backwards;
+  position: relative; max-width: 560px; height: 130px; margin-top: 28px; animation: appear 0.7s var(--ease-soft) 0.3s backwards;
   & .guide-band.guide-band { top: auto; right: 0; bottom: 0; left: 0; padding: 0; }
-  & .guide-band[data-talking="false"] { background: none; box-shadow: none; & .guide-close { display: none; } }
+  & .guide-band[data-talking="false"] { background: none; box-shadow: none; & .guide-close { display: none; } & .guide-left { padding-left: 0; } }
   & .guide-band[data-talking="true"] { right: -8px; bottom: -8px; left: -8px; padding: 8px; }
   & .guide-questions { margin: 0 0 0 -9px; }
   & .guide-field { border: 1px solid var(--border); background: #fff; }
