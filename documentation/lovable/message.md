@@ -18,6 +18,7 @@
 - [ ] Une question écrite reçoit une réponse, et « Encore 9 questions aujourd'hui » s'affiche.
 - [ ] Recharger la page et poser une question : le compteur continue.
 - [ ] Deux onglets qui posent leur 10e question en même temps : une seule passe.
+- [ ] Changer de navigateur : 10 nouvelles questions, mais le compteur de la connexion continue. La 41e question écrite du jour est refusée.
 - [ ] La table `assistant_usage` ne se lit pas avec la clé publique.
 - [ ] Les 52 questions avec la vraie IA ([répétition](../08-reprendre-le-projet.md#répéter-avec-une-ia)).
 - [ ] Le coût réel d'une question, multiplié par 600.

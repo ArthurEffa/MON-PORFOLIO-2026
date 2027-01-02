@@ -64,6 +64,17 @@ Les nombres sont dans `reply.ts`. Le jour change à minuit, heure universelle. U
 
 **À zéro**, plus aucune question n'est possible, même préparée : il reste « Écrire à Arthur ». Si c'est la limite de la connexion ou du mois qui est atteinte, les questions préparées restent ouvertes.
 
+### Changer de navigateur redonne 10 questions : c'est voulu
+Décision d'Arthur, le 2 janvier 2027. Sans compte, le visiteur n'est reconnu que par son cookie, et chaque navigateur a les siens. La navigation privée aussi.
+
+| Autre solution | Pourquoi non |
+|---|---|
+| Compte obligatoire | Un recruteur n'en créera pas un pour une question |
+| 10 par connexion | Une entreprise partage souvent la même adresse : un recruteur bloquerait ses collègues. [Cloudflare](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) déconseille l'adresse pour cette raison |
+| Empreinte de l'appareil | C'est du pistage, qui demande l'accord du visiteur ([CNIL](https://www.cnil.fr/fr/cookies-et-autres-traceurs/regles/alternatives-aux-cookies-tiers)) |
+
+Les limites de 40 par connexion et de 600 par mois arrêtent les abus. **Point faible connu** : une seule connexion qui pose 40 questions chaque jour viderait le mois en 15 jours. Si cela arrive, baisser `perAddress` dans `reply.ts`. Ces deux limites ne marchent pas avec le faux compteur : à essayer à l'étape 5.
+
 **Vie privée** : le visiteur est reconnu par un numéro au hasard, dans un cookie gardé 24 heures. L'adresse de sa connexion est transformée en code, différent chaque jour. Les questions ne sont pas enregistrées par le site. Elles sont envoyées à l'IA de Lovable.
 
 ## Les suggestions (`guide-next.ts`)
