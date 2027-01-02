@@ -163,12 +163,13 @@ const openPage = (router: Router, path: string, from?: Origin) => {
 };
 
 // The choice is kept first: closing the card afterwards no longer drops the offer.
-async function goTo(place: string, from: Origin, router: Router) {
+async function goTo(place: string, from: Origin, router: Router): Promise<boolean> {
   decide("left", from);
   const isHere = findPlace(place) !== null;
   if (isHere) await router.navigate({ to: ".", search: true, state: (state) => ({ ...state, guideFrom: from }), resetScroll: false, viewTransition: false });
   const isThere = isHere ? await travel(place) : await visit(place, { ...(pageOf(place) !== undefined && { y: 0 }), open: () => openPage(router, pathOf(place), from) });
   if (isThere) decide("arrived");
+  return isThere;
 }
 // "open" is missing when the browser is already on its way back.
 async function goBack({ at, y, path = homePath }: Origin, isOpening = true, isElsewhere = false, open?: () => Promise<void>) {

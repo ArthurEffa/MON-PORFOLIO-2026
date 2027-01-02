@@ -116,11 +116,12 @@ Demande d'Arthur, le 2 janvier 2027. Détails : [Tokens et consigne](../09-token
 
 **D'ici là, n'enregistre pas ton profil depuis le back office en ligne** une fois les infos pratiques ajoutées : l'ancienne version les effacerait.
 
-## À concevoir à la fin : mener vers la prise de contact
-Demande d'Arthur, le 2 janvier 2027. Rien n'est encore conçu ni codé.
-- [ ] La forme des messages et des mails à envoyer, et les textes du portfolio.
-- [ ] Les questions suggérées s'enchaînent pour mener peu à peu vers un contact avec Arthur.
-- [ ] Quand il reste 2 ou 3 questions au visiteur, l'assistant propose de prendre contact. Son message ne parle pas du nombre de questions restantes.
+## Étape 6. Mener vers la prise de contact
+Demande d'Arthur, le 2 janvier 2027. La partie contact est faite avant l'étape 5, car elle n'a pas besoin de Lovable.
+- [ ] Les textes définitifs, écrits par Arthur : proposition, message, mail, portfolio.
+- [x] Le message préparé reprend les projets regardés et les questions sans réponse.
+- [x] Les questions suggérées s'enchaînent pour mener peu à peu vers un contact avec Arthur.
+- [x] Quand il reste 2 ou 3 questions au visiteur, l'assistant propose de prendre contact. Son message ne parle pas du nombre de questions restantes.
 
 ## Plus tard, pas dans ce plan
 Résumé et e-mail écrits par l'IA, choix du profil du visiteur, sections du site les plus vues.
@@ -171,3 +172,4 @@ Un court point après chaque tâche. Aucun commit sans t'avoir montré le messag
 | 2 janvier 2027 | Étape 4 bis codée. Barres inspirées de [Plausible](https://plausible.io/plausible.io) et [Tremor](https://tremor.so/docs/visualizations/bar-list). Ajout : le clic sur un moyen de contact. Découvert : le back office ne s'ouvre pas en local, il manque les secrets de connexion. Les infos pratiques se rempliront donc dans l'aperçu de Lovable | La page, sur l'image et dans l'aperçu |
 | 2 janvier 2027 | Étape 4 ter codée. Répétition : 55 réponses acceptées sur 56. Deux défauts corrigés : « Université de Douala » refusée à tort, et du remplissage dans la liste des points forts | Les listes sur le site |
 | 2 janvier 2027 | Étape 5 commencée : méthode et alertes vérifiées. Rien n'est lié ni envoyé à Lovable | |
+| 2 janvier 2027 | Étape 6, partie contact codée avec des textes provisoires : suggestion dès la 3e question, proposition une seule fois quand il reste 3 questions, message qui reprend les questions sans réponse. Testé en 1440, 390 et 320 px | Le chemin sur le site, et les textes à écrire |

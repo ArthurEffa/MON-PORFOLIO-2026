@@ -84,7 +84,7 @@ La page « Assistant » du back office montre ce que les visiteurs demandent, o�
 | Ce qui est gardé | Combien de temps |
 |---|---|
 | Pour chaque question : le sujet, le résultat, l'heure, la langue, téléphone ou ordinateur, écrite ou cliquée, les tokens utilisés. **Jamais le texte** | 1 an |
-| « OK, on y va », « Rester ici », le passage au contact, le clic sur un moyen de contact | 1 an |
+| « OK, on y va », « Rester ici », le message proposé et accepté, le passage au contact, le clic sur un moyen de contact | 1 an |
 | Le texte d'une question, seulement si le site n'avait pas la réponse. E-mails, liens et numéros sont retirés | 30 jours |
 
 - Une discussion porte un numéro tiré au hasard, sans lien avec le cookie ni avec l'adresse du visiteur.
@@ -104,7 +104,25 @@ La page « Assistant » du back office montre ce que les visiteurs demandent, o�
 | `documentation/lovable/statistiques.sql` | Les deux tables |
 
 ## Les suggestions (`guide-next.ts`)
-Deux questions après chaque réponse : une écrite par l'IA, puis une du site qui avance (son rôle, puis Arthur et le contact). Pas plus de deux de suite sur un même projet, jamais deux fois la même.
+Deux questions après chaque réponse : une écrite par l'IA, puis une du site qui avance (son rôle, puis Arthur et le contact). Pas plus de deux de suite sur un même projet, jamais deux fois la même. Dès la 3e question, l'une des deux mène à Arthur.
+
+## Mener vers la prise de contact (`guide-message.ts`)
+Le but du site est qu'un recruteur écrive à Arthur. L'assistant y mène peu à peu, sans insister.
+
+| Moment | Ce qui se passe |
+|---|---|
+| Dès la 3e question | Une suggestion sur deux est « Le contacter ? », tant qu'elle n'a pas été posée |
+| Le site n'a pas la réponse | « Lui écrire » mène au message, où la question est déjà reprise |
+| Il reste 3 questions | L'assistant propose une fois de préparer un message. **Il ne dit pas combien il en reste** |
+| « Continuer », ou une autre question | Il ne le propose plus, et la suggestion de contact disparaît |
+| Il ne reste rien | « Écrire à Arthur » mène au message |
+
+- Si la réponse à cette question ne vient pas, la proposition passe à la suivante, tant qu'il reste au moins 2 questions avant de la poser.
+- Cette réponse ne propose pas aussi un déplacement : une seule proposition à la fois. Le champ reste ouvert.
+- Le message est écrit par le code, sans IA : il ne coûte aucun token. Il cite les projets regardés et jusqu'à 3 questions sans réponse. Le visiteur le corrige et l'envoie lui-même.
+- La page « Assistant » compte les discussions où le message a été proposé, puis accepté.
+
+**Changer les textes** : tout est dans `src/lib/guide-message.ts`, sauf le résumé à transférer et les titres de la zone, dans `src/components/guide-summary.tsx`. Textes provisoires : Arthur les reprendra.
 
 ## Essayer les cas rares
 Sur un ordinateur de développement, sans clé `LOVABLE_API_KEY` :
@@ -145,6 +163,7 @@ La discussion reste dans l'onglet (`sessionStorage`) jusqu'à sa fermeture.
 | `src/lib/guide-answers.ts` | Les questions préparées et leurs réponses |
 | `src/lib/guide-memory.ts` | La discussion et les questions restantes |
 | `src/lib/guide-next.ts` | Les suggestions |
+| `src/lib/guide-message.ts` | La proposition de contact et le message préparé, avec leurs textes |
 | `src/lib/guide-places.ts` | La liste fermée des destinations |
 | `src/lib/guide-move.ts`, `guide-flight.ts` | Les trajets et le vol de l'étoile |
 | `src/components/guide-panel.tsx`, `guide-trail.tsx` | La carte et l'étoile |

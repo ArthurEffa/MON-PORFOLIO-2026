@@ -19,7 +19,8 @@ function examples(): Records {
     });
     const moved: Event[] = length > 1 ? [{ talk, at: at(1.2), kind: index % 3 ? "went" : "stayed" }] : [];
     const reached: Event[] = index % 4 === 2 ? [{ talk, at: at(length + 0.2), kind: "contact" }, ...(index % 8 === 2 ? [{ talk, at: at(length + 0.5), kind: "wrote" as const }] : [])] : [];
-    return [...asked, ...moved, ...reached];
+    const invited: Event[] = length > 6 ? [{ talk, at: at(6.1), kind: "invited" }, ...(index % 4 === 2 ? [{ talk, at: at(6.2), kind: "accepted" as const }] : [])] : [];
+    return [...asked, ...moved, ...invited, ...reached];
   });
   const unanswered = [["Il est disponible à partir de quand ?", "arthur", 3], ["Est-ce qu’il accepte le télétravail complet ?", "arthur", 5], ["Combien d’utilisateurs sur Safewings ?", "safewings-gestock", 12], ["Can he start in March?", "arthur", 15]] as const;
   return { events, unanswered: unanswered.map(([question, about, ago], index) => ({ id: index + 1, question, about, at: new Date(now - ago * day).toISOString() })) };

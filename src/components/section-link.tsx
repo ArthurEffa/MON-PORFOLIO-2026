@@ -9,6 +9,7 @@ export function SectionLink({ section, current = false, children, ...rest }: { s
   const link = useLinkProps({ to: "/", hash: section, search: (p) => p, viewTransition: !isHome });
   const follow = (event: MouseEvent<HTMLAnchorElement>) => {
     rest.onClick?.(event);
+    if (event.defaultPrevented) return;
     // The router goes nowhere when the address is already this one, even if the visitor has scrolled away.
     if (isHome) glide();
     const isSame = isHome && window.location.hash === `#${section}`;

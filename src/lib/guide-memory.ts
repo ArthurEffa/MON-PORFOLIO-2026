@@ -4,10 +4,11 @@ import { closings, limits, replySchema, type Closing, type Reply } from "./agent
 // The conversation with the guide: a single one, wherever it is opened, kept until the tab is closed.
 // "about" is who the answer talks about: the owner or a project. A prepared question is only its topic, so that it follows
 // the language. A typed one has the topic -1 and its "reply", which is missing while the AI is looking for it.
+// "invite": the answer comes with the offer to prepare a message for the owner, until it is declined.
 // "to" is where the guide offers to go, "choice" what came of it, and "from" the place to come back to.
 export type Choice = "stayed" | "closed" | "left" | "arrived" | "back";
 export type Origin = { at: string; y: number; path?: string };
-export type Ask = { about: string; topic: number; typed?: string; isSuggested?: boolean; reply?: Reply; to?: string; choice?: Choice; from?: Origin };
+export type Ask = { about: string; topic: number; typed?: string; isSuggested?: boolean; invite?: "open" | "declined"; reply?: Reply; to?: string; choice?: Choice; from?: Origin };
 
 const key = "guide-talk-2";
 const none: readonly Ask[] = [];
@@ -17,7 +18,7 @@ const listeners = new Set<() => void>();
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 const isText = (value: unknown) => value === undefined || typeof value === "string";
 const isOrigin = (value: unknown) => value === undefined || (isRecord(value) && typeof value["at"] === "string" && typeof value["y"] === "number" && isText(value["path"]));
-const isAsk = (value: unknown): value is Ask => isRecord(value) && typeof value["about"] === "string" && typeof value["topic"] === "number" && isText(value["typed"]) && (value["reply"] === undefined || replySchema.safeParse(value["reply"]).success) && isText(value["to"]) && isText(value["choice"]) && isOrigin(value["from"]);
+const isAsk = (value: unknown): value is Ask => isRecord(value) && typeof value["about"] === "string" && typeof value["topic"] === "number" && isText(value["typed"]) && (value["reply"] === undefined || replySchema.safeParse(value["reply"]).success) && isText(value["invite"]) && isText(value["to"]) && isText(value["choice"]) && isOrigin(value["from"]);
 
 // The page was reloaded before the answer came.
 const interrupted = (ask: Ask): Ask => (isPending(ask) ? { ...ask, reply: { status: "failed" } } : ask);
@@ -39,6 +40,8 @@ function write(next: readonly Ask[]) {
 }
 
 export const isPending = (ask: Ask | undefined) => ask?.typed !== undefined && ask.reply === undefined;
+// The visitor got an answer, and not only a word to say that there is none.
+export const isAnswered = ({ typed, reply }: Ask) => (reply ? reply.status === "answered" : typed === undefined);
 // The answer came, unless the conversation was started again in the meantime.
 export function settle(asked: Ask, reply: Reply, more: Pick<Ask, "about" | "to">) {
   const { to: _, ...rest } = asked;
@@ -70,6 +73,17 @@ export function forget() {
 export function decide(choice: Choice, from?: Origin) {
   const last = read().at(-1);
   if (last?.to) write([...read().slice(0, -1), { ...last, choice, ...(from && { from }) }]);
+}
+export function declineInvite() {
+  const last = read().at(-1);
+  if (last?.invite) write([...read().slice(0, -1), { ...last, invite: "declined" }]);
+}
+// The visitor asked to write to the owner: that is where the last answer leads now.
+export function leadToMessage() {
+  const last = read().at(-1);
+  if (!last) return;
+  const { choice: _, from: __, ...rest } = last;
+  write([...read().slice(0, -1), { ...rest, to: "message" }]);
 }
 export const lastChoice = () => read().at(-1)?.choice;
 // Only the last question can wait for an answer: asking another one leaves the offer behind.

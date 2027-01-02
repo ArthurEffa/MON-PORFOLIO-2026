@@ -1,6 +1,7 @@
 import { guideOf, guides, owner } from "./guide-answers";
 import type { Ask } from "./guide-memory";
-import { aboutOf, pageOf } from "./guide-places";
+import { wasInvited } from "./guide-message";
+import { aboutOf, isSaidBy, pageOf } from "./guide-places";
 
 // "written": a question the AI wrote while answering. It goes back to the AI, and counts.
 export type Next = { about: string; topic: number; written?: string };
@@ -26,7 +27,8 @@ function preparedAsks(asks: readonly Ask[], at: string | undefined, isOnSite: (p
   const isForOwner = last.reply !== undefined && ["unstated", "opinion", "offTopic"].includes(last.reply.status);
   const offered = isForOwner ? [contact, ...leads.map(named)] : subject === owner ? [...own, ...leads.map(named)] : [...own, contact, named("Ses projets ?")];
   const isSame = (a: Next, b: Next) => a.about === b.about && a.topic === b.topic;
-  return offered.filter((next, index) => next.topic >= 0 && !asks.some((ask) => isSame(ask, next)) && offered.findIndex((other) => isSame(other, next)) === index);
+  const isSaid = ({ about, topic }: Next) => about === owner && asks.some(({ reply }) => isSaidBy(reply?.sheet, ownerTopics[topic]?.to));
+  return offered.filter((next, index) => next.topic >= 0 && !isSaid(next) && !asks.some((ask) => isSame(ask, next)) && offered.findIndex((other) => isSame(other, next)) === index);
 }
 
 // The question the AI suggests, when it may be asked: two in a row about the same subject at most, never twice the same.
@@ -38,14 +40,21 @@ function writtenAsk(asks: readonly Ask[], isOnSite: (project: string) => boolean
   return asks.some(({ typed }) => typed === next.question) ? undefined : { about, topic: -1, written: next.question };
 }
 
+// From the third question, one of the two leads to the owner, unless the visitor was already led to him.
+const leadsFrom = 3;
+
 // Two questions to go on with: the one of the AI, then one of the site that moves forward, from the project to his role, then
 // to Arthur himself and how to reach him. Without the AI, or when the visitor has no question left for it, two of the site.
 export function nextAsks(asks: readonly Ask[], at: string | undefined, isOnSite: (project: string) => boolean = () => true, isOpen = true): Next[] {
-  const prepared = preparedAsks(asks, at, isOnSite);
   const written = isOpen ? writtenAsk(asks, isOnSite) : undefined;
-  // Writing to him is already offered by a button when no question is left.
   const contact = guideOf(owner)?.topics.findIndex(({ to }) => to === "contact");
-  if (!isOpen) return prepared.filter(({ about, topic }) => about !== owner || topic !== contact).slice(0, 2);
+  const isContact = ({ about, topic }: Next) => about === owner && topic === contact;
+  const all = preparedAsks(asks, at, isOnSite);
+  // Writing to him is already offered by a button when no question is left, and never insisted on.
+  const prepared = !isOpen || wasInvited(asks) ? all.filter((next) => !isContact(next)) : all;
+  if (!isOpen) return prepared.slice(0, 2);
+  const lead = asks.length >= leadsFrom ? prepared.find(isContact) : undefined;
+  if (lead) return [written ?? prepared.find((next) => !isContact(next)), lead].filter((next) => next !== undefined);
   if (!written) return prepared.slice(0, 2);
   const isForward = ({ about, topic }: Next) => about === owner || guides[about]?.topics[topic]?.question.fr === "Son rôle ?";
   return [written, ...prepared.filter(isForward).slice(0, 1)];

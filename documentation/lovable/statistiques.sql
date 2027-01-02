@@ -5,7 +5,7 @@ CREATE TABLE public.assistant_events (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   at timestamptz NOT NULL DEFAULT now(),
   talk text NOT NULL CHECK (talk ~ '^[0-9a-f]{32}$'),
-  kind text NOT NULL CHECK (kind IN ('question', 'went', 'stayed', 'contact', 'wrote')),
+  kind text NOT NULL CHECK (kind IN ('question', 'went', 'stayed', 'contact', 'wrote', 'invited', 'accepted')),
   subject text CHECK (length(subject) <= 100),
   status text CHECK (length(status) <= 20),
   via text CHECK (length(via) <= 20),

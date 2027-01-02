@@ -104,6 +104,7 @@ export function AssistantFigures({ report, content }: { report: Report; content:
   ];
   const settings = [
     { label: "« OK, on y va » cliqué", value: `${details.went} sur ${details.offers}` },
+    { label: "Message proposé, accepté", value: `${details.accepted} sur ${details.invited}` },
     { label: "Suggestions suivies", value: `${details.suggested} sur ${questions}` },
     { label: "Limite des 10 atteinte", value: details.limit },
     { label: "Sur téléphone", value: `${details.phone} sur ${talks}` },

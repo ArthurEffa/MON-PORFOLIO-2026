@@ -54,7 +54,7 @@ describe("what is kept", () => {
 
 describe("what is counted", () => {
   const figures = summarise({ events: [
-    event("a", 0), event("a", 1, { subject: "project/minerva-hq", via: "suggested" }), event("a", 3, { subject: undefined, status: "unstated" }), event("a", 4, { kind: "contact", status: undefined, subject: undefined }), event("a", 5, { kind: "wrote", status: undefined, subject: undefined }),
+    event("a", 0), event("a", 1, { subject: "project/minerva-hq", via: "suggested" }), event("a", 3, { subject: undefined, status: "unstated" }), event("a", 3.5, { kind: "invited", status: undefined, subject: undefined }), event("a", 3.6, { kind: "accepted", status: undefined, subject: undefined }), event("a", 4, { kind: "contact", status: undefined, subject: undefined }), event("a", 5, { kind: "wrote", status: undefined, subject: undefined }),
     event("b", 0, { l: "en", device: "computer", left: 0 }), event("b", 1, { status: "failed", subject: undefined }), event("b", 2, { kind: "stayed", status: undefined, subject: undefined }),
     // A link followed before any question is not a conversation.
     event("c", 0, { kind: "contact", status: undefined, subject: undefined }),
@@ -66,6 +66,6 @@ describe("what is counted", () => {
     expect(figures.before).toEqual([{ name: "unstated", count: 1 }]);
   });
   it("follows the way to the contact", () => { expect(figures.steps).toEqual({ started: 2, continued: 1, contact: 1, wrote: 1 }); });
-  it("counts the details", () => { expect(figures.details).toEqual({ went: 0, offers: 1, suggested: 1, limit: 1, phone: 1, english: 1, failed: 1 }); });
+  it("counts the details", () => { expect(figures.details).toEqual({ went: 0, offers: 1, invited: 1, accepted: 1, suggested: 1, limit: 1, phone: 1, english: 1, failed: 1 }); });
   it("holds without anything", () => { expect(summarise({ events: [] })).toMatchObject({ talks: 0, questions: 0, seconds: undefined, subjects: [] }); });
 });

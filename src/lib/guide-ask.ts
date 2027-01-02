@@ -5,7 +5,7 @@ import type { Lang } from "./copy";
 import { rememberAsk, rememberCounted, rememberLeft, settle, withdraw, type Ask } from "./guide-memory";
 import { aboutOf } from "./guide-places";
 import { said } from "./guide-said";
-import { traceOf } from "./guide-trace";
+import { noteMove, traceOf } from "./guide-trace";
 
 // Long enough to see it look for a prepared answer.
 const thinkingTime = 1200;
@@ -16,9 +16,9 @@ const wait = (time: number) => new Promise<void>((resolve) => { setTimeout(resol
 // The answer is already on the page: only the count is asked for. If the count does not come, the visitor still gets the answer.
 async function answerPrepared(ask: Ask, l: Lang) {
   const [taken] = await Promise.all([countPrepared({ data: { about: ask.about, topic: ask.topic, trace: traceOf(ask, l) }, signal: AbortSignal.timeout(networkTime / 4) }).catch(() => undefined), wait(thinkingTime)]);
-  if (!taken) return;
-  rememberCounted(taken.left, taken.closing);
-  if (taken.closing) settle(ask, { status: taken.closing }, { about: ask.about });
+  if (taken) rememberCounted(taken.left, taken.closing);
+  if (taken?.closing) return settle(ask, { status: taken.closing }, { about: ask.about });
+  if (ask.invite) noteMove("invited");
 }
 
 // Asks the question and waits for its answer, in the conversation. A prepared answer is already on the page; a typed question
@@ -36,6 +36,7 @@ export async function answer(ask: Ask, past: readonly Ask[], l: Lang, placeOf: (
     const about = reply.status === "answered" ? aboutOf(reply.sheet) : ask.about;
     const to = reply.sheet === undefined ? undefined : placeOf(reply.sheet);
     settle(ask, reply, { about, ...(to !== undefined && { to }) });
+    if (ask.invite && reply.status === "answered") noteMove("invited");
   } catch {
     settle(ask, { status: "failed" }, { about: ask.about });
   }

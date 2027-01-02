@@ -13,7 +13,7 @@ export type Summary = {
   stops: number[];
   steps: { started: number; continued: number; contact: number; wrote: number };
   before: Count[];
-  details: { went: number; offers: number; suggested: number; limit: number; phone: number; english: number; failed: number };
+  details: { went: number; offers: number; invited: number; accepted: number; suggested: number; limit: number; phone: number; english: number; failed: number };
   // What the AI used. Missing until it has been called.
   ai: { calls: number; sent: number; reused: number; received: number; longest: number; dollars: number } | undefined;
 };
@@ -69,6 +69,8 @@ export function summarise({ events }: Pick<Records, "events">): Summary {
     details: {
       went: moves.filter(({ kind }) => kind === "went").length,
       offers: moves.length,
+      invited: talks.filter(({ all }) => has(all, "invited")).length,
+      accepted: talks.filter(({ all }) => has(all, "accepted")).length,
       suggested: asked.filter(({ via }) => via === "suggested").length,
       limit: asked.filter(({ left }) => left === 0).length,
       phone: talks.filter((talk) => talk.asked[0]?.device === "phone").length,

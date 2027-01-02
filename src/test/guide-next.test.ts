@@ -22,11 +22,25 @@ describe("questions to go on with", () => {
     expect(offered([ask("Son poste ?")], "experience")).toEqual(["arthur: Ses points forts ?", "arthur: Ses projets ?"]);
     expect(offered([ask("Son poste ?"), ask("Ses points forts ?")], "experience")).toEqual(["arthur: Ses projets ?", "arthur: Il forme qui ?"]);
   });
+  it("does not ask for the projects again once they were listed", () => {
+    expect(offered([typed({ status: "answered", text: "Voici :", sheet: "projects" })], "projects")).not.toContain("arthur: Ses projets ?");
+  });
   it("speaks of the project it led to", () => {
     expect(offered([ask("Et l’IA ?", owner, { to: safewings, choice: "arrived" })], safewings)[0]).toMatch(/^safewings-gestock/);
   });
   it("leads to the owner when the site does not answer", () => {
     for (const status of ["unstated", "opinion", "offTopic"] as const) expect(offered([typed({ status })], "hero")[0]).toBe("arthur: Le contacter ?");
+  });
+});
+
+describe("the way to the owner", () => {
+  const three = [ask("À quoi ça sert ?", safewings), ask("Son rôle ?", safewings), typed(answered("jobs"))];
+  it("is one of the two suggestions from the third question", () => {
+    expect(offered(three.slice(0, 2), "hero")).not.toContain("arthur: Le contacter ?");
+    expect(offered(three, "hero")).toEqual(["Comment la base est-elle protégée ?", "arthur: Le contacter ?"]);
+  });
+  it("is not insisted on once it was offered", () => {
+    expect(offered([...three.slice(0, 2), { ...ask("Et l’IA ?", safewings), invite: "declined" }], "hero")).not.toContain("arthur: Le contacter ?");
   });
 });
 

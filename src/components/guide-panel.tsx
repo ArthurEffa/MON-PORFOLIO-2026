@@ -1,17 +1,18 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type FormEvent, type Ref } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type Ref } from "react";
 import { ArrowUp, RotateCcw, X } from "lucide-react";
 import { GuideAnswer, writingTime } from "@/components/guide-answer";
-import { GuideChoice } from "@/components/guide-choice";
+import { GuideChoice, GuideInvite } from "@/components/guide-choice";
 import { SectionLink } from "@/components/section-link";
 import { useLang } from "@/components/portfolio-hooks";
 import { limits } from "@/lib/agent/reply";
 import { guideOf, type Guide } from "@/lib/guide-answers";
 import { comesByItself } from "@/lib/guide-flight";
-import { decide, forget, isPending, isWaiting, useLeft, type Ask, type Origin } from "@/lib/guide-memory";
+import { decide, declineInvite, forget, isAnswered, isPending, isWaiting, leadToMessage, useLeft, type Ask, type Origin } from "@/lib/guide-memory";
+import { isTimeToInvite } from "@/lib/guide-message";
 import { useLeaveTalk, useTrips } from "@/lib/guide-move";
 import { nextAsks, type Next } from "@/lib/guide-next";
-import { destinationOf, destinationOfSheet, pageOf, see } from "@/lib/guide-places";
+import { destinationOf, destinationOfSheet, findPlace, pageOf, see } from "@/lib/guide-places";
 import { said } from "@/lib/guide-said";
 import { noteMove } from "@/lib/guide-trace";
 import { portfolioQueryOptions } from "@/lib/portfolio-query";
@@ -84,7 +85,9 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
   const isDayOver = closing === "day";
   const { data: { projects, settings: { sections } } } = useSuspenseQuery(portfolioQueryOptions());
   const isOnSite = (project: string) => projects.some(({ id: known }) => known === project);
-  const next = isTalking && !isChoosing && !isThinking && !isDayOver ? nextAsks(asks, at, isOnSite, !closing) : [];
+  // Once in the conversation, the offer to prepare a message takes the place of the suggestions.
+  const isInviting = isTalking && !isThinking && !closing && last?.invite === "open" && last.to === undefined && isAnswered(last);
+  const next = isTalking && !isInviting && !isChoosing && !isThinking && !isDayOver ? nextAsks(asks, at, isOnSite, !closing) : [];
   const shown = guide.topics
     .map(({ question, isHidden = false, places }, topic) => ({ question, topic, isHidden, isHere: places?.includes(place ?? "") ?? false }))
     .filter(({ isHidden, isHere }) => (place ? isHere : !isHidden))
@@ -101,7 +104,7 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
     const above = asks.length > 1 || said ? 34 : 12;
     thread.current?.style.setProperty("--last", `${exchange.offsetTop + exchange.offsetHeight - top + above + 12}px`);
     thread.current?.scrollTo({ top: top - above, behavior: live === "fresh" ? "smooth" : "instant" });
-  }, [isOpen, isTalking, asks.length, live, isThinking, choice, closing]);
+  }, [isOpen, isTalking, asks.length, live, isThinking, choice, closing, last?.invite]);
 
   // The button that was pressed goes away with its view: the focus goes to what replaces it.
   const focusNext = (selector: string) => requestAnimationFrame(() => band.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }));
@@ -110,6 +113,9 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
     const look = { page, see, isPublished };
     // Someone who chose to stay is not asked again about the same place, and the page of a project is offered once on its card.
     const unlessSaid = (about: string, place: string | undefined) => (asks.some((past) => past.to === place && (past.choice === "stayed" || about === at)) ? undefined : place);
+    // One offer at a time: the answer that comes with the message leads nowhere else.
+    const isInvited = isTimeToInvite(asks, questionsLeft?.left) && !(question.typed === undefined && guideOf(question.about)?.topics[question.topic]?.to === "contact");
+    if (isInvited) return onAsk({ ...question, invite: "open" }, () => undefined);
     const to = question.typed === undefined ? unlessSaid(question.about, destinationOf(question.about, question.topic, at, look)) : undefined;
     onAsk({ ...question, ...(to !== undefined && { to }) }, (sheet) => unlessSaid(sheet.replace("project/", ""), destinationOfSheet(sheet, at, look)));
   };
@@ -151,6 +157,23 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
   const stay = () => {
     decide("stayed");
     noteMove("stayed");
+    focusNext(comesByItself() ? "input" : ".guide-thread");
+  };
+  // To the message prepared under the contact details. Without a conversation there is none: the link goes to the contact.
+  const write = (event?: MouseEvent) => {
+    noteMove("contact");
+    if (asks.length === 0) return;
+    event?.preventDefault();
+    leadToMessage();
+    void trips.go("message", { at: at ?? "", y: window.scrollY }).then((isThere) => { if (isThere) findPlace("message")?.focus({ preventScroll: true }); });
+    onDepart();
+  };
+  const accept = () => {
+    noteMove("accepted");
+    write();
+  };
+  const decline = () => {
+    declineInvite();
     focusNext(comesByItself() ? "input" : ".guide-thread");
   };
   const comeBack = (from: Origin) => {
@@ -197,13 +220,14 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
                   {isLooking
                     ? <Looking />
                     : !(isRefused && isOver) && <GuideAnswer ask={past} isFresh={isFresh}>
-                        {(status === "unstated" || status === "opinion") && <SectionLink section="contact" onClick={() => noteMove("contact")}>{isFrench ? "Lui écrire" : "Write to him"}</SectionLink>}
+                        {(status === "unstated" || status === "opinion") && <SectionLink section="contact" onClick={write}>{isFrench ? "Lui écrire" : "Write to him"}</SectionLink>}
                       </GuideAnswer>}
                   {!isLooking && <GuideChoice ask={past} isLast={isLast} delay={delay} onGo={go} onStay={stay} onBack={comeBack} />}
+                  {!isLooking && <GuideInvite ask={past} isOpen={isLast && isInviting} delay={delay} onWrite={accept} onDecline={decline} />}
                   {isOver && <p className="guide-over" style={{ animationDelay: `${delay}ms` }}>{said.closing(closing, l)}</p>}
                   {(isOver || (isLast && !isThinking && status === "failed")) && <div className="guide-acts" style={{ animationDelay: `${delay}ms` }}>
                     {!isOver && <button type="button" onClick={() => ask({ about: past.about, topic: -1, ...(past.typed !== undefined && { typed: past.typed }) })}>{isFrench ? "Réessayer" : "Try again"}</button>}
-                    <SectionLink section="contact" onClick={() => noteMove("contact")}>{isFrench ? "Écrire à Arthur" : "Write to Arthur"}</SectionLink>
+                    <SectionLink section="contact" onClick={write}>{isFrench ? "Écrire à Arthur" : "Write to Arthur"}</SectionLink>
                   </div>}
                 </div>
               );
@@ -211,10 +235,10 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
           </div>
           : <div className="guide-questions">
             {asks.length > 0 && <button type="button" className="guide-resume" onClick={resume}>{isFrench ? "Reprendre" : "Resume"}<span className="sr-only"> {isFrench ? "la discussion" : "the conversation"}</span></button>}
-            {isDayOver && <SectionLink section="contact" onClick={() => noteMove("contact")}>{isFrench ? "Écrire à Arthur" : "Write to Arthur"}</SectionLink>}
+            {isDayOver && <SectionLink section="contact" onClick={write}>{isFrench ? "Écrire à Arthur" : "Write to Arthur"}</SectionLink>}
             {!isDayOver && shown.map(({ question, topic }) => <button key={question.en} type="button" onClick={() => pick({ about: subject, topic })}>{question[l]}</button>)}
           </div>}
-        {next.length > 0 && <div key={asks.length} className="guide-questions guide-next" style={{ animationDelay: `${live === "fresh" && choice === undefined ? writingTime(last, l) : 0}ms` }}>
+        {next.length > 0 && <div key={asks.length} className="guide-questions guide-next" style={{ animationDelay: `${live === "fresh" && choice === undefined && last?.invite === undefined ? writingTime(last, l) : 0}ms` }}>
           {next.map((to) => <button key={`${to.about}-${to.topic}`} type="button" onClick={() => pick(to, true)}>{to.written ?? guideOf(to.about)?.topics[to.topic]?.question[l]}</button>)}
         </div>}
         <form className="guide-field" onSubmit={send}>

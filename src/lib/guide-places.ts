@@ -2,7 +2,7 @@ import { c, type Copy } from "./copy";
 import { guideOf, guides, owner } from "./guide-answers";
 
 // Where the guide can take the visitor: a closed list. On the home page, the sections carry their name in data-stop and the
-// projects in data-project. "page/…" is the page of a project.
+// projects in data-project. "message" is the text prepared under the contact details, where the star does not stop. "page/…" is the page of a project.
 type Place = { to: Copy; here: Copy };
 const section = (fr: string, en: string): Place => ({ to: c(`à la section ${fr}`, `to the ${en} section`), here: c(`la section ${fr}`, `the ${en} section`) });
 const page = (name: string, of = `de ${name}`): Place => ({ to: c(`à la page ${of}`, `to the ${name} page`), here: c(`la page ${of}`, `the ${name} page`) });
@@ -15,6 +15,7 @@ export const places: Partial<Record<string, Place>> = {
   training: { to: c("à ses formations à l’IA", "to his AI training sessions"), here: c("ses formations à l’IA", "his AI training sessions") },
   skills: section("Compétences", "Skills"),
   contact: section("Contact", "Contact"),
+  message: { to: c("à votre message", "to your message"), here: c("votre message", "your message") },
   "minerva-hq": project("Minerva HQ"),
   "safewings-gestock": project("Safewings Gestock"),
   "droo-vtc": project("Droo Mobility"),
@@ -33,7 +34,7 @@ export const places: Partial<Record<string, Place>> = {
 // The project whose page this is.
 export const pageOf = (place: string) => (place.startsWith("page/") ? place.slice(5) : undefined);
 
-export const findPlace = (place: string) => document.querySelector<HTMLElement>(`[data-stop="${place}"], [data-project="${place}"]`);
+export const findPlace = (place: string) => document.querySelector<HTMLElement>(`[data-stop="${place}"], [data-project="${place}"], [data-place="${place}"]`);
 
 // Whether the visitor already sees a place: a project nearly whole, or a title high enough for what follows it to show.
 export function isInSight({ top, bottom }: { top: number; bottom: number }, isProject: boolean, header: number, height: number) {
@@ -62,6 +63,8 @@ export function destinationOf(about: string, topic: number, at: string | undefin
 // The sheets of facts that have a section on the site. The AI says which one it used, and this list decides where it leads.
 const sectionOf: Partial<Record<string, string>> = { projects: "projects", jobs: "experience", trainings: "training", skills: "skills", education: "skills", contact: "contact" };
 const projectOf = (sheet: string) => (sheet.startsWith("project/") ? sheet.slice(8) : undefined);
+// A question the AI already answered with a whole sheet, asked in other words by a prepared one.
+export const isSaidBy = (sheet: string | undefined, to: string | undefined) => to !== undefined && (sheet === "projects" || sheet === "contact") && sectionOf[sheet] === to;
 // Who an answer of the AI is about, and where it leads.
 export const aboutOf = (sheet = "") => projectOf(sheet) ?? owner;
 export function destinationOfSheet(sheet: string, at: string | undefined, look: Look): string | undefined {

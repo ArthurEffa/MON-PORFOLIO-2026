@@ -1,5 +1,6 @@
 import { useLang } from "@/components/portfolio-hooks";
 import { isWaiting, type Ask, type Origin } from "@/lib/guide-memory";
+import { invitation } from "@/lib/guide-message";
 import { places } from "@/lib/guide-places";
 
 type Props = {
@@ -15,6 +16,21 @@ type Props = {
 function Said({ children }: { children: string }) {
   const isFrench = useLang() === "fr";
   return <p className="guide-asked guide-said"><span className="sr-only">{isFrench ? "Vous :" : "You:"} </span>{children}</p>;
+}
+
+// After an answer, once: the offer to prepare a message for the owner. The field stays open, nothing has to be chosen.
+export function GuideInvite({ ask, isOpen, delay, onWrite, onDecline }: { ask: Ask; isOpen: boolean; delay: number; onWrite: () => void; onDecline: () => void }) {
+  const l = useLang();
+  if (ask.invite === "declined") return <Said>{invitation.decline[l]}</Said>;
+  return isOpen && (
+    <div className="guide-offer guide-invite" style={{ animationDelay: `${delay}ms` }}>
+      <p>{invitation.offer[l]}</p>
+      <div>
+        <button type="button" onClick={onWrite}>{invitation.accept[l]}</button>
+        <button type="button" onClick={onDecline}>{invitation.decline[l]}</button>
+      </div>
+    </div>
+  );
 }
 
 // Under an answer: the offer to go there with its two buttons, then what the visitor chose.
@@ -36,10 +52,11 @@ export function GuideChoice({ ask, isLast, delay, onGo, onStay, onBack }: Props)
     );
   }
   if (choice === "stayed") return <Said>{isFrench ? "Rester ici" : "Stay here"}</Said>;
+  const isMessage = to === "message";
   return (
     <>
-      <Said>{isFrench ? "OK, on y va" : "OK, let’s go"}</Said>
-      {choice !== "left" && <p>{isFrench ? `Voici ${place.here.fr}. Que voulez-vous savoir ?` : `Here we are: ${place.here.en}. What would you like to know?`}</p>}
+      <Said>{isMessage ? invitation.accept[l] : isFrench ? "OK, on y va" : "OK, let’s go"}</Said>
+      {choice !== "left" && <p>{isMessage ? invitation.here[l] : isFrench ? `Voici ${place.here.fr}. Que voulez-vous savoir ?` : `Here we are: ${place.here.en}. What would you like to know?`}</p>}
       {choice === "arrived" && isLast && from && <button type="button" className="guide-back" onClick={() => onBack(from)}>{isFrench ? "Revenir où j’étais" : "Back to where I was"}</button>}
       {choice === "back" && <Said>{isFrench ? "Revenir où j’étais" : "Back to where I was"}</Said>}
     </>

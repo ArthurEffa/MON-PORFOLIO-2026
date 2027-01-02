@@ -10,7 +10,8 @@ export const vias = ["written", "prepared", "suggested"] as const;
 export const traceSchema = z.object({ talk, via: z.enum(vias), device: z.enum(["phone", "computer"]), l: z.enum(["fr", "en"]) });
 export type Trace = z.infer<typeof traceSchema>;
 // "went" and "stayed": the two answers to an offer. "contact": led to the contact section. "wrote": used a way to reach him.
-export const moveSchema = z.object({ talk, kind: z.enum(["went", "stayed", "contact", "wrote"]) });
+// "invited": was offered a message for him, "accepted": asked for it.
+export const moveSchema = z.object({ talk, kind: z.enum(["went", "stayed", "contact", "wrote", "invited", "accepted"]) });
 export type Move = z.infer<typeof moveSchema>;
 
 // What the AI used for a question. "reused" is the part of "sent" it had in memory, "thought" the part of "received" nobody reads.
@@ -21,7 +22,7 @@ export type Tokens = z.infer<typeof tokensSchema>;
 export const eventSchema = z.object({
   talk: z.string(),
   at: z.string(),
-  kind: z.enum(["question", "went", "stayed", "contact", "wrote"]),
+  kind: z.enum(["question", "went", "stayed", "contact", "wrote", "invited", "accepted"]),
   subject: z.string().nullish(),
   status: z.string().nullish(),
   via: z.string().nullish(),
