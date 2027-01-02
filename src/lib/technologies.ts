@@ -1,6 +1,7 @@
 import claude from "@/assets/technology-claude-color.svg.asset.json";
 import django from "@/assets/technology-django-color.svg.asset.json";
 import flutter from "@/assets/technology-flutter-color.svg";
+import gemini from "@/assets/technology-gemini-color.svg";
 import githubActions from "@/assets/technology-githubactions-color.svg.asset.json";
 import googleCloud from "@/assets/technology-googlecloud-color.svg.asset.json";
 import huggingFace from "@/assets/technology-huggingface-color.svg.asset.json";
@@ -26,6 +27,7 @@ const logos = new Map([
   ["flutter", flutter],
   ["github actions", githubActions.url],
   ["google cloud", googleCloud.url],
+  ["google gemini", gemini],
   ["hugging face", huggingFace.url],
   ["javascript", javascript],
   ["langchain", langchain.url],

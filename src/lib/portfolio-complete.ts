@@ -42,7 +42,7 @@ const roles = new Map<string, Copy>([
 ]);
 
 const technologies = new Map<string, string[]>([
-  ["minerva-hq", ["Supabase", "PostgreSQL", "LLM"]],
+  ["minerva-hq", ["React", "TypeScript", "Supabase", "PostgreSQL", "Google Gemini"]],
   ["safewings-gestock", ["Supabase", "PostgreSQL", "MySQL", "RAG", "LLM"]],
   ["droo-vtc", ["Flutter", "Supabase", "PostgreSQL"]],
   ["sentinelle-uptime", ["React", "TypeScript", "JavaScript", "Vite", "Supabase", "PostgreSQL"]],
@@ -78,6 +78,8 @@ const completeProject = (project: Project): Project => ({
   shownRole: project.shownRole ?? contributions.get(project.id) ?? roles.get(project.id) ?? firstParts(project.role),
   teamWork: project.teamWork ?? contributions.has(project.id),
   technologies: project.technologies ?? technologies.get(project.id) ?? project.tools,
+  // The owner no longer presents the beta tests as part of the work on Minerva.
+  tools: project.id === "minerva-hq" ? project.tools.filter((tool) => tool !== "Tests bêta") : project.tools,
   home: isFeatured(project),
   noImage: project.noImage ?? withoutImage.has(project.id),
   ...(hasOldScreen(project) && { photo: minervaScreens[0], photos: minervaScreens }),

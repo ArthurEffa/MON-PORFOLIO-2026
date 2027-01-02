@@ -41,6 +41,9 @@ Chaque action donne une carte de proposition. **Rien n'est enregistré sans conf
 ## Les images du site
 Elles viennent de la page publique de Minerva, avec ses données d'exemple : budget d'un projet (image principale), factures, trésorerie, relance préparée par l'IA. Elles défilent seules en haut de la page du projet, comme les photos des formations. Fichiers dans `public/images/projets/`. Une photo ajoutée dans le back office passe avant.
 
+## Les technologies
+React, TypeScript, Vite, Tailwind CSS, Supabase, PostgreSQL, Google Gemini. Source : la présentation du dépôt de l'entreprise, lue le 2 janvier 2027. Ce dépôt est **privé** : on ne publie que les noms des technologies, aucun détail interne.
+
 ## Le travail d'Arthur
 Raconté par lui, le 2 janvier 2027.
 - Minerva avait un chatbot et un espace de travail IA séparé, sur sa propre page. Il les a fusionnés : une seule IA, présente dans toute l'application, avec la même discussion partout.

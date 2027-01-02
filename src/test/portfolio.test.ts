@@ -184,6 +184,7 @@ describe("Portfolio content rules", () => {
     const dropped = { fr: "J’ai coordonné les tutoriels vidéo publiés sur YouTube.", en: "-" };
     const storedRow = minervaWith({ actions: [...stored, dropped], aiFunctions: undefined, result: { fr: "Un workspace IA intégré aux opérations financières.", en: "-" } });
     expect(storedRow?.actions).toHaveLength(1);
+    expect(minervaWith({ tools: ["Supabase", "Tests bêta"] })?.tools).toEqual(["Supabase"]);
     expect(storedRow?.aiFunctions).toHaveLength(3);
     expect(storedRow?.result.fr).toContain("IA unique");
     expect(JSON.stringify([minervaWith({}), guides["minerva-hq"]])).not.toMatch(/crée (les )?factures|creates invoices/);
