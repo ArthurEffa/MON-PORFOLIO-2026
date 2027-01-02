@@ -42,6 +42,7 @@ export function decide(choice: Choice, from?: Origin) {
   const last = read().at(-1);
   if (last?.to) write([...read().slice(0, -1), { ...last, choice, ...(from && { from }) }]);
 }
+export const lastChoice = () => read().at(-1)?.choice;
 // Only the last question can wait for an answer: asking another one leaves the offer behind.
 export const isWaiting = (ask: Ask | undefined) => ask?.to !== undefined && ask.choice === undefined;
 export function dropOffer() {

@@ -25,3 +25,14 @@ describe("questions to go on with", () => {
     expect(offered([ask("Quel est son salaire ?")], "hero")[0]).toBe("arthur: Le contacter ?");
   });
 });
+
+describe("a technology", () => {
+  it("says yes with the project that proves it, wherever it is asked", () => {
+    for (const about of [owner, "minerva-hq"]) for (const question of ["Il connaît React ?", "Does he know React?", "TypeScript ?"]) {
+      const found = findAnswer(about, question);
+      expect(guideOf(found.about)?.topics[found.topic]?.answer.fr).toMatch(/^Oui\. .*React/);
+    }
+    expect(findAnswer(owner, "Il connaît React Native ?").topic).toBe(-1);
+    expect(findAnswer(owner, "Minerva utilise React ?").about).toBe("minerva-hq");
+  });
+});

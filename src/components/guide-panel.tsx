@@ -7,7 +7,7 @@ import type { Lang } from "@/lib/copy";
 import { findAnswer, guideOf, type Guide } from "@/lib/guide-answers";
 import { comesByItself } from "@/lib/guide-flight";
 import { decide, forget, isWaiting, type Ask, type Origin } from "@/lib/guide-memory";
-import { goBack, goTo } from "@/lib/guide-move";
+import { useLeaveTalk, useTrips } from "@/lib/guide-move";
 import { nextAsks } from "@/lib/guide-next";
 import { destinationOf, isAway } from "@/lib/guide-places";
 
@@ -105,8 +105,14 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
     onMinimize(false);
     focusNext(comesByItself() ? "input" : ".guide-thread");
   };
+  const trips = useTrips();
+  useLeaveTalk(() => {
+    if (!isOpen) return false;
+    onDepart();
+    return isTalking;
+  });
   const go = (to: string) => {
-    void goTo(to, { at: at ?? "", y: window.scrollY });
+    void trips.go(to, { at: at ?? "", y: window.scrollY });
     onDepart();
   };
   const stay = () => {
@@ -114,8 +120,7 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
     focusNext(comesByItself() ? "input" : ".guide-thread");
   };
   const comeBack = (from: Origin) => {
-    void goBack(from);
-    onDepart();
+    trips.back(from, onDepart);
   };
   const send = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

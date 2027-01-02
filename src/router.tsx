@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { isGoingBack } from "./lib/guide-move";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
@@ -13,8 +14,9 @@ export const getRouter = () => {
   const router = createRouter({
     routeTree,
     context: { queryClient },
-    scrollRestoration: () => placesPage,
-    defaultViewTransition: true,
+    scrollRestoration: () => placesPage && !isGoingBack(),
+    // The crossfade between pages would hide the way back of the guide.
+    defaultViewTransition: { types: () => (isGoingBack() ? false : []) },
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
   });

@@ -6,7 +6,7 @@ import { owner, ownerGuide } from "@/lib/guide-answers";
 import { enterFromName, wakePieces } from "@/lib/guide-entrance";
 import { comesByItself, startGuide } from "@/lib/guide-flight";
 import { dropOffer, rememberAsk, useAsks, type Ask } from "@/lib/guide-memory";
-import { focusPanel, useHost } from "@/lib/guide-move";
+import { focusPanel, useHost, useTripHistory } from "@/lib/guide-move";
 import { places } from "@/lib/guide-places";
 
 // Two short words beside the star, once per visit: that it can be asked something, then how.
@@ -115,6 +115,7 @@ export function GuideTrail() {
   const isKeptAside = useRef(false);
   const talk = useOwnerTalk();
   const isOpen = place !== undefined;
+  useTripHistory();
 
   useEffect(() => {
     const page = star.current?.closest("main");
@@ -191,8 +192,15 @@ export function GuideTrail() {
     const point = flight.current?.where();
     const page = star.current?.closest("main");
     if (!point || !page) return;
+    const section = flight.current?.section();
+    // A phone held sideways has no room under the star: the card stands beside it, right under the header.
+    if (window.innerHeight < 500) {
+      const header = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const left = Math.max(10, Math.min(point.x + 26, page.clientWidth - 420));
+      return setPlace({ left, top: header + 10 - page.getBoundingClientRect().top, section });
+    }
     const width = Math.min(480, page.clientWidth - 20);
-    setPlace({ left: Math.max(10, Math.min(point.x - 22, page.clientWidth - width - 10)), top: point.y + 26, section: flight.current?.section() });
+    setPlace({ left: Math.max(10, Math.min(point.x - 22, page.clientWidth - width - 10)), top: point.y + 26, section });
   };
   useHost({
     // The projects open their own card. Without a name: wherever the star is.
@@ -251,7 +259,7 @@ export function GuideTrail() {
           <span>{hints.map((text, index) => <b key={text.en} data-on={hint.word === index}>{text[l]}</b>)}</span>
         </span>
       </button>
-      {place && <div ref={card} className="guide-card" style={{ left: place.left, top: place.top }}>
+      {place && <div ref={card} className="guide-card" style={{ left: place.left, top: place.top, maxWidth: `calc(100% - ${place.left + 10}px)` }}>
         <GuidePanel id="star" name="Arthur EFFA" guide={ownerGuide} subject={owner} at={place.section} place={place.section} isOpen about={l === "fr" ? "Posez une question sur Arthur" : "Ask a question about Arthur"} onLeave={close} onDepart={() => setPlace(undefined)} {...talk} />
       </div>}
       <ScriptOnce>{`(${enterFromName.toString()})()`}</ScriptOnce>

@@ -14,6 +14,9 @@ const role = c("Son rôle ?", "His role?");
 const ai = c("Et l’IA ?", "And the AI?");
 const technical = c("Technique", "Technical");
 
+const react = c("React ?", "React?");
+const reactWords = ["react", "reactjs", "typescript", "nextjs", "frontend"];
+
 const purposeWords = ["quoi", "sert", "servir", "utile", "but", "objectif", "produit", "fonction", "probleme", "resultat", "client", "utilisateur", "what", "purpose", "use", "product", "problem", "result", "user"];
 const roleWords = ["role", "arthur", "fait", "travail", "seul", "equipe", "developpe", "cree", "responsab", "mission", "poste", "who", "did", "team", "alone", "work", "built", "job"];
 const aiWords = ["ia", "ai", "agent", "intelligence", "llm", "automat", "assistant", "chatbot"];
@@ -32,6 +35,7 @@ export const ownerGuide: Guide = {
     { question: technical, isHidden: true, to: "skills", places: ["skills"], words: technicalWords, answer: c("Agents IA, RAG, automatisation avec n8n, PostgreSQL et Supabase.", "AI agents, RAG, automation with n8n, PostgreSQL and Supabase.") },
     { question: c("Ses études ?", "His education?"), isHidden: true, to: "skills", places: ["skills"], words: ["etude", "diplome", "ecole", "langue", "anglais", "degree", "education", "school", "english", "language"], answer: c("Il est ingénieur en génie logiciel. Il parle français, et anglais au niveau B2.", "He has a degree in software engineering. He speaks French, and English at B2 level.") },
     { question: c("Le contacter ?", "Contact him?"), isHidden: true, to: "contact", places: ["contact"], words: ["contact", "joindre", "ecrire", "appeler", "mail", "telephone", "whatsapp", "linkedin", "reach", "call", "phone"], answer: c("Par e-mail, téléphone, WhatsApp ou LinkedIn. Tout est en bas de cette page.", "By e-mail, phone, WhatsApp or LinkedIn. Everything is at the bottom of this page.") },
+    { question: react, isHidden: true, to: "sentinelle-uptime", words: reactWords, answer: c("Oui. L’interface de Sentinelle Uptime est en React et TypeScript. Next.js fait aussi partie de ses compétences.", "Yes. The interface of Sentinelle Uptime uses React and TypeScript. Next.js is also among his skills.") },
   ],
   keep: c("Arthur EFFA, ingénieur logiciel spécialisé en IA.", "Arthur EFFA, software engineer specialising in AI."),
 };
@@ -102,6 +106,8 @@ export function findAnswer(about: string, question: string): { about: string; to
   const guide = id === undefined ? undefined : guides[id];
   // The name alone asks what the project is.
   if (id !== undefined && guide && named.length === 1) return { about: id, topic: Math.max(0, answerTo(guide, question)) };
+  // Without the name of a project, a technology is asked about him. React Native is another one, that the site does not mention.
+  if (asked.some((word) => reactWords.includes(word))) return { about: owner, topic: asked.includes("native") ? -1 : ownerGuide.topics.findIndex(({ question: known }) => known === react) };
   const here = guideOf(about);
   const topic = here ? answerTo(here, question) : -1;
   return topic >= 0 ? { about, topic } : { about: owner, topic: answerTo(ownerGuide, question) };

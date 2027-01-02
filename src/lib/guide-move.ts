@@ -1,10 +1,15 @@
+import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { comesByItself } from "./guide-flight";
-import { decide, type Origin } from "./guide-memory";
+import { decide, lastChoice, type Origin } from "./guide-memory";
 import { findPlace } from "./guide-places";
 
 // Takes the visitor somewhere on the page, only after a click. The page scrolls, then the conversation opens again there.
 // The visitor can take over at any time: the trip stops, and nothing opens.
+
+declare module "@tanstack/react-router" {
+  interface HistoryState { guideFrom?: Origin }
+}
 
 // Whoever can open the conversation at a place: the opening, the star or the projects.
 type Host = { has: (place: string) => boolean; open: (place: string, signal: AbortSignal) => void | Promise<void> };
@@ -13,6 +18,21 @@ const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home"
 let trip: AbortController | undefined;
 
 export const isTravelling = () => trip !== undefined;
+
+// While it goes back where the visitor was, the router must not place the page itself.
+let isReturning = false;
+export const isGoingBack = () => isReturning;
+// The open conversation, if there is one: it closes before the page moves.
+const talks = new Set<() => boolean>();
+export function useLeaveTalk(leave: () => boolean) {
+  const latest = useRef(leave);
+  useEffect(() => { latest.current = leave; });
+  useEffect(() => {
+    const entry = () => latest.current();
+    talks.add(entry);
+    return () => { talks.delete(entry); };
+  }, []);
+}
 
 export function useHost(host: Host) {
   const latest = useRef(host);
@@ -68,7 +88,7 @@ function markTitle(element: HTMLElement | null) {
   setTimeout(() => { delete element.dataset["arrived"]; }, 2600);
 }
 
-async function travel(place: string, y?: number): Promise<boolean> {
+async function travel(place: string, y?: number, isOpening = true): Promise<boolean> {
   trip?.abort();
   const controller = new AbortController();
   const { signal } = controller;
@@ -91,7 +111,7 @@ async function travel(place: string, y?: number): Promise<boolean> {
     isThere = await settled(top, signal);
   }
   if (isThere && !signal.aborted) markTitle(element);
-  if (isThere && !signal.aborted) await [...hosts].find((host) => host.has(place))?.open(place, signal);
+  if (isOpening && isThere && !signal.aborted) await [...hosts].find((host) => host.has(place))?.open(place, signal);
   const isDone = isThere && !signal.aborted;
   controller.abort();
   if (trip === controller) trip = undefined;
@@ -99,11 +119,42 @@ async function travel(place: string, y?: number): Promise<boolean> {
 }
 
 // The choice is kept first: closing the card afterwards no longer drops the offer.
-export async function goTo(place: string, from: Origin) {
+async function goTo(place: string, from: Origin, leaveMark: () => Promise<void>) {
   decide("left", from);
+  await leaveMark();
   if (await travel(place)) decide("arrived");
 }
-export async function goBack({ at, y }: Origin) {
-  decide("back");
-  await travel(at, y);
+async function goBack({ at, y }: Origin, isOpening = true) {
+  const choice = lastChoice();
+  if (choice === "arrived" || choice === "left") decide("back");
+  await travel(at, y, isOpening);
+}
+
+// Each trip is a step in the history of the browser: its own "Back" button returns where the visitor was, as the link does.
+export function useTrips() {
+  const router = useRouter();
+  return {
+    go: (place: string, from: Origin) => goTo(place, from, () => router.navigate({ to: ".", search: true, state: (state) => ({ ...state, guideFrom: from }), resetScroll: false, viewTransition: false })),
+    back: (from: Origin, onDepart: () => void) => {
+      const mark = router.history.location.state.guideFrom;
+      if (mark?.at === from.at && mark.y === from.y) return router.history.back();
+      void goBack(from);
+      onDepart();
+    },
+  };
+}
+export function useTripHistory() {
+  const router = useRouter();
+  useEffect(() => {
+    let current = router.history.location;
+    return router.history.subscribe(({ location, action }) => {
+      const left = current;
+      current = location;
+      const from = left.state.guideFrom;
+      if (action.type !== "BACK" || !from || left.pathname !== location.pathname) return;
+      const wasTalking = [...talks].map((leave) => leave()).includes(true);
+      isReturning = true;
+      void goBack(from, wasTalking).finally(() => { isReturning = false; });
+    });
+  }, [router]);
 }
