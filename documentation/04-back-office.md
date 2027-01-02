@@ -18,7 +18,7 @@ Adresse : `/admin`. Il permet de changer le contenu sans toucher au code.
 | Médias | Import, remplacement, légendes, suppression |
 | Paramètres | Référencement et sections affichées |
 
-Les textes de l'agent n'y sont **pas encore**.
+Les réponses préparées de l'agent n'y sont **pas encore**. Les infos pratiques qu'il donnera sont dans Profil.
 
 ## Sécurité
 Deux contrôles indépendants :

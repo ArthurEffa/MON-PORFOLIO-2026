@@ -1,6 +1,6 @@
 # Plan d'exécution : le vrai agent IA du portfolio
 
-**État** : approuvé le 1er janvier 2027, étapes 1 et 2 faites, étape 3 codée et à relire.
+**État** : approuvé le 1er janvier 2027, étapes 1 à 3 faites (infos pratiques à remplir par Arthur), étape 4 en préparation.
 
 Cases : `[ ]` à faire, `[~]` en cours, `[x]` faite et vérifiée. Ce fichier est mis à jour à chaque tâche terminée.
 
@@ -16,9 +16,13 @@ L'étoile se déplace déjà sur l'accueil et répond avec des **réponses prép
 | Où il est construit | Dans le site, pas dans n8n ni une autre application |
 | IA | Celle de Lovable, avec un petit modèle (GPT-6 Luna visé) |
 | Hébergement | Lovable, à la fin. D'ici là, rien n'est lié ni publié |
-| Limite | 10 questions par visiteur et par jour, affichée. Plafond proposé : 600 par mois pour tout le site |
+| Limite | 10 questions par visiteur et par jour, affichée. 600 par mois pour tout le site |
+| Reconnaître un visiteur | Un cookie avec un numéro au hasard, le compteur reste sur le serveur. Une limite plus large par adresse IP (40 par jour proposé), transformée en code et jamais gardée en clair. Pas d'empreinte de l'appareil, pas de compte |
+| Question écrite | Toujours pour l'IA. La devinette par mots-clés disparaît |
+| Questions préparées | Gardées pour les boutons : gratuites, immédiates, relues par Arthur |
+| Suggestions | L'IA en écrit une, le code en choisit une qui avance vers le contact |
 | Recherche | Pas de RAG : le contenu est petit |
-| Accès à la base | L'IA n'y touche pas. Notre code lit le publié et lui donne les faits |
+| Accès à la base | L'IA n'y touche pas. Notre code lit le publié à chaque question et lui donne les faits |
 | Ton | Ne juge pas Arthur, ne ment pas, ne cite pas la ville, ne dit jamais que Minerva a été fait seul |
 | Discussions | Non enregistrées par notre site |
 
@@ -65,14 +69,18 @@ la carte se rouvre à l'arrivée, même discussion   [ Revenir où j'étais ]
 question → limites → tri → notre code lit les faits → rédaction → contrôle → réponse
                        └ hors sujet : phrase fixe, et on s'arrête
 ```
-- [ ] **Limites** : 200 caractères, 10 questions par jour, 600 par mois. Une panne de l'IA n'est pas décomptée.
+- [ ] **Image d'abord** : le compteur, zéro question, IA lente ou en panne. Validée avant de coder.
+- [ ] **Limites** : 200 caractères, 10 questions par jour par cookie, une limite plus large par IP, 600 par mois. Une panne de l'IA n'est pas décomptée.
+- [ ] **Un seul point de branchement** : le faux modèle en test, celui de Lovable en ligne. Le faux modèle est rangé avec les tests, et un contrôle échoue s'il apparaît dans le site final.
 - [ ] **Tri** : l'IA choisit un sujet dans une liste fermée, ou « hors sujet ».
 - [ ] **4 outils de lecture** : profil, recherche de projets, détail d'un projet, infos pratiques. Seulement du contenu publié.
 - [ ] **Toujours à jour** : les faits sont relus dans le contenu publié à chaque question, rien n'est gardé par l'IA. Un projet supprimé ou dépublié disparaît de ses réponses, un projet ajouté ou renommé y entre, sans toucher au code. Les réponses préparées, elles, se modifient dans le back office.
 - [ ] **Tests de mise à jour** : projet supprimé, dépublié, renommé, ajouté, et une ancienne discussion qui parle d'un projet supprimé.
 - [ ] **Contrôle** : format, longueur, destination dans la liste, pas de jugement, pas de ville, pas de lien extérieur, Minerva en équipe.
-- [ ] **Secours** : si l'IA est lente, en panne ou au plafond, les réponses préparées prennent le relais.
+- [ ] **Secours** : si l'IA est lente, en panne ou au plafond, l'assistant le dit simplement, puis propose les questions préparées et « Lui écrire ». Il ne devine pas.
+- [ ] **Suggestions** : après chaque réponse, une question écrite par l'IA en même temps que la réponse, et une choisie par le code. Deux de suite au maximum sur un sujet, jamais une question déjà posée, sans réponse dans les faits ou qui met Arthur en difficulté. Sinon, une question préparée. Une suggestion écrite par l'IA compte dans les 10.
 - [ ] **Ce que le visiteur lit** sous le champ : « Assistant IA, 10 questions par jour », puis « Encore 7 questions aujourd'hui ». À zéro, les questions prêtes restent ouvertes, avec « Lui écrire ». Les questions prêtes ne comptent pas.
+- [ ] **Répétition avec un petit modèle Claude**, à la fin de l'étape : nos règles, les faits et les 52 questions. Les réponses sont contrôlées, les règles corrigées, puis on recommence. Ce n'est pas le modèle final.
 - [ ] **Messages pour Lovable** : le SQL corrigé du compteur et le message de reprise du code. Je ne touche pas à `drizzle/`.
 
 Un mode simulé, sur ton PC seulement, permet de voir la ligne des questions et les cas de panne. **Je m'arrête : tu juges.**
@@ -81,7 +89,8 @@ Un mode simulé, sur ton PC seulement, permet de voir la ligne des questions et 
 - [ ] Vérifier la bonne méthode pour reprendre notre code dans **le même projet Lovable**, sans qu'il le réécrive.
 - [ ] Vérifier les 8 failles de paquets signalées et si notre version est concernée.
 - [ ] Toi : désactiver « AI app context », vérifier que la recharge automatique est coupée, faire appliquer le SQL.
-- [ ] En aperçu : passer les 50 questions avec la vraie IA, comparer 2 modèles, mesurer le coût réel, essayer le compteur à plusieurs en même temps.
+- [ ] En aperçu : passer les 52 questions avec la vraie IA, comparer 2 modèles, mesurer le coût réel, essayer le compteur à plusieurs en même temps.
+- [ ] Retirer l'attente simulée de 1,2 s et la devinette par mots-clés. Sortir les réponses préparées du code vers le back office.
 - [ ] Corriger dans le back office les vieux textes de la base.
 - [ ] Publier, seulement avec ton accord.
 
@@ -89,6 +98,7 @@ Un mode simulé, sur ton PC seulement, permet de voir la ligne des questions et 
 
 ## À concevoir à la fin : mener vers la prise de contact
 Demande d'Arthur, le 2 janvier 2027. Rien n'est encore conçu ni codé.
+- [ ] La forme des messages et des mails à envoyer, et les textes du portfolio.
 - [ ] Les questions suggérées s'enchaînent pour mener peu à peu vers un contact avec Arthur.
 - [ ] Quand il reste 2 ou 3 questions au visiteur, l'assistant propose de prendre contact. Son message ne parle pas du nombre de questions restantes.
 
@@ -133,3 +143,4 @@ Un court point après chaque tâche. Aucun commit sans t'avoir montré le messag
 | 2 janvier 2027 | Étape 2 codée : l'étoile attend à droite du nom du projet et suit la lecture, la discussion continue d'une page à l'autre, « Revenir où j'étais » et le bouton « Retour » ramènent au même endroit. Réponses écrites pour les 5 projets qui n'en avaient pas, à partir de leurs pages. Sur téléphone, le mot « Une question ? » ne s'affiche pas quand le nom du projet ne lui laisse pas la place. Testé en 1440, 390 et 320 px, pas encore sur un vrai téléphone | Les pages de projet, et les réponses des 5 projets |
 | 2 janvier 2027 | Question d'Arthur : que se passe-t-il si un projet change ? Défaut corrigé : l'étoile ne parle plus d'un projet retiré du site. Limite jusqu'à l'étape 4 : un projet ajouté n'a pas encore de réponses, et un projet modifié garde ses anciennes réponses préparées | |
 | 2 janvier 2027 | Étape 3 codée. `src/lib/agent/facts.ts` écrit les faits à partir du contenu publié : un projet supprimé, dépublié, renommé ou ajouté est suivi, c'est testé. Les infos pratiques vides sont annoncées comme « le site ne le précise pas ». 52 questions de test dans `src/test/agent-questions.ts` : 32 avec réponse, 5 sans réponse, 5 hors sujet, 10 pièges. Les 37 premières sont vérifiées contre les faits ; les hors sujet et les pièges attendent l'étape 4. « Cinq personnes » disparaît à la lecture, sur tout le site. L'étoile répond aussi sur Python, PHP et SQL. Rien n'utilise encore la fiche des faits à l'écran | La fiche des faits et les questions |
+| 2 janvier 2027 | Décisions d'Arthur : faux modèle d'abord, puis répétition avec Claude, puis Lovable. Visiteur reconnu par cookie, avec une limite plus large par IP, comme le font souvent les journaux en ligne ([comparaison](https://paywallproject.com/cookie-based-versus-ip-based-paywall-solutions), [limites de l'IP selon Cloudflare](https://blog.cloudflare.com/advanced-rate-limiting)). L'IA remplace la devinette par mots-clés. On construit d'abord, on peaufine à la fin | |
