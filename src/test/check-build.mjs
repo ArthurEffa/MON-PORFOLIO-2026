@@ -8,7 +8,7 @@ const files = found.flatMap((folder) => readdirSync(folder, { recursive: true, w
 const read = files.map((file) => ({ file: file.replaceAll("\\", "/"), text: readFileSync(file, "utf8") }));
 const forBrowser = read.filter(({ file }) => /\/(client|public)\//.test(file));
 const faults = [
-  ...read.filter(({ text }) => text.includes("outage asked for")).map(({ file }) => `the AI for trying is in ${file}`),
+  ...read.filter(({ text }) => ["outage asked for", "Can he start in March?"].some((mark) => text.includes(mark))).map(({ file }) => `what is only for trying is in ${file}`),
   ...["LOVABLE_API_KEY", "SUPABASE_SERVICE_ROLE_KEY", "You are the assistant of the portfolio"].flatMap((secret) => forBrowser.filter(({ text }) => text.includes(secret)).map(({ file }) => `"${secret}" is in ${file}`)),
 ];
 if (forBrowser.length === 0) faults.push("no file for the browser was found");

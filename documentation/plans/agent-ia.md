@@ -24,7 +24,7 @@ L'étoile se déplace déjà sur l'accueil et répond avec des **réponses prép
 | Recherche | Pas de RAG : le contenu est petit |
 | Accès à la base | L'IA n'y touche pas. Notre code lit le publié à chaque question et lui donne les faits |
 | Ton | Ne juge pas Arthur, ne ment pas, ne cite pas la ville, ne dit jamais que Minerva a été fait seul |
-| Discussions | Non enregistrées par notre site |
+| Discussions | Sujets et résultats comptés sans nom. Le texte n'est gardé que 30 jours, et seulement sans réponse |
 
 ## Étape 0. La documentation, avant tout code
 - [x] Ce plan, et sa ligne dans le tableau de [la documentation](../README.md).
@@ -85,7 +85,17 @@ question → limites → tri → notre code lit les faits → rédaction → con
 
 Un mode simulé, sur ton PC seulement, permet de voir la ligne des questions et les cas de panne. **Je m'arrête : tu juges.**
 
+## Étape 4 bis. Savoir ce que les visiteurs demandent
+Demande d'Arthur, le 2 janvier 2027.
+- [x] Image de la page « Assistant » validée.
+- [x] La mesure, sans le texte des questions, sauf celles sans réponse.
+- [x] La page « Assistant » du back office.
+- [x] Coordonnées retirées avant l'envoi, et l'assistant le dit dans sa réponse. Pas de phrase sous le champ.
+- [x] Place d'une réponse portée de 1 200 à 8 000 tokens : la réflexion de l'IA compte dedans. Une réponse coupée n'est jamais montrée.
+- [x] `statistiques.sql` pour Lovable. Pas encore exécuté.
+
 ## Étape 5. Le passage chez Lovable
+- [ ] Une courte page de confidentialité, à écrire avec Arthur avant de publier : cookie, IA, statistiques.
 - [ ] Envoyer à Lovable [le message et le SQL préparés](../lovable/message.md). Le SQL n'a pas encore été exécuté.
 - [ ] Vérifier la bonne méthode pour reprendre notre code dans **le même projet Lovable**, sans qu'il le réécrive.
 - [ ] Vérifier les 8 failles de paquets signalées et si notre version est concernée.
@@ -104,7 +114,7 @@ Demande d'Arthur, le 2 janvier 2027. Rien n'est encore conçu ni codé.
 - [ ] Quand il reste 2 ou 3 questions au visiteur, l'assistant propose de prendre contact. Son message ne parle pas du nombre de questions restantes.
 
 ## Plus tard, pas dans ce plan
-Résumé et e-mail écrits par l'IA, choix du profil du visiteur, statistiques anonymes.
+Résumé et e-mail écrits par l'IA, choix du profil du visiteur, sections du site les plus vues.
 
 ## Fichiers
 **Étapes 1 et 2**
@@ -149,3 +159,4 @@ Un court point après chaque tâche. Aucun commit sans t'avoir montré le messag
 | 2 janvier 2027 | Guide pour reprendre le projet sans le connaître : [08-reprendre-le-projet.md](../08-reprendre-le-projet.md) | |
 | 2 janvier 2027 | Décision d'Arthur : les questions cliquées comptent aussi dans les 10 du jour. À zéro, seul le contact reste ouvert | Le nouvel écran à zéro |
 | 2 janvier 2027 | Décision d'Arthur : changer de navigateur redonne 10 questions, on laisse. Les raisons sont dans [L'agent IA](../06-agent-ia.md#changer-de-navigateur-redonne-10-questions--cest-voulu). À l'étape 5, essayer les limites de 40 par connexion et de 600 par mois | |
+| 2 janvier 2027 | Étape 4 bis codée. Barres inspirées de [Plausible](https://plausible.io/plausible.io) et [Tremor](https://tremor.so/docs/visualizations/bar-list). Ajout : le clic sur un moyen de contact. Découvert : le back office ne s'ouvre pas en local, il manque les secrets de connexion. Les infos pratiques se rempliront donc dans l'aperçu de Lovable | La page, sur l'image et dans l'aperçu |

@@ -7,7 +7,7 @@ import { closings, limits, replySchema, type Closing, type Reply } from "./agent
 // "to" is where the guide offers to go, "choice" what came of it, and "from" the place to come back to.
 export type Choice = "stayed" | "closed" | "left" | "arrived" | "back";
 export type Origin = { at: string; y: number; path?: string };
-export type Ask = { about: string; topic: number; typed?: string; reply?: Reply; to?: string; choice?: Choice; from?: Origin };
+export type Ask = { about: string; topic: number; typed?: string; isSuggested?: boolean; reply?: Reply; to?: string; choice?: Choice; from?: Origin };
 
 const key = "guide-talk-2";
 const none: readonly Ask[] = [];
@@ -47,8 +47,25 @@ export function settle(asked: Ask, reply: Reply, more: Pick<Ask, "about" | "to">
 // A question without an answer makes room for the same one, asked again.
 export const withdraw = (asked: Ask) => write(read().filter((ask) => ask !== asked));
 export const rememberAsk = (ask: Ask) => write([...read(), ask]);
+export const hasTalked = () => read().length > 0;
+
+// A number drawn for this conversation, to count it without knowing who it is.
+const idKey = "guide-talk-id";
+let id: string | undefined;
+export function talkId(): string {
+  try { id ??= sessionStorage.getItem(idKey) ?? undefined; } catch { /* Private browsing: kept for this page only. */ }
+  if (id === undefined) {
+    id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    try { sessionStorage.setItem(idKey, id); } catch { /* The same. */ }
+  }
+  return id;
+}
 // Starts again from nothing.
-export const forget = () => write(none);
+export function forget() {
+  id = undefined;
+  try { sessionStorage.removeItem(idKey); } catch { /* The same. */ }
+  write(none);
+}
 // What the visitor answered to the last offer.
 export function decide(choice: Choice, from?: Origin) {
   const last = read().at(-1);

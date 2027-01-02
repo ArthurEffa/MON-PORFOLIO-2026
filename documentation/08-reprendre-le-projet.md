@@ -17,7 +17,7 @@ cp .env.example .env      # puis remplir les valeurs, à demander à Arthur
 pnpm dev                  # http://localhost:8080
 ```
 
-Le site lit la vraie base en lecture. L'assistant utilise un faux modèle : gratuit, sans clé. Si un changement de style n'apparaît pas, enregistrer à nouveau `src/styles.css`.
+Le site lit la vraie base en lecture. L'assistant utilise un faux modèle : gratuit, sans clé. Le back office ne s'ouvre pas en local ([pourquoi](04-back-office.md)). Si un changement de style n'apparaît pas, enregistrer à nouveau `src/styles.css`.
 
 ## 3. Travailler
 

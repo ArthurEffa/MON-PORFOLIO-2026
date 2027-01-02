@@ -75,7 +75,32 @@ Décision d'Arthur, le 2 janvier 2027. Sans compte, le visiteur n'est reconnu qu
 
 Les limites de 40 par connexion et de 600 par mois arrêtent les abus. **Point faible connu** : une seule connexion qui pose 40 questions chaque jour viderait le mois en 15 jours. Si cela arrive, baisser `perAddress` dans `reply.ts`. Ces deux limites ne marchent pas avec le faux compteur : à essayer à l'étape 5.
 
-**Vie privée** : le visiteur est reconnu par un numéro au hasard, dans un cookie gardé 24 heures. L'adresse de sa connexion est transformée en code, différent chaque jour. Les questions ne sont pas enregistrées par le site. Elles sont envoyées à l'IA de Lovable.
+**Vie privée** : le visiteur est reconnu par un numéro au hasard, dans un cookie gardé 24 heures. L'adresse de sa connexion est transformée en code, différent chaque jour. Les questions sont envoyées à l'IA de Lovable. Le site ne garde le texte que de celles restées sans réponse, pendant 30 jours.
+
+## Les statistiques
+La page « Assistant » du back office montre ce que les visiteurs demandent, où ils s'arrêtent et ce qui les mène au contact.
+
+| Ce qui est gardé | Combien de temps |
+|---|---|
+| Pour chaque question : le sujet, le résultat, l'heure, la langue, téléphone ou ordinateur, écrite ou cliquée. **Jamais le texte** | 1 an |
+| « OK, on y va », « Rester ici », le passage au contact, le clic sur un moyen de contact | 1 an |
+| Le texte d'une question, seulement si le site n'avait pas la réponse. E-mails, liens et numéros sont retirés | 30 jours |
+
+- Une discussion porte un numéro tiré au hasard, sans lien avec le cookie ni avec l'adresse du visiteur.
+- E-mails, numéros et liens sont retirés **dans le navigateur**, avant l'envoi. L'assistant le dit alors à la fin de sa réponse, et seulement dans ce cas. Décision d'Arthur : pas de phrase permanente sous le champ, pour ne pas charger la carte.
+- Un nom écrit dans une question ne peut pas être reconnu. La CNIL conseille de [prévenir avant la première question](https://www.cnil.fr/fr/chatbots-les-conseils-de-la-cnil-pour-respecter-les-droits-des-personnes) : ce sera dans la page de confidentialité.
+- Les visites d'Arthur ne comptent pas : ouvrir le back office laisse une marque dans son navigateur. À refaire dans chaque navigateur.
+- L'effacement se fait quand une question arrive ou quand la page est ouverte.
+- Une question en panne n'est pas comptée comme une question, mais comme une panne.
+- En local, les chiffres sont inventés (`src/test/fake-journal.ts`).
+
+| Fichier | Rôle |
+|---|---|
+| `src/lib/guide-trace.ts` | Ce que la carte envoie |
+| `src/lib/agent/journal.ts`, `journal.server.ts` | Ce qu'on garde, et l'écriture dans la base |
+| `src/lib/agent/report.ts`, `report.functions.ts` | Le calcul des chiffres, et l'accès réservé au propriétaire |
+| `src/components/admin/assistant-admin.tsx`, `src/admin-assistant.css` | La page |
+| `documentation/lovable/statistiques.sql` | Les deux tables |
 
 ## Les suggestions (`guide-next.ts`)
 Deux questions après chaque réponse : une écrite par l'IA, puis une du site qui avance (son rôle, puis Arthur et le contact). Pas plus de deux de suite sur un même projet, jamais deux fois la même.

@@ -1,9 +1,11 @@
 import { askAssistant, countPrepared } from "./agent/ask.functions";
+import { withoutContact } from "./agent/personal";
 import { closings, limits, pastSent } from "./agent/reply";
 import type { Lang } from "./copy";
 import { rememberAsk, rememberCounted, rememberLeft, settle, withdraw, type Ask } from "./guide-memory";
 import { aboutOf } from "./guide-places";
 import { said } from "./guide-said";
+import { traceOf } from "./guide-trace";
 
 // Long enough to see it look for a prepared answer.
 const thinkingTime = 1200;
@@ -12,8 +14,8 @@ const networkTime = 20_000;
 const wait = (time: number) => new Promise<void>((resolve) => { setTimeout(resolve, time); });
 
 // The answer is already on the page: only the count is asked for. If the count does not come, the visitor still gets the answer.
-async function answerPrepared(ask: Ask) {
-  const [taken] = await Promise.all([countPrepared({ signal: AbortSignal.timeout(networkTime / 4) }).catch(() => undefined), wait(thinkingTime)]);
+async function answerPrepared(ask: Ask, l: Lang) {
+  const [taken] = await Promise.all([countPrepared({ data: { about: ask.about, topic: ask.topic, trace: traceOf(ask, l) }, signal: AbortSignal.timeout(networkTime / 4) }).catch(() => undefined), wait(thinkingTime)]);
   if (!taken) return;
   rememberCounted(taken.left, taken.closing);
   if (taken.closing) settle(ask, { status: taken.closing }, { about: ask.about });
@@ -26,10 +28,10 @@ export async function answer(ask: Ask, past: readonly Ask[], l: Lang, placeOf: (
   const isRetry = again?.reply?.status === "failed" && again.typed === ask.typed;
   if (again && isRetry) withdraw(again);
   rememberAsk(ask);
-  if (ask.typed === undefined) return answerPrepared(ask);
+  if (ask.typed === undefined) return answerPrepared(ask, l);
   try {
-    const before = past.filter(({ reply }) => reply?.status !== "failed").slice(-pastSent).map((old) => ({ question: said.question(old, l).slice(0, limits.letters), answer: said.answer(old, l).slice(0, 700) }));
-    const { reply, left } = await askAssistant({ data: { l, question: ask.typed, about: ask.about, past: before }, signal: AbortSignal.timeout(networkTime) });
+    const before = past.filter(({ reply }) => reply?.status !== "failed").slice(-pastSent).map((old) => ({ question: withoutContact(said.question(old, l)).slice(0, limits.letters), answer: said.answer(old, l).slice(0, 700) }));
+    const { reply, left } = await askAssistant({ data: { l, question: withoutContact(ask.typed).slice(0, limits.letters), about: ask.about, past: before, trace: traceOf(ask, l) }, signal: AbortSignal.timeout(networkTime) });
     rememberLeft(left, closings.find((closing) => closing === reply.status));
     const about = reply.status === "answered" ? aboutOf(reply.sheet) : ask.about;
     const to = reply.sheet === undefined ? undefined : placeOf(reply.sheet);

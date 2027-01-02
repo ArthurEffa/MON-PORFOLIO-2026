@@ -18,6 +18,7 @@ Vérifier aussi dans le navigateur : ordinateur, téléphone, français, anglais
 - `guide-places.test.ts`, `guide-next.test.ts` : destinations, choix du visiteur, suggestions.
 - `agent-facts.test.ts` : les faits suivent le contenu publié.
 - `agent-respond.test.ts` : contrôle des réponses, limites, panne, lenteur.
+- `agent-report.test.ts`, `assistant-admin.test.tsx` : ce qui est gardé, les chiffres et la page « Assistant ».
 - `agent-rehearsal.test.ts` : la répétition avec une IA, lancée à la main.
 - `app-routing.test.tsx` : l'accueil s'ouvre bien.
 

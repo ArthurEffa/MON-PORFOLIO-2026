@@ -10,6 +10,7 @@ import { CopyButton } from "@/components/copy-button";
 import { GuideBehind } from "@/components/guide-trail";
 import { SectionLink } from "@/components/section-link";
 import { GuideSummary } from "@/components/guide-summary";
+import { noteMove } from "@/lib/guide-trace";
 import { glide, useCurrentSection, useLang, useTexts } from "@/components/portfolio-hooks";
 import { availableCvs } from "@/lib/portfolio-cv";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -77,7 +78,7 @@ export function SkipLink() {
 // The slanted arrow is the usual sign for a link that leaves the site.
 function OutsideLink({ url, children = "LinkedIn" }: { url: string; children?: ReactNode }) {
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="outside-link">
+    <a href={url} target="_blank" rel="noopener noreferrer" className="outside-link" onClick={() => noteMove("wrote")}>
       {children}<ArrowUpRight size={18} aria-hidden="true" />
       <NewTab />
     </a>
@@ -173,12 +174,12 @@ export function ContactBanner() {
       <dl className="contact-list">
         <div data-reveal="fade">
           <dt>{t("contact.email")}</dt>
-          <dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd>
+          <dd><a href={`mailto:${profile.email}`} onClick={() => noteMove("wrote")}>{profile.email}</a></dd>
           <dd><CopyButton value={profile.email} name={l === "fr" ? "l’adresse e-mail" : "the email address"} /></dd>
         </div>
         <div data-reveal="fade">
           <dt>{t("contact.phone")}</dt>
-          <dd><a href={`tel:${profile.phone.replaceAll(" ", "")}`}>{profile.phone}</a></dd>
+          <dd><a href={`tel:${profile.phone.replaceAll(" ", "")}`} onClick={() => noteMove("wrote")}>{profile.phone}</a></dd>
           <dd><CopyButton value={profile.phone} name={l === "fr" ? "le numéro de téléphone" : "the phone number"} /></dd>
         </div>
         <div data-reveal="fade">

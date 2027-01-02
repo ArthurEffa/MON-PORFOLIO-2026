@@ -1,4 +1,5 @@
 import { limits, type Closing, type Reply } from "./agent/reply";
+import { hasContact } from "./agent/personal";
 import { c, type Copy, type Lang } from "./copy";
 import { guideOf } from "./guide-answers";
 import type { Ask } from "./guide-memory";
@@ -14,11 +15,15 @@ const sentences: Record<Exclude<Reply["status"], "answered">, Copy> = {
   month: c("J’ai déjà répondu à beaucoup de questions ce mois-ci. Pour la suite, le plus simple est d’en parler avec Arthur.", "I have already answered many questions this month. To go further, the simplest is to talk with Arthur."),
 };
 
+// Said only to someone who wrote an e-mail, a number or a link: they were taken out before the question was sent.
+const leftOut = c("Je n’ai pas gardé vos coordonnées. Pour les donner à Arthur, écrivez-lui directement.", "I did not keep your contact details. To give them to Arthur, write to him directly.");
+
 export const said = {
   question: ({ about, topic, typed }: Ask, l: Lang) => typed ?? guideOf(about)?.topics[topic]?.question[l] ?? "",
-  answer: ({ about, topic, reply }: Ask, l: Lang) => {
+  answer: ({ about, topic, typed = "", reply }: Ask, l: Lang) => {
     if (!reply) return guideOf(about)?.topics[topic]?.answer[l] ?? sentences.unstated[l];
-    return reply.status === "answered" ? (reply.text ?? "") : sentences[reply.status][l];
+    const text = reply.status === "answered" ? (reply.text ?? "") : sentences[reply.status][l];
+    return hasContact(typed) ? `${text} ${leftOut[l]}` : text;
   },
   closing: (closing: Closing, l: Lang) => sentences[closing][l],
 };

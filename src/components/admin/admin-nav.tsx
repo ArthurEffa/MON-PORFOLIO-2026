@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { BriefcaseBusiness, FilePlus2, FolderKanban, GraduationCap, Images, Layers3, LayoutDashboard, Settings, Type, UserRound } from "lucide-react";
+import { BriefcaseBusiness, ChartNoAxesColumn, FilePlus2, FolderKanban, GraduationCap, Images, Layers3, LayoutDashboard, Settings, Type, UserRound } from "lucide-react";
 
 const groups = [
   {
@@ -27,6 +27,7 @@ export function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav aria-label="Menu de l’administration" className="admin-nav">
       <Link to="/admin" activeOptions={{ exact: true, includeHash: true }} onClick={onNavigate}><LayoutDashboard size={18} aria-hidden="true" /> Tableau de bord</Link>
+      <Link to="/admin/$module" params={{ module: "assistant" }} activeOptions={{ exact: true, includeHash: true }} onClick={onNavigate}><ChartNoAxesColumn size={18} aria-hidden="true" /> Assistant</Link>
       {groups.map((group) => (
         <div key={group.title} className="admin-nav-group">
           <span>{group.title}</span>

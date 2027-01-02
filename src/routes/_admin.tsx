@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Outlet, Link, redirect, useRouter } from "@tanstack/react-router";
 import { Menu } from "lucide-react";
 import { ManageAccountButton, SignOutButton } from "@lovable.dev/lovable-auth-js";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { leaveOwnerMark } from "@/lib/guide-trace";
 import { lovable } from "@/integrations/lovable-client";
 
 const ADMIN_USER_ID = "8a55019d-3e10-4fec-99a8-2276659eb1fb";
@@ -36,6 +37,7 @@ function AdminAccount({ email }: { email: string }) {
 function AdminLayout() {
   const { adminUser } = Route.useRouteContext();
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(leaveOwnerMark, []);
   const email = adminUser.email ?? "Compte administrateur";
   return (
     <div className="admin-shell">

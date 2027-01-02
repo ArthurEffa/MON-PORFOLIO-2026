@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { noteMove } from "@/lib/guide-trace";
 import { useLang } from "@/components/portfolio-hooks";
 
 // The word stays the same width while it changes, so the row does not move.
@@ -12,7 +13,10 @@ export function CopyButton({ value, name }: { value: string; name: string }) {
     copied: l === "fr" ? "Copié" : "Copied",
     failed: l === "fr" ? "Échec" : "Failed",
   };
-  const copy = () => navigator.clipboard.writeText(value).then(() => setState("copied"), () => setState("failed"));
+  const copy = () => {
+    noteMove("wrote");
+    return navigator.clipboard.writeText(value).then(() => setState("copied"), () => setState("failed"));
+  };
   return (
     <>
       <button type="button" className="copy-button" onClick={copy} onBlur={() => setState("ready")}>

@@ -13,6 +13,7 @@ import { useLeaveTalk, useTrips } from "@/lib/guide-move";
 import { nextAsks, type Next } from "@/lib/guide-next";
 import { destinationOf, destinationOfSheet, pageOf, see } from "@/lib/guide-places";
 import { said } from "@/lib/guide-said";
+import { noteMove } from "@/lib/guide-trace";
 import { portfolioQueryOptions } from "@/lib/portfolio-query";
 
 // Looking for the answer to the last question, or having just found it.
@@ -116,9 +117,9 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
     const to = question.typed === undefined ? unlessSaid(question.about, destinationOf(question.about, question.topic, at, look)) : undefined;
     onAsk({ ...question, ...(to !== undefined && { to }) }, (sheet) => unlessSaid(sheet.replace("project/", ""), destinationOfSheet(sheet, at, look)));
   };
-  const pick = ({ about, topic, written }: Next) => {
+  const pick = ({ about, topic, written }: Next, isSuggested = false) => {
     if (isThinking || isDayOver) return;
-    ask({ about, topic, ...(written !== undefined && { typed: written }) });
+    ask({ about, topic, ...(written !== undefined && { typed: written }), ...(isSuggested && { isSuggested }) });
     // On a phone, the field would bring up the keyboard over the answer.
     focusNext(comesByItself() ? "input" : ".guide-thread");
   };
@@ -146,11 +147,14 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
     return isTalking;
   });
   const go = (to: string) => {
+    noteMove("went");
+    if (to === "contact") noteMove("contact");
     void trips.go(to, { at: at ?? "", y: window.scrollY });
     onDepart();
   };
   const stay = () => {
     decide("stayed");
+    noteMove("stayed");
     focusNext(comesByItself() ? "input" : ".guide-thread");
   };
   const comeBack = (from: Origin) => {
@@ -199,13 +203,13 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
                     ? <Looking />
                     : words.length > 0 && <p className="guide-answer" data-fresh={isFresh}>
                         {words.map((word, place) => <span key={place} style={{ animationDelay: `${place * wordTime}ms` }}>{word} </span>)}
-                        {(status === "unstated" || status === "opinion") && <SectionLink section="contact">{isFrench ? "Lui écrire" : "Write to him"}</SectionLink>}
+                        {(status === "unstated" || status === "opinion") && <SectionLink section="contact" onClick={() => noteMove("contact")}>{isFrench ? "Lui écrire" : "Write to him"}</SectionLink>}
                       </p>}
                   {!isLooking && <GuideChoice ask={past} isLast={isLast} delay={delay} onGo={go} onStay={stay} onBack={comeBack} />}
                   {isOver && <p className="guide-over" style={{ animationDelay: `${delay}ms` }}>{said.closing(closing, l)}</p>}
                   {(isOver || (isLast && !isThinking && status === "failed")) && <div className="guide-acts" style={{ animationDelay: `${delay}ms` }}>
                     {!isOver && <button type="button" onClick={() => ask({ about: past.about, topic: -1, ...(past.typed !== undefined && { typed: past.typed }) })}>{isFrench ? "Réessayer" : "Try again"}</button>}
-                    <SectionLink section="contact">{isFrench ? "Écrire à Arthur" : "Write to Arthur"}</SectionLink>
+                    <SectionLink section="contact" onClick={() => noteMove("contact")}>{isFrench ? "Écrire à Arthur" : "Write to Arthur"}</SectionLink>
                   </div>}
                 </div>
               );
@@ -213,11 +217,11 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
           </div>
           : <div className="guide-questions">
             {asks.length > 0 && <button type="button" className="guide-resume" onClick={resume}>{isFrench ? "Reprendre" : "Resume"}<span className="sr-only"> {isFrench ? "la discussion" : "the conversation"}</span></button>}
-            {isDayOver && <SectionLink section="contact">{isFrench ? "Écrire à Arthur" : "Write to Arthur"}</SectionLink>}
+            {isDayOver && <SectionLink section="contact" onClick={() => noteMove("contact")}>{isFrench ? "Écrire à Arthur" : "Write to Arthur"}</SectionLink>}
             {!isDayOver && shown.map(({ question, topic }) => <button key={question.en} type="button" onClick={() => pick({ about: subject, topic })}>{question[l]}</button>)}
           </div>}
         {next.length > 0 && <div key={asks.length} className="guide-questions guide-next" style={{ animationDelay: `${live === "fresh" && choice === undefined ? writingTime(last, l) : 0}ms` }}>
-          {next.map((to) => <button key={`${to.about}-${to.topic}`} type="button" onClick={() => pick(to)}>{to.written ?? guideOf(to.about)?.topics[to.topic]?.question[l]}</button>)}
+          {next.map((to) => <button key={`${to.about}-${to.topic}`} type="button" onClick={() => pick(to, true)}>{to.written ?? guideOf(to.about)?.topics[to.topic]?.question[l]}</button>)}
         </div>}
         <form className="guide-field" onSubmit={send}>
           <span><GuideStar /></span>

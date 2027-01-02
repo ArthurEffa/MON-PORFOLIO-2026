@@ -4,7 +4,7 @@
 
 > Voici un assistant déjà codé et testé. Ne le réécris pas et ne change pas son apparence.
 >
-> 1. **Base.** Applique `documentation/lovable/compteur.sql` comme migration, sans le modifier. S'il pose un problème, explique-le avant de changer quoi que ce soit. Puis régénère les types.
+> 1. **Base.** Applique `documentation/lovable/compteur.sql`, puis `documentation/lovable/statistiques.sql`, comme migrations, sans les modifier. S'il y a un problème, explique-le avant de changer quoi que ce soit. Puis régénère les types.
 > 2. **Modèle.** Ajoute `openai/gpt-6-luna` avec `npx ai-gateway generate --model openai/gpt-6-luna`. Puis mets ce nom dans `src/lib/agent/model.server.ts`, seul endroit où le modèle est choisi.
 > 3. **Secrets.** Vérifie que `LOVABLE_API_KEY` et `SUPABASE_SERVICE_ROLE_KEY` existent côté serveur. Ne les affiche pas.
 > 4. **Ne publie pas.** Donne l'adresse d'aperçu.
@@ -19,6 +19,9 @@
 - [ ] Recharger la page et poser une question : le compteur continue.
 - [ ] Deux onglets qui posent leur 10e question en même temps : une seule passe.
 - [ ] Changer de navigateur : 10 nouvelles questions, mais le compteur de la connexion continue. La 41e question écrite du jour est refusée.
+- [ ] Page « Assistant » du back office : une question posée depuis un autre navigateur s'ajoute, celles d'Arthur non.
+- [ ] « Retirer » efface la question sans réponse.
+- [ ] Les tables `assistant_events` et `assistant_unanswered` ne se lisent pas avec la clé publique.
 - [ ] La table `assistant_usage` ne se lit pas avec la clé publique.
 - [ ] Les 52 questions avec la vraie IA ([répétition](../08-reprendre-le-projet.md#répéter-avec-une-ia)).
 - [ ] Le coût réel d'une question, multiplié par 600.

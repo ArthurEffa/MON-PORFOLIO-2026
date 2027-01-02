@@ -1,3 +1,4 @@
+import { noteMove } from "@/lib/guide-trace";
 import { useState } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { useLang } from "@/components/portfolio-hooks";
@@ -52,8 +53,8 @@ export function GuideSummary({ content }: { content: PortfolioContent }) {
           <div className="guide-send">
             <CopyButton key={kind} value={text} name={isFrench ? "le texte" : "the text"} />
             {kind === "message" && <>
-              <a href={`mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`}>{isFrench ? "Ouvrir dans mon e-mail" : "Open in my e-mail"}</a>
-              <a href={`https://wa.me/${profile.phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">{isFrench ? "Ouvrir WhatsApp" : "Open WhatsApp"}<span className="sr-only"> {isFrench ? "(nouvel onglet)" : "(new tab)"}</span></a>
+              <a href={`mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`} onClick={() => noteMove("wrote")}>{isFrench ? "Ouvrir dans mon e-mail" : "Open in my e-mail"}</a>
+              <a href={`https://wa.me/${profile.phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`} onClick={() => noteMove("wrote")} target="_blank" rel="noopener noreferrer">{isFrench ? "Ouvrir WhatsApp" : "Open WhatsApp"}<span className="sr-only"> {isFrench ? "(nouvel onglet)" : "(new tab)"}</span></a>
             </>}
           </div>
         </div>

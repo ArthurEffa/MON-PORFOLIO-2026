@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { getCookie, getRequestHeader, getRequestIP, setCookie } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { readPublishedPortfolio } from "../portfolio-content.server";
-import { assistantFor } from "./assistant.server";
+import { assistantFor, journalFor } from "./assistant.server";
+import { keepQuestion, moveSchema, subjectOf, traceSchema } from "./journal";
 import { askedSchema } from "./reply";
 import { respond } from "./respond";
 
@@ -18,8 +19,27 @@ function assistant() {
 }
 
 export const askAssistant = createServerFn({ method: "POST" })
-  .inputValidator(askedSchema)
-  .handler(async ({ data }) => respond(data, { read: readPublishedPortfolio, ...(await assistant()) }));
+  .inputValidator(askedSchema.extend({ trace: traceSchema.optional() }))
+  .handler(async ({ data: { trace, ...asked } }) => {
+    const { journal, ...rest } = await assistant();
+    const answer = await respond(asked, { read: readPublishedPortfolio, ...rest });
+    await keepQuestion(journal, trace, { status: answer.reply.status, subject: answer.reply.sheet, left: answer.left }, asked);
+    return answer;
+  });
 
 // A prepared question was clicked: it counts like the others.
-export const countPrepared = createServerFn({ method: "POST" }).handler(async () => (await assistant()).counter.takePrepared());
+export const countPrepared = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ about: z.string().max(80), topic: z.number().int().min(0).max(99), trace: traceSchema.optional() }))
+  .handler(async ({ data: { about, topic, trace } }) => {
+    const { counter, journal } = await assistant();
+    const taken = await counter.takePrepared();
+    await keepQuestion(journal, trace, { status: taken.closing ?? "answered", subject: subjectOf(about, topic), left: taken.left });
+    return taken;
+  });
+
+// What the visitor did with an answer: went where it leads, or to the contact.
+export const noteAssistant = createServerFn({ method: "POST" })
+  .inputValidator(moveSchema)
+  .handler(async ({ data }) => {
+    await (await journalFor()).note(data);
+  });

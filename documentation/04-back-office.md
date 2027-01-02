@@ -4,10 +4,13 @@ Adresse : `/admin`. Il permet de changer le contenu sans toucher au code.
 
 > **Attention :** le site en local et le site en ligne utilisent **la même base**. Une modification enregistrée en local se voit aussi en ligne.
 
+> **En local, le back office ne s'ouvre pas** sans `LOVABLE_AUTH_SECRET` et `LOVABLE_AUTH_CLIENT_SECRET`, gardés par Lovable. On le regarde dans l'aperçu de Lovable.
+
 ## Les modules
 
 | Module | Ce qu'on y change |
 |---|---|
+| Assistant | Rien à remplir : ce que les visiteurs demandent à l'assistant ([détails](06-agent-ia.md#les-statistiques)) |
 | Profil | Nom, phrase de la hero, contacts, portrait |
 | Textes du site | Titres, boutons, libellés, chiffres |
 | Projets | Textes, technologies, liens, présence sur l'accueil |
