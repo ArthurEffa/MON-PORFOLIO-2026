@@ -74,6 +74,14 @@ Image validée par Arthur, le 2 janvier 2027.
 
 Une liste a un nom (50 caractères) et quelques mots (80). `check.ts` lit chaque ligne comme une phrase. Si les faits ne disent rien de plus que les noms, l'IA fait une phrase, sans remplissage. L'affichage est dans `guide-answer.tsx`. Quand la liste est trop longue pour la carte, « OK, on y va » et « Rester ici » restent visibles.
 
+### Écrire comme Arthur
+Ajouté le 2 janvier 2027. Deux choses dans la consigne :
+
+- **Ses règles** (« How to write ») : phrases courtes, sujet, verbe, complément. Un fait par phrase, pas de remplissage, « Arthur EFFA » quand on le présente.
+- **Ses réponses validées** (« MODELS »). Pour en ajouter une : mettre `isModel: true` sur la question, dans `guide-answers.ts`. Au clic, le visiteur lit ce texte mot pour mot. S’il écrit la même question, l’IA le reprend ou s’en approche.
+
+Un test vérifie que chaque modèle passe notre contrôle. Si un modèle et les faits se contredisent, l’IA suit les faits.
+
 ### Changer la consigne
 1. Modifier `rules.ts`. Si la forme change : aussi `formFor`, `check.ts` et `reply.ts`.
 2. Lancer les tests.

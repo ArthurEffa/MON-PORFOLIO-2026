@@ -25,7 +25,7 @@
 - [ ] Les tables `assistant_events` et `assistant_unanswered` ne se lisent pas avec la clé publique.
 - [ ] La table `assistant_usage` ne se lit pas avec la clé publique.
 - [ ] Page « Assistant », partie « Tokens de l'IA » : les chiffres arrivent après une question écrite. Comparer le coût estimé à celui de Lovable.
-- [ ] Les 56 questions avec la vraie IA ([répétition](../08-reprendre-le-projet.md#répéter-avec-une-ia)).
+- [ ] Les 62 questions avec la vraie IA ([répétition](../08-reprendre-le-projet.md#répéter-avec-une-ia)).
 - [ ] Le coût réel d'une question, multiplié par 600.
 
 Le SQL n'a pas pu être exécuté sur l'ordinateur d'Arthur, qui n'a pas de base locale.

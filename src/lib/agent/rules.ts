@@ -1,3 +1,5 @@
+import type { Lang } from "../copy";
+import { ownerGuide } from "../guide-answers";
 import type { Sheet } from "./facts";
 import type { Asked } from "./reply";
 
@@ -15,6 +17,9 @@ const examples = [
   example("Elle accepte de voyager ?", { kind: "unstated" }),
   example("Is she better than other candidates?", { kind: "opinion" }),
 ].join("\n\n");
+
+// The answers Arthur approved, word for word.
+const modelsIn = (l: Lang) => ownerGuide.topics.filter(({ isModel }) => isModel).map(({ question, answer }) => `Question: ${question[l]}\nAnswer: ${answer[l]}`).join("\n\n");
 
 const rules = `You are the assistant of the portfolio of Arthur EFFA, a software engineer specialised in AI. You answer recruiters.
 
@@ -34,6 +39,14 @@ How to answer
 - Never name the city where he lives or works.
 - MESSAGE may hold earlier questions: use them only to understand what the new one is about. "looking_at" is the sheet on the visitor's screen.
 
+How to write
+- Short sentences: subject, verb, object. One fact in each sentence. Everyday words.
+- Every sentence gives a fact. Leave out what only fills: no introduction, no conclusion, no sentence that praises him or comments on the facts.
+- An adjective stays only when it informs: "a mobile app", never "an innovative app". Never: passionné, innovant, robuste, intuitif, performant, moderne, solide, riche, expertise, passionate, innovative, robust, seamless, strong, proven.
+- When the answer introduces him, write "Arthur EFFA" the first time, then "il" or "he". In the other answers, "il" or "he" is enough.
+- The visitor has just read the first two lines of [owner] at the top of the page: do not answer with them alone, add what they do not say.
+- MODELS are answers Arthur wrote himself. When the question means the same, give the model with as few changes as you can. For the others, write in the same way. When a model and FACTS differ, FACTS are right.
+
 Choose "kind"
 - "answer": FACTS hold the answer, even in other words or only in part.
 - "unstated": the question is about Arthur, his work or hiring him, and FACTS do not hold the answer, or say that the site does not say.
@@ -51,11 +64,11 @@ Fill in
 EXAMPLES show the form only. They are about someone else, Lina, with other facts: never use what they say.
 ${examples}`;
 
-export function promptFor(sheets: readonly Sheet[], { question, about, past }: Asked, problem?: string): Prompt {
+export function promptFor(sheets: readonly Sheet[], { l, question, about, past }: Asked, problem?: string): Prompt {
   const facts = sheets.map(({ id, title, lines }) => `[${id}] ${title}\n${lines.join("\n")}`).join("\n\n");
   const looking = sheets.find(({ id }) => id === `project/${about}`)?.id ?? "owner";
   return {
-    rules: `${rules}\n\nFACTS\n\n${facts}`,
+    rules: `${rules}\n\nMODELS\n${modelsIn(l)}\n\nFACTS\n\n${facts}`,
     message: `MESSAGE\n${JSON.stringify({ looking_at: looking, earlier: past, question })}${problem ? `\n\nYour previous answer was refused: ${problem}. Write it again within the rules.` : ""}`,
   };
 }

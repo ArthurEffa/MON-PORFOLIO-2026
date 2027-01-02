@@ -3,6 +3,7 @@ import { checkAnswer } from "@/lib/agent/check";
 import { factSheets } from "@/lib/agent/facts";
 import { limits, type Asked } from "@/lib/agent/reply";
 import { respond, type Model } from "@/lib/agent/respond";
+import { ownerGuide } from "@/lib/guide-answers";
 import { promptFor } from "@/lib/agent/rules";
 import { completeContent } from "@/lib/portfolio-complete";
 import { withOwnerSpelling } from "@/lib/portfolio-content";
@@ -66,9 +67,17 @@ describe("what the visitor may read", () => {
   });
   it("refuses what the examples of the rules say", () => {
     const { rules } = promptFor(factSheets(content, "fr"), asked("-"));
-    const answers = [...rules.matchAll(/^Answer: (.*)$/gm)].map(([, answer = ""]) => answer);
+    const answers = [...rules.matchAll(/^Answer: (\{.*)$/gm)].map(([, answer = ""]) => answer);
     expect(answers).toHaveLength(5);
     for (const answer of answers.filter((one) => one.includes("\"answer\""))) expect(checkAnswer(answer, facts, [])).toHaveProperty("problem");
+  });
+  it("accepts the answers the owner approved, which the AI is given as models", () => {
+    const models = ownerGuide.topics.filter(({ isModel }) => isModel);
+    expect(models.length).toBeGreaterThan(0);
+    for (const { answer } of models) for (const l of ["fr", "en"] as const) {
+      expect(promptFor(factSheets(content, l), { ...asked("-"), l }).rules).toContain(answer[l]);
+      expect(check({ text: answer[l], sheet: "owner" })).toHaveProperty("reply");
+    }
   });
   it("keeps a good suggestion and leaves out the others", () => {
     const next = "Comment la base est-elle protégée ?";

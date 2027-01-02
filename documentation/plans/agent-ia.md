@@ -109,7 +109,7 @@ Demande d'Arthur, le 2 janvier 2027. Détails : [Tokens et consigne](../09-token
 - [ ] Toi : connecter le projet Lovable à GitHub. Puis mettre notre code dans une branche à part.
 - [x] Vérifier les 8 failles de paquets signalées : elles viennent de `bun.lock`, notre version est déjà corrigée. À mettre à jour par Lovable.
 - [ ] Toi : désactiver « AI app context », vérifier que la recharge automatique est coupée, faire appliquer le SQL.
-- [ ] En aperçu : passer les 56 questions avec la vraie IA, comparer 2 modèles, mesurer le coût réel, essayer le compteur à plusieurs en même temps.
+- [ ] En aperçu : passer les 62 questions avec la vraie IA, comparer 2 modèles, mesurer le coût réel, essayer le compteur à plusieurs en même temps.
 - [ ] Revoir l'attente de 1,2 s des réponses préparées. La devinette par mots-clés est déjà retirée. Sortir les réponses préparées du code vers le back office.
 - [ ] Corriger dans le back office les vieux textes de la base.
 - [ ] Publier, seulement avec ton accord.

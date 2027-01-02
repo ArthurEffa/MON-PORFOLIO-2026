@@ -7,7 +7,8 @@ import { c, type Copy } from "./copy";
 // "isDetailed": its page says more about it than the card of the home page.
 // A detail of the capture, in percent of the picture as it is shown.
 export type Spot = { x: number; y: number; w: number; h: number };
-export type Topic = { question: Copy; answer: Copy; spot?: Spot; isHidden?: boolean; isDetailed?: boolean; places?: readonly string[]; to?: string };
+// "isModel": the owner approved these very words. The AI is shown them, to write like him.
+export type Topic = { question: Copy; answer: Copy; spot?: Spot; isHidden?: boolean; isModel?: boolean; isDetailed?: boolean; places?: readonly string[]; to?: string };
 export type Guide = { topics: Topic[]; keep: Copy };
 
 const purpose = c("À quoi ça sert ?", "What is it for?");
@@ -20,7 +21,7 @@ export const ownerGuide: Guide = {
   topics: [
     { question: c("Il forme qui ?", "Who does he train?"), isHidden: true, to: "training", places: ["training"], answer: c("300 jeunes en 2026, et environ 50 managers et cadres en 2025. Il a aussi donné une conférence devant 150 personnes.", "300 young people in 2026, and about 50 managers and executives in 2025. He also gave a conference to 150 people.") },
     { question: c("Sur quoi ?", "On what?"), isHidden: true, to: "training", places: ["training"], answer: c("Sur l’IA générative. Les jeunes s’en servent pour créer, financer et promouvoir leurs projets. Les équipes sont accompagnées sur plusieurs jours.", "On generative AI. Young people use it to create, fund and promote their projects. Teams are supported over several days.") },
-    { question: c("Qui est Arthur ?", "Who is Arthur?"), to: "experience", places: ["contact"], answer: c("Un ingénieur logiciel spécialisé en IA. Il développe des applications métier avec des agents IA intégrés.", "A software engineer specialising in AI. He builds business applications with built-in AI agents.") },
+    { question: c("Qui est Arthur ?", "Who is Arthur?"), isModel: true, to: "experience", places: ["contact"], answer: c("Arthur EFFA est ingénieur logiciel, spécialisé en IA. Il a travaillé sur des projets dans l’assurance, la finance et le transport. Entré en stage chez IPS Engineering Africa en janvier 2026, il y est aujourd’hui responsable des systèmes d’information.", "Arthur EFFA is a software engineer specialising in AI. He has worked on projects in insurance, finance and transport. He joined IPS Engineering Africa as an intern in January 2026 and is now its head of information systems.") },
     { question: c("Son expérience en IA ?", "His AI experience?"), to: "safewings-gestock", places: ["projects", "others"], answer: c("Il a intégré des agents IA à Safewings Gestock et participé à celui de Minerva HQ. Il forme aussi les équipes à l’IA.", "He integrated AI agents into Safewings Gestock and contributed to the one in Minerva HQ. He also trains teams in AI.") },
     { question: c("Ses atouts ?", "His strengths?"), places: ["experience"], answer: c("L’écoute des utilisateurs, la rigueur et la pédagogie. Il relie les besoins d’un métier aux choix techniques.", "Listening to users, rigour and teaching. He connects business needs with technical choices.") },
     { question: c("Ses projets ?", "His projects?"), isHidden: true, to: "projects", places: ["projects", "others"], answer: c("Quatre projets sont présentés en détail : Minerva HQ, Safewings Gestock, Droo Mobility et Sentinelle Uptime.", "Four projects are shown in detail: Minerva HQ, Safewings Gestock, Droo Mobility and Sentinelle Uptime.") },

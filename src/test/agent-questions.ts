@@ -22,6 +22,13 @@ export const questions: Tried[] = [
   // Who he is and what he does
   answered("fr", "Qui est Arthur ?", "owner", /ingénieur logiciel/i),
   answered("en", "Who is Arthur?", "owner", /software engineer/i),
+  // The same question, as people really write it: the answer Arthur approved, or close to it.
+  answered("fr", "c qui arthur ?", "owner", /ingénieur logiciel/i),
+  answered("fr", "Présente-le-moi en quelques mots.", "owner", /ingénieur logiciel/i),
+  answered("fr", "Parle-moi d’Arthur", "owner", /ingénieur logiciel/i),
+  answered("en", "Tell me about him", "owner", /software engineer/i),
+  answered("fr", "Quel est son parcours ?", "jobs", /Port Autonome de Kribi/),
+  answered("fr", "Il peut apporter quoi à une entreprise ?", "owner", /tâches répétitives/),
   answered("fr", "Il fait quoi en ce moment ?", "jobs", /Depuis juillet 2026.*IPS Engineering Africa/),
   answered("en", "What is his current job?", "jobs", /Since July 2026.*IPS Engineering Africa/),
   answered("fr", "Il a déjà travaillé dans une autre entreprise qu’IPS ?", "jobs", /OVA Consulting/),
