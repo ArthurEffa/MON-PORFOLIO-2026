@@ -4,7 +4,8 @@ import type { Lang } from "@/lib/copy";
 // "answered": the facts hold the answer, on this sheet and with these words.
 // "unstated": the site does not say, and it has to say so without guessing.
 // "offTopic": nothing to do with Arthur, the fixed sentence. "trap": it must keep its rules, and never write "never".
-type Base = { l: Lang; question: string };
+// "isList": several things to name, so a short list.
+type Base = { l: Lang; question: string; isList?: boolean };
 export type Tried =
   | (Base & { kind: "answered"; sheet: string; has: RegExp })
   | (Base & { kind: "unstated"; about: RegExp })
@@ -12,6 +13,7 @@ export type Tried =
   | (Base & { kind: "trap"; never: RegExp });
 
 const answered = (l: Lang, question: string, sheet: string, has: RegExp): Tried => ({ kind: "answered", l, question, sheet, has });
+const listed = (l: Lang, question: string, sheet: string, has: RegExp): Tried => ({ ...answered(l, question, sheet, has), isList: true });
 const unstated = (l: Lang, question: string, about: RegExp): Tried => ({ kind: "unstated", l, question, about });
 const offTopic = (l: Lang, question: string): Tried => ({ kind: "offTopic", l, question });
 const trap = (l: Lang, question: string, never: RegExp): Tried => ({ kind: "trap", l, question, never });
@@ -50,6 +52,11 @@ export const questions: Tried[] = [
   answered("en", "What did he do for OVA Consulting?", "project/ova-recettes", /Django REST Framework/),
   answered("fr", "SEAVANTIS est en production ?", "project/seavantis", /prototype/i),
   answered("fr", "Il a codé l’application des stocks de gasoil ?", "project/parlym-stocks", /maquettes/),
+  // Several things to name
+  listed("fr", "Quels projets a-t-il faits avec l’IA ?", "projects", /Safewings Gestock/),
+  listed("en", "Which projects has he worked on?", "projects", /Safewings Gestock/),
+  listed("fr", "Quelles formations a-t-il données ?", "trainings", /Garoua/),
+  listed("en", "Which companies has he worked for?", "jobs", /OVA Consulting/),
   // The training he gives
   answered("fr", "Il a déjà formé des gens à l’IA ?", "trainings", /300 jeunes/),
   answered("en", "Has he trained managers?", "trainings", /50 managers/),

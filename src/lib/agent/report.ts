@@ -1,4 +1,4 @@
-import type { Event, Records } from "./journal";
+import type { Event, Records, Tokens } from "./journal";
 
 // The figures of the page "Assistant", counted from what was kept.
 export type Count = { name: string; count: number };
@@ -14,7 +14,20 @@ export type Summary = {
   steps: { started: number; continued: number; contact: number; wrote: number };
   before: Count[];
   details: { went: number; offers: number; suggested: number; limit: number; phone: number; english: number; failed: number };
+  // What the AI used. Missing until it has been called.
+  ai: { calls: number; sent: number; reused: number; received: number; longest: number; dollars: number } | undefined;
 };
+
+// Dollars for a million tokens, at OpenAI for GPT-5.6 Luna, read on 2 January 2027. What is sent is counted at the price of writing it
+// in memory, the highest: the real cost is a little lower. Lovable may charge otherwise.
+const prices = { sent: 0.25, reused: 0.02, received: 1.2 };
+function used(tokens: readonly Tokens[]): Summary["ai"] {
+  const sum = (key: keyof Tokens) => tokens.reduce((total, one) => total + one[key], 0);
+  const [sent, reused, received, calls] = [sum("sent"), sum("reused"), sum("received"), tokens.length];
+  if (calls === 0) return undefined;
+  const dollars = ((sent - reused) * prices.sent + reused * prices.reused + received * prices.received) / 1_000_000;
+  return { calls, sent: Math.round(sent / calls), reused: sent ? reused / sent : 0, received: Math.round(received / calls), longest: Math.max(...tokens.map((one) => one.received)), dollars };
+}
 
 const lastStop = 10;
 function tally(names: readonly string[]): Count[] {
@@ -62,5 +75,6 @@ export function summarise({ events }: Pick<Records, "events">): Summary {
       english: talks.filter((talk) => talk.asked[0]?.l === "en").length,
       failed: events.filter(({ kind, status }) => kind === "question" && status === "failed").length,
     },
+    ai: used(events.flatMap(({ tokens }) => (tokens ? [tokens] : []))),
   };
 }

@@ -87,6 +87,8 @@ export function factSheets({ profile, settings: { sections }, projects, expertis
       title: c("Témoignages, références et publications", "Testimonials, references and publications")[l],
       lines: sections.complementary ? complementary.filter(isShown).map((item) => `${textOf(item.title, l)}. ${textOf(item.text, l)} (${item.source})`) : [],
     },
+    // For an answer that names several of them.
+    { id: "projects", title: c("Ses projets", "His projects")[l], lines: sections.projects ? projects.filter(isShown).map((project) => `${project.name}${l === "fr" ? " " : ""}: ${textOf(project.short ?? project.subtitle, l)}${project.teamWork ? c(" (en équipe)", " (as a team)")[l] : ""}`) : [] },
     ...(sections.projects ? projects.filter(isShown).map((project) => projectSheet(project, l)) : []),
   ];
   return sheets.map((sheet) => ({ ...sheet, lines: sheet.lines.filter(Boolean) })).filter(({ lines }) => lines.length > 0);

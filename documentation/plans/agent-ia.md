@@ -94,13 +94,21 @@ Demande d'Arthur, le 2 janvier 2027.
 - [x] Place d'une réponse portée de 1 200 à 8 000 tokens : la réflexion de l'IA compte dedans. Une réponse coupée n'est jamais montrée.
 - [x] `statistiques.sql` pour Lovable. Pas encore exécuté.
 
+## Étape 4 ter. La forme des réponses et les tokens
+Demande d'Arthur, le 2 janvier 2027. Détails : [Tokens et consigne](../09-tokens-et-consigne.md).
+- [x] Image des listes validée.
+- [x] Trois formes de réponse, et 5 exemples dans la consigne.
+- [x] 56 questions refaites avec un petit modèle Claude, puis 9 après correction.
+- [x] Tokens de chaque réponse mesurés et affichés dans la page « Assistant ».
+- [ ] À l'étape 5 : lire les vrais chiffres, et ajuster `room` et les prix.
+
 ## Étape 5. Le passage chez Lovable
 - [ ] Une courte page de confidentialité, à écrire avec Arthur avant de publier : cookie, IA, statistiques.
 - [ ] Envoyer à Lovable [le message et le SQL préparés](../lovable/message.md). Le SQL n'a pas encore été exécuté.
 - [ ] Vérifier la bonne méthode pour reprendre notre code dans **le même projet Lovable**, sans qu'il le réécrive.
 - [ ] Vérifier les 8 failles de paquets signalées et si notre version est concernée.
 - [ ] Toi : désactiver « AI app context », vérifier que la recharge automatique est coupée, faire appliquer le SQL.
-- [ ] En aperçu : passer les 52 questions avec la vraie IA, comparer 2 modèles, mesurer le coût réel, essayer le compteur à plusieurs en même temps.
+- [ ] En aperçu : passer les 56 questions avec la vraie IA, comparer 2 modèles, mesurer le coût réel, essayer le compteur à plusieurs en même temps.
 - [ ] Revoir l'attente de 1,2 s des réponses préparées. La devinette par mots-clés est déjà retirée. Sortir les réponses préparées du code vers le back office.
 - [ ] Corriger dans le back office les vieux textes de la base.
 - [ ] Publier, seulement avec ton accord.
@@ -160,3 +168,4 @@ Un court point après chaque tâche. Aucun commit sans t'avoir montré le messag
 | 2 janvier 2027 | Décision d'Arthur : les questions cliquées comptent aussi dans les 10 du jour. À zéro, seul le contact reste ouvert | Le nouvel écran à zéro |
 | 2 janvier 2027 | Décision d'Arthur : changer de navigateur redonne 10 questions, on laisse. Les raisons sont dans [L'agent IA](../06-agent-ia.md#changer-de-navigateur-redonne-10-questions--cest-voulu). À l'étape 5, essayer les limites de 40 par connexion et de 600 par mois | |
 | 2 janvier 2027 | Étape 4 bis codée. Barres inspirées de [Plausible](https://plausible.io/plausible.io) et [Tremor](https://tremor.so/docs/visualizations/bar-list). Ajout : le clic sur un moyen de contact. Découvert : le back office ne s'ouvre pas en local, il manque les secrets de connexion. Les infos pratiques se rempliront donc dans l'aperçu de Lovable | La page, sur l'image et dans l'aperçu |
+| 2 janvier 2027 | Étape 4 ter codée. Répétition : 55 réponses acceptées sur 56. Deux défauts corrigés : « Université de Douala » refusée à tort, et du remplissage dans la liste des points forts | Les listes sur le site |

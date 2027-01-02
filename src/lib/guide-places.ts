@@ -60,7 +60,7 @@ export function destinationOf(about: string, topic: number, at: string | undefin
 }
 
 // The sheets of facts that have a section on the site. The AI says which one it used, and this list decides where it leads.
-const sectionOf: Partial<Record<string, string>> = { jobs: "experience", trainings: "training", skills: "skills", education: "skills", contact: "contact" };
+const sectionOf: Partial<Record<string, string>> = { projects: "projects", jobs: "experience", trainings: "training", skills: "skills", education: "skills", contact: "contact" };
 const projectOf = (sheet: string) => (sheet.startsWith("project/") ? sheet.slice(8) : undefined);
 // Who an answer of the AI is about, and where it leads.
 export const aboutOf = (sheet = "") => projectOf(sheet) ?? owner;

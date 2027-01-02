@@ -37,17 +37,18 @@ guide-panel ─> guide-ask ─────────> ask.functions (serveur)
                                              refusée 2 fois : « je n'arrive pas à répondre »
 ```
 
-L'IA ne lit pas la base, n'a aucun outil et n'agit sur rien. Elle remplit un formulaire : le type de question, la fiche utilisée, le texte, une suggestion. **Le code décide du reste** : la destination, les phrases fixes, les limites.
+L'IA ne lit pas la base, n'a aucun outil et n'agit sur rien. Elle remplit un formulaire : le type de question, la fiche utilisée, le texte, une liste courte si besoin, une suggestion. Les formes de réponse, les tokens et le coût sont dans [Tokens et consigne](09-tokens-et-consigne.md). **Le code décide du reste** : la destination, les phrases fixes, les limites.
 
 ### Pourquoi pas d'outils ni de recherche
-Tout le contenu tient dans une seule consigne (environ 15 000 caractères avec les règles). Un seul appel est plus rapide, moins cher et plus simple à contrôler que plusieurs. À revoir si le contenu devient dix fois plus grand.
+Tout le contenu tient dans une seule consigne (environ 17 000 caractères avec les règles). Un seul appel est plus rapide, moins cher et plus simple à contrôler que plusieurs. À revoir si le contenu devient dix fois plus grand.
 
 ## Ce que le contrôle refuse (`check.ts`)
 - un nom ou un nombre absent des faits ;
 - un jugement, une note, un conseil d'embauche, un manque ;
 - la ville, un lien, un e-mail, un téléphone ;
 - Minerva présenté sans dire que c'est un travail d'équipe ;
-- une réponse à la première personne, vide ou trop longue.
+- une réponse à la première personne, vide ou trop longue ;
+- une liste de moins de 3 ou de plus de 4 lignes.
 
 Pour les questions sans réponse, les demandes d'avis et le hors sujet, le texte de l'IA n'est jamais montré : le site affiche une phrase fixe (`guide-said.ts`).
 
@@ -82,7 +83,7 @@ La page « Assistant » du back office montre ce que les visiteurs demandent, o�
 
 | Ce qui est gardé | Combien de temps |
 |---|---|
-| Pour chaque question : le sujet, le résultat, l'heure, la langue, téléphone ou ordinateur, écrite ou cliquée. **Jamais le texte** | 1 an |
+| Pour chaque question : le sujet, le résultat, l'heure, la langue, téléphone ou ordinateur, écrite ou cliquée, les tokens utilisés. **Jamais le texte** | 1 an |
 | « OK, on y va », « Rester ici », le passage au contact, le clic sur un moyen de contact | 1 an |
 | Le texte d'une question, seulement si le site n'avait pas la réponse. E-mails, liens et numéros sont retirés | 30 jours |
 
@@ -147,6 +148,7 @@ La discussion reste dans l'onglet (`sessionStorage`) jusqu'à sa fermeture.
 | `src/lib/guide-places.ts` | La liste fermée des destinations |
 | `src/lib/guide-move.ts`, `guide-flight.ts` | Les trajets et le vol de l'étoile |
 | `src/components/guide-panel.tsx`, `guide-trail.tsx` | La carte et l'étoile |
+| `src/components/guide-answer.tsx` | Une réponse : des phrases, ou une liste |
 | `src/components/project-guide.tsx`, `portfolio-projects.tsx` | La carte d'un projet de l'accueil |
 | `src/components/guide-summary.tsx` | Le texte préparé dans Contact |
 | `src/test/fake-assistant.ts` | Le faux modèle et le faux compteur |

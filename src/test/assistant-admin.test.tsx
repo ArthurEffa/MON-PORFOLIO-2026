@@ -26,20 +26,31 @@ vi.mock("@/lib/agent/report.functions", async () => {
 });
 
 let root: Root;
+let client: QueryClient;
 let page: HTMLElement;
-const settle = () => act(async () => { await new Promise((resolve) => { setTimeout(resolve, 30); }); });
+const pause = () => act(async () => { await new Promise((resolve) => { setTimeout(resolve, 20); }); });
+// Until nothing is being read any more, however busy the computer is.
+const settle = async () => {
+  await pause();
+  await vi.waitFor(async () => {
+    await pause();
+    expect(client.isFetching() + client.isMutating()).toBe(0);
+    expect(page.textContent).not.toContain("Lecture des chiffres");
+  }, { timeout: 4000 });
+};
 const press = async (words: string) => {
   [...page.querySelectorAll("button")].find((button) => button.textContent.startsWith(words))?.click();
   await settle();
 };
 const open = async () => {
   const content = completeContent(fallbackPortfolioContent());
-  act(() => { root.render(<QueryClientProvider client={new QueryClient()}><AssistantAdmin content={content} /></QueryClientProvider>); });
+  act(() => { root.render(<QueryClientProvider client={client}><AssistantAdmin content={content} /></QueryClientProvider>); });
   await settle();
 };
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   server.days = [];
+  client = new QueryClient();
   page = document.body.appendChild(document.createElement("div"));
   root = createRoot(page);
 });

@@ -91,6 +91,20 @@
   /* The words come one after the other, in blue, and turn to ink. */
   & .guide-answer[data-fresh="true"] span { animation: guide-word 0.6s ease backwards; }
   & a { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+  /* Several things to name: a small square before each, like a full stop. */
+  & .guide-list {
+    display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style-type: "";
+    & li { position: relative; padding-left: 18px; color: var(--foreground); font-size: 16px; line-height: 1.45; text-wrap: pretty; }
+    & li::before { content: ""; position: absolute; top: 0.56em; left: 2px; width: 6px; height: 6px; background: var(--primary); }
+    & b { font-weight: 600; }
+    &[data-fresh="true"] li { animation: appear 0.3s ease backwards; }
+  }
+  & .guide-after { margin-top: 10px; }
+  /* Its two buttons stay in sight when the list is longer than the card: the list slides behind them. */
+  & .guide-list ~ .guide-offer {
+    position: sticky; bottom: -12px; padding-block: 2px 12px; margin-bottom: -12px; background: #fff;
+    &::before { content: ""; position: absolute; right: 0; bottom: 100%; left: 0; height: 14px; background: linear-gradient(transparent, #fff); pointer-events: none; }
+  }
 }
 /* The offer to go somewhere: one full button, the other one quiet. The field waits for the choice. */
 .site .guide-thread {
@@ -122,6 +136,9 @@
   .site .guide-questions button:hover, .site .guide-close:hover { background: var(--highlight-soft); }
 }
 
+/* A list is read whole, with the offer under it when there is room. */
+.site .guide-band:has(.guide-exchange:last-child .guide-list) .guide-thread.guide-thread { max-height: min(var(--last, 260px), 420px, 100svh - 250px); }
+
 /* A phone held sideways: the whole conversation has to fit under the header. Same height in guide-trail.tsx. */
 @media (max-height: 499px) {
   .site .guide-thread.guide-thread { max-height: min(var(--last, 260px), 240px, 100svh - 150px); }
@@ -150,7 +167,7 @@
 @media (max-width: 899px) { .site .guide-summary > .container { grid-template-columns: minmax(0, 1fr); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .site :is(.guide-thread, .guide-thread span, .guide-offer, .guide-over, .guide-acts, .guide-looking, .guide-looking *, .guide-questions) { animation: none !important; }
+  .site :is(.guide-thread, .guide-thread span, .guide-list li, .guide-offer, .guide-over, .guide-acts, .guide-looking, .guide-looking *, .guide-questions) { animation: none !important; }
   /* The conversation is measured and scrolled at once: its height must not take even one frame to change. */
   .site :is(.guide-thread, .guide-thread *) { transition: none !important; }
   .site .shot-stage .project-media img, .site .guide-band.guide-band { transition: none; }

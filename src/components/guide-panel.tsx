@@ -1,10 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent, type Ref } from "react";
 import { ArrowUp, RotateCcw, X } from "lucide-react";
+import { GuideAnswer, writingTime } from "@/components/guide-answer";
 import { GuideChoice } from "@/components/guide-choice";
 import { SectionLink } from "@/components/section-link";
 import { useLang } from "@/components/portfolio-hooks";
-import type { Lang } from "@/lib/copy";
 import { limits } from "@/lib/agent/reply";
 import { guideOf, type Guide } from "@/lib/guide-answers";
 import { comesByItself } from "@/lib/guide-flight";
@@ -19,8 +19,7 @@ import { portfolioQueryOptions } from "@/lib/portfolio-query";
 // Looking for the answer to the last question, or having just found it.
 export type Live = "thinking" | "fresh" | undefined;
 
-// Between two words, then before it says that the answer takes longer than usual.
-const wordTime = 55;
+// Before it says that the answer takes longer than usual.
 const slowTime = 5000;
 
 export function GuideStar() {
@@ -37,9 +36,6 @@ function Looking() {
   const words = isSlow ? (isFrench ? "C’est un peu plus long que prévu" : "This is taking a little longer") : (isFrench ? "Je regarde" : "Looking");
   return <p className="guide-looking"><GuideStar /><span>{words}</span></p>;
 }
-
-// What follows an answer comes once it is written.
-const writingTime = (ask: Ask | undefined, l: Lang) => (ask ? said.answer(ask, l).split(" ").length * wordTime + 150 : 0);
 
 type Props = {
   id: string;
@@ -194,17 +190,15 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
               // What closes the day is said once, under the last exchange.
               const isOver = isLast && !isThinking && !isChoosing && closing !== undefined;
               const isRefused = status === "day" || status === "busy" || status === "month";
-              const words = isRefused && isOver ? [] : said.answer(past, l).split(" ");
               const delay = isFresh ? writingTime(past, l) : 0;
               return (
                 <div key={index} className="guide-exchange">
                   <p className="guide-asked"><span className="sr-only">{isFrench ? "Vous :" : "You:"} </span>{said.question(past, l)}</p>
                   {isLooking
                     ? <Looking />
-                    : words.length > 0 && <p className="guide-answer" data-fresh={isFresh}>
-                        {words.map((word, place) => <span key={place} style={{ animationDelay: `${place * wordTime}ms` }}>{word} </span>)}
+                    : !(isRefused && isOver) && <GuideAnswer ask={past} isFresh={isFresh}>
                         {(status === "unstated" || status === "opinion") && <SectionLink section="contact" onClick={() => noteMove("contact")}>{isFrench ? "Lui écrire" : "Write to him"}</SectionLink>}
-                      </p>}
+                      </GuideAnswer>}
                   {!isLooking && <GuideChoice ask={past} isLast={isLast} delay={delay} onGo={go} onStay={stay} onBack={comeBack} />}
                   {isOver && <p className="guide-over" style={{ animationDelay: `${delay}ms` }}>{said.closing(closing, l)}</p>}
                   {(isOver || (isLast && !isThinking && status === "failed")) && <div className="guide-acts" style={{ animationDelay: `${delay}ms` }}>

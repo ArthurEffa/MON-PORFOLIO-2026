@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { AdminPageHeader, mutationMessage } from "./admin-ui";
 import type { Count } from "@/lib/agent/report";
 import { periods, removeQuestion, reportQueryOptions, type Period, type Report } from "@/lib/agent/report.functions";
+import { room } from "@/lib/agent/reply";
 import { owner } from "@/lib/guide-answers";
 import type { PortfolioContent } from "@/lib/portfolio-content";
 
@@ -33,6 +34,8 @@ function inWords(seconds: number | undefined) {
   const rest = whole % 60;
   return `${Math.floor(whole / 60)} min${rest ? ` ${String(rest).padStart(2, "0")}` : ""}`;
 }
+const whole = (value: number) => value.toLocaleString("fr-FR");
+const dollars = (value: number) => (value < 0.01 ? "moins de 0,01 $" : `${value.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`);
 const dayOf = (at: string) => new Date(at).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 
 function Bars({ counts }: { counts: readonly Count[] }) {
@@ -92,7 +95,7 @@ function Unanswered({ lines, nameOf }: { lines: Report["unanswered"]; nameOf: (s
 
 export function AssistantFigures({ report, content }: { report: Report; content: PortfolioContent }) {
   const nameOf = useSubjectName(content);
-  const { talks, questions, seconds, contacts, steps, details } = report;
+  const { talks, questions, seconds, contacts, steps, details, ai } = report;
   const figures = [
     { value: talks, label: talks > 1 ? "discussions" : "discussion" },
     { value: questions, label: questions > 1 ? "questions posées" : "question posée" },
@@ -107,6 +110,14 @@ export function AssistantFigures({ report, content }: { report: Report; content:
     { label: "En anglais", value: `${details.english} sur ${talks}` },
     { label: "Pannes de l’IA", value: details.failed },
   ];
+  const spent = ai && [
+    { label: "Réponses écrites par l’IA", value: whole(ai.calls) },
+    { label: "Envoyés par question", value: whole(ai.sent) },
+    { label: "Dont déjà en mémoire", value: `${Math.round(ai.reused * 100)} %` },
+    { label: "Reçus par réponse", value: whole(ai.received) },
+    { label: "La plus longue", value: `${whole(ai.longest)} sur ${whole(room)}` },
+    { label: "Coût estimé", value: dollars(ai.dollars) },
+  ];
   return (
     <>
       <dl className="assistant-figures">{figures.map(({ value, label }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
@@ -117,6 +128,11 @@ export function AssistantFigures({ report, content }: { report: Report; content:
         <section className="admin-panel"><h2>Jusqu’au contact</h2><p>Combien de discussions arrivent à chaque étape</p><Bars counts={[{ name: "Discussion commencée", count: steps.started }, { name: "Au moins 2 questions", count: steps.continued }, { name: "Allée vers le contact", count: steps.contact }, { name: "E-mail, téléphone ou réseau cliqué", count: steps.wrote }]} /></section>
         <section className="admin-panel"><h2>Juste avant le contact</h2><p>Le dernier sujet avant le clic</p><Bars counts={grouped(report.before, nameOf)} /></section>
         <section className="admin-panel assistant-wide"><h2>En détail</h2><p>Pour régler l’assistant</p><dl className="assistant-details">{settings.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
+        <section className="admin-panel assistant-wide">
+          <h2>Tokens de l’IA</h2>
+          <p>Un token, c’est environ 4 caractères. Coût au tarif d’OpenAI, celui de Lovable peut être différent.</p>
+          {spent ? <dl className="assistant-details">{spent.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl> : <p className="assistant-none">Rien pour le moment.</p>}
+        </section>
       </div>
     </>
   );

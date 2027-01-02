@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Sheet } from "@/lib/agent/facts";
 import type { Counter, Model } from "@/lib/agent/respond";
 import { limits } from "@/lib/agent/reply";
 import { guides, owner, ownerGuide } from "@/lib/guide-answers";
@@ -8,7 +9,7 @@ import { guides, owner, ownerGuide } from "@/lib/guide-answers";
 const wait = (time: number, signal: AbortSignal) => new Promise<void>((resolve) => { const timer = setTimeout(resolve, time); signal.addEventListener("abort", () => { clearTimeout(timer); resolve(); }); });
 const messageSchema = z.object({ looking_at: z.string(), question: z.string() });
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-const say = (kind: string) => JSON.stringify({ kind, sheet: "", text: "", next: "", nextSheet: "" });
+const say = (kind: string) => JSON.stringify({ kind, sheet: "", text: "", items: [], next: "", nextSheet: "" });
 const sheetOfPlace: Partial<Record<string, string>> = { training: "trainings", experience: "jobs", skills: "skills", contact: "contact" };
 
 const known = [
@@ -16,16 +17,29 @@ const known = [
   ...ownerGuide.topics.map((topic) => ({ sheet: sheetOfPlace[topic.to ?? ""] ?? "owner", name: owner, topic })),
 ];
 
-export const fakeModel: Model = async ({ message }, sheets, signal) => {
+function listOf(id: string, sheets: readonly Sheet[], isFrench: boolean) {
+  const lines = sheets.find((sheet) => sheet.id === id)?.lines.slice(0, 4) ?? [];
+  const items = lines.map((line) => {
+    const [name = "", ...rest] = line.split(id === "projects" ? /\s*:\s/ : ", ");
+    return { name, text: rest.join(", ").slice(0, 78).replace(/\s\S*$/, (end) => (rest.join(", ").length > 78 ? "" : end)) };
+  });
+  return JSON.stringify({ kind: "answer", sheet: id, text: isFrench ? "Voici les principales réponses :" : "Here are the main ones:", items, next: "", nextSheet: "" });
+}
+
+export const fakeModel: Model = async ({ rules, message }, sheets, signal, spend) => {
   const read = messageSchema.parse(JSON.parse(message.split("\n")[1] ?? ""));
   const isFrench = sheets.some(({ title }) => title === "Expérience");
   const l = isFrench ? "fr" : "en";
   const question = plain(read.question).replace(/joindre|reach/, "contact");
   const looking = read.looking_at;
   await wait(/\b(lent|slow)\b/.test(question) ? 8000 : 1400, signal);
+  spend({ sent: Math.round((rules.length + message.length) / 4), reused: 0, received: 180, thought: 60 });
   if (/\b(panne|outage)\b/.test(question)) throw new Error("outage asked for");
   if (/meteo|temps fait|president|pays\b|weather|recette de/.test(question)) return say("offTopic");
   if (/faible|note|embauche|junior|hire|weak/.test(question)) return say("opinion");
+  // Several things to name: a list, with the real lines of the site.
+  const several = /quels projets|which projects/.test(question) ? "projects" : /quelles formations|which trainings/.test(question) ? "trainings" : undefined;
+  if (several) return listOf(several, sheets, isFrench);
   const asked = question.split(/[^a-z0-9]+/).filter((word) => word.length > 2);
   const scored = known.map(({ sheet, name, topic }) => {
     const shares = (text: string) => asked.filter((word) => word.length > 3 && plain(text).includes(word.slice(0, 7))).length;
@@ -37,7 +51,7 @@ export const fakeModel: Model = async ({ message }, sheets, signal) => {
   if (!best || best.score < 1) return say("unstated");
   const title = sheets.find(({ id }) => id === best.sheet)?.title ?? "";
   const next = best.sheet.startsWith("project/") ? (isFrench ? `Quelles technologies pour ${title} ?` : `Which technologies for ${title}?`) : (isFrench ? "Que fait Sentinelle Uptime ?" : "What does Sentinelle Uptime do?");
-  return JSON.stringify({ kind: "answer", sheet: best.sheet, text: best.topic.answer[l], next, nextSheet: best.sheet.startsWith("project/") ? best.sheet : "project/sentinelle-uptime" });
+  return JSON.stringify({ kind: "answer", sheet: best.sheet, text: best.topic.answer[l], items: [], next, nextSheet: best.sheet.startsWith("project/") ? best.sheet : "project/sentinelle-uptime" });
 };
 
 // Kept in memory: starting the site again gives everyone their questions back.

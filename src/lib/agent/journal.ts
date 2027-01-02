@@ -13,6 +13,11 @@ export type Trace = z.infer<typeof traceSchema>;
 export const moveSchema = z.object({ talk, kind: z.enum(["went", "stayed", "contact", "wrote"]) });
 export type Move = z.infer<typeof moveSchema>;
 
+// What the AI used for a question. "reused" is the part of "sent" it had in memory, "thought" the part of "received" nobody reads.
+const count = z.number().int().nonnegative();
+export const tokensSchema = z.object({ sent: count, reused: count, received: count, thought: count });
+export type Tokens = z.infer<typeof tokensSchema>;
+
 export const eventSchema = z.object({
   talk: z.string(),
   at: z.string(),
@@ -23,6 +28,7 @@ export const eventSchema = z.object({
   device: z.string().nullish(),
   l: z.string().nullish(),
   left: z.number().nullish(),
+  tokens: tokensSchema.nullish(),
 });
 export type Event = z.infer<typeof eventSchema>;
 export const recordsSchema = z.object({
@@ -51,10 +57,10 @@ export function subjectOf(about: string, topic: number): string {
 const isClosing = (status: Reply["status"]) => closings.some((closing) => closing === status);
 
 // A question that was counted. Keeping it never costs the visitor their answer.
-export async function keepQuestion(journal: Journal, trace: Trace | undefined, { status, subject, left }: { status: Reply["status"]; subject?: string | undefined; left: number }, unanswered?: Unanswered) {
+export async function keepQuestion(journal: Journal, trace: Trace | undefined, { status, subject, left, tokens }: { status: Reply["status"]; subject?: string | undefined; left: number; tokens?: Tokens | undefined }, unanswered?: Unanswered) {
   if (!trace || isClosing(status)) return;
   try {
-    await journal.note({ ...trace, kind: "question", status, subject, left }, status === "unstated" && unanswered ? { about: unanswered.about, question: withoutContact(unanswered.question) } : undefined);
+    await journal.note({ ...trace, kind: "question", status, subject, left, tokens }, status === "unstated" && unanswered ? { about: unanswered.about, question: withoutContact(unanswered.question) } : undefined);
   } catch (error) {
     console.error("The question was not kept:", error instanceof Error ? error.message : "unknown");
   }

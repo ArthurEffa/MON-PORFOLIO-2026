@@ -22,8 +22,8 @@ export const askAssistant = createServerFn({ method: "POST" })
   .inputValidator(askedSchema.extend({ trace: traceSchema.optional() }))
   .handler(async ({ data: { trace, ...asked } }) => {
     const { journal, ...rest } = await assistant();
-    const answer = await respond(asked, { read: readPublishedPortfolio, ...rest });
-    await keepQuestion(journal, trace, { status: answer.reply.status, subject: answer.reply.sheet, left: answer.left }, asked);
+    const { tokens, ...answer } = await respond(asked, { read: readPublishedPortfolio, ...rest });
+    await keepQuestion(journal, trace, { status: answer.reply.status, subject: answer.reply.sheet, left: answer.left, tokens }, asked);
     return answer;
   });
 

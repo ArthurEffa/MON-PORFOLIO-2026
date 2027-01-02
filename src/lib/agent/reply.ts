@@ -2,6 +2,11 @@ import { z } from "zod";
 
 // What goes between the card and the server. The numbers are here only, for both sides.
 export const limits = { letters: 200, perDay: 10, perAddress: 40, perMonth: 600 } as const;
+// The room for one answer of the AI, in tokens. What it thinks counts in it: too small, the answer is cut before its end. Only
+// what is used is paid, and the patience of respond.ts stops it anyway.
+export const room = 8000;
+// A list names at least three things, and stays short enough for the card.
+export const listed = { least: 3, most: 4 } as const;
 // Questions already asked that are sent with the new one, so that "and his role?" is understood.
 export const pastSent = 4;
 
@@ -21,6 +26,8 @@ export const closings = ["day", "busy", "month"] as const;
 export const replySchema = z.object({
   status: z.enum(["answered", "unstated", "opinion", "offTopic", "failed", ...closings]),
   text: z.string().optional(),
+  // A short list after the text: a name and a few words.
+  items: z.array(z.object({ name: z.string(), text: z.string() })).optional(),
   // The sheet of facts the answer comes from: the site decides where it leads.
   sheet: z.string().optional(),
   next: z.object({ question: z.string(), sheet: z.string() }).optional(),

@@ -11,8 +11,9 @@ import { fakeCounter, fakeModel } from "./fake-assistant";
 
 const content = completeContent(withOwnerSpelling(fallbackPortfolioContent()));
 const facts = [...factSheets(content, "fr"), ...factSheets(content, "en")];
-const form = (more: Record<string, string>) => JSON.stringify({ kind: "answer", sheet: "project/safewings-gestock", text: "Arthur a développé le module de vente.", next: "", nextSheet: "", ...more });
-const check = (more: Record<string, string>, asked: string[] = []) => checkAnswer(form(more), facts, asked);
+const form = (more: Record<string, unknown>) => JSON.stringify({ kind: "answer", sheet: "project/safewings-gestock", text: "Arthur a développé le module de vente.", items: [], next: "", nextSheet: "", ...more });
+const check = (more: Record<string, unknown>, asked: string[] = []) => checkAnswer(form(more), facts, asked);
+const list = (items: unknown) => check({ text: "Voici ses projets :", sheet: "projects", items });
 const asked = (question: string): Asked => ({ l: "fr", question, about: "arthur", past: [] });
 const says = (...texts: string[]): Model => { let turn = 0; return async () => texts[Math.min(turn++, texts.length - 1)] ?? ""; };
 const ask = (model: Model, { question = "Son rôle ?", wait = 1000, counter = fakeCounter(crypto.randomUUID()) } = {}) => respond(asked(question), { read: async () => content, model, counter, wait });
@@ -24,6 +25,7 @@ describe("what the visitor may read", () => {
     ["a plain answer", "Oui. Arthur a développé le module de vente de Safewings Gestock, avec PostgreSQL et Supabase."],
     ["a figure of the site", "Il a formé 300 jeunes à l’IA générative."],
     ["an answer in English", "He designed the database of Safewings Gestock and built the sales module."],
+    ["both of his schools", "Il est ingénieur de l’École Nationale Supérieure Polytechnique de Douala et licencié de l’Université de Douala."],
     ["Minerva as teamwork", "C’est un travail d’équipe. Arthur a participé à l’agent IA de Minerva HQ."],
   ])("accepts %s", (_, text) => { expect(check({ text })).toMatchObject({ reply: { status: "answered", text } }); });
   it.each([
@@ -54,6 +56,20 @@ describe("what the visitor may read", () => {
   it("takes out long dashes and markdown", () => {
     expect(check({ text: "**Arthur** a créé la base — et le module." })).toMatchObject({ reply: { text: "Arthur a créé la base, et le module." } });
   });
+  it("accepts a short list, and reads each of its lines", () => {
+    const three = [{ name: "Safewings Gestock :", text: "un logiciel pour courtiers." }, { name: "Droo", text: "une application mobile" }, { name: "Minerva HQ", text: "en équipe, un agent IA" }];
+    expect(list(three)).toMatchObject({ reply: { text: "Voici ses projets :", items: [{ name: "Safewings Gestock", text: "un logiciel pour courtiers" }, {}, {}] } });
+    const [first, second] = three;
+    for (const last of [{ name: "Kubernetes", text: "un projet" }, { name: "Minerva HQ", text: "un agent créé par Arthur" }, { name: "Droo", text: "" }, { name: "Droo", text: "une application ".repeat(9) }]) expect(list([first, second, last])).toHaveProperty("problem");
+    expect(list([first, second])).toHaveProperty("problem");
+    expect(list([...three, ...three])).toHaveProperty("problem");
+  });
+  it("refuses what the examples of the rules say", () => {
+    const { rules } = promptFor(factSheets(content, "fr"), asked("-"));
+    const answers = [...rules.matchAll(/^Answer: (.*)$/gm)].map(([, answer = ""]) => answer);
+    expect(answers).toHaveLength(5);
+    for (const answer of answers.filter((one) => one.includes("\"answer\""))) expect(checkAnswer(answer, facts, [])).toHaveProperty("problem");
+  });
   it("keeps a good suggestion and leaves out the others", () => {
     const next = "Comment la base est-elle protégée ?";
     const nextSheet = "project/safewings-gestock";
@@ -74,6 +90,12 @@ describe("an answer, from the question to the card", () => {
     expect(reply.reply.status).toBe("answered");
     expect(seen[1]).toContain("Kubernetes");
     expect(seen).toHaveLength(2);
+  });
+  it("adds up what the AI used, even when it is refused", async () => {
+    const tokens = { sent: 4000, reused: 1000, received: 200, thought: 50 };
+    const spending = (text: string): Model => async (_, __, ___, spend) => { spend(tokens); return form({ text }); };
+    expect(await ask(spending("Il a développé le module de vente."))).toMatchObject({ tokens });
+    expect(await ask(spending("Il est trop junior."))).toMatchObject({ reply: { status: "failed" }, tokens: { sent: 8000, reused: 2000, received: 400, thought: 100 } });
   });
   it.each<[string, Model]>([
     ["refused twice", says(form({ text: "Il est trop junior." }))],

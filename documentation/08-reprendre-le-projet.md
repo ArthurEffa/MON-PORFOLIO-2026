@@ -40,7 +40,7 @@ pnpm check:build          # ni faux modèle ni clé dans le site construit
 Puis regarder dans un navigateur : ordinateur (1440 et 1280), téléphone (390 et 320), français, anglais, clavier, animations réduites.
 
 ## Répéter avec une IA
-À refaire à chaque changement de règles ou de modèle. Les 52 questions de `src/test/agent-questions.ts` passent sur une IA au choix, puis notre contrôle lit ses réponses.
+À refaire à chaque changement de règles ou de modèle. Les 56 questions de `src/test/agent-questions.ts` passent sur une IA au choix, puis notre contrôle lit ses réponses.
 
 1. Préparer les fichiers, dans un dossier vide hors du projet :
    ```sh
@@ -48,7 +48,7 @@ Puis regarder dans un navigateur : ordinateur (1440 et 1280), téléphone (390 e
    ```
    Sous PowerShell : `$env:REHEARSAL="C:\dossier"; pnpm exec vitest run src/test/agent-rehearsal.test.ts`
 2. Donner à l'IA `rules-fr.txt` ou `rules-en.txt`, puis les questions de `questions.json`, chacune comme si elle était seule.
-3. Enregistrer ses réponses dans `answers.json` : `[{ "id": 0, "answer": { "kind": "…", "sheet": "…", "text": "…", "next": "…", "nextSheet": "…" } }]`.
+3. Enregistrer ses réponses dans `answers.json` : `[{ "id": 0, "answer": { "kind": "…", "sheet": "…", "text": "…", "items": [], "next": "…", "nextSheet": "…" } }]`.
 4. Relancer la même commande. `report.md` dit ce qui est bon, faux ou refusé.
 5. **Relire aussi les bonnes réponses** : le contrôle ne juge pas si une phrase est belle ou bien choisie.
 

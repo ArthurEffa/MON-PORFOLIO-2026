@@ -11,7 +11,9 @@ CREATE TABLE public.assistant_events (
   via text CHECK (length(via) <= 20),
   device text CHECK (length(device) <= 20),
   l text CHECK (length(l) <= 2),
-  "left" smallint
+  "left" smallint,
+  -- Ce que l'IA a consommé : envoyés, réutilisés, reçus, et réflexion.
+  tokens jsonb CHECK (length(tokens::text) <= 200)
 );
 CREATE INDEX assistant_events_at ON public.assistant_events (at);
 
@@ -50,8 +52,8 @@ BEGIN
   PERFORM public.assistant_forget_old();
   -- Un robot ne peut pas remplir la base : au-delà, on ne note plus rien jusqu'au lendemain.
   IF (SELECT count(*) FROM public.assistant_events WHERE at > now() - interval '1 day') >= 2000 THEN RETURN; END IF;
-  INSERT INTO public.assistant_events (talk, kind, subject, status, via, device, l, "left")
-  VALUES (_event->>'talk', _event->>'kind', _event->>'subject', _event->>'status', _event->>'via', _event->>'device', _event->>'l', (_event->>'left')::smallint);
+  INSERT INTO public.assistant_events (talk, kind, subject, status, via, device, l, "left", tokens)
+  VALUES (_event->>'talk', _event->>'kind', _event->>'subject', _event->>'status', _event->>'via', _event->>'device', _event->>'l', (_event->>'left')::smallint, _event->'tokens');
   IF jsonb_typeof(_unanswered) = 'object' THEN
     INSERT INTO public.assistant_unanswered (question, about) VALUES (left(_unanswered->>'question', 300), _unanswered->>'about');
   END IF;

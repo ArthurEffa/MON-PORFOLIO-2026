@@ -12,6 +12,7 @@ Pour lancer le site, voir le [README principal](../README.md). Ici, on explique 
 | [06-agent-ia.md](06-agent-ia.md) | L'agent qui répond aux questions |
 | [07-qualite-et-livraison.md](07-qualite-et-livraison.md) | Contrôles, branches, commits, points à vérifier |
 | [08-reprendre-le-projet.md](08-reprendre-le-projet.md) | **Par où commencer** quand on ne connaît pas le projet |
+| [09-tokens-et-consigne.md](09-tokens-et-consigne.md) | Comment l'IA apprend à répondre, ce qu'elle consomme, et si le contenu grandit |
 | [lovable/](lovable/README.md) | Le dossier à donner à Lovable pour la mise en ligne |
 
 ## Plans

@@ -1,18 +1,19 @@
 import { z } from "zod";
 import type { Sheet } from "./facts";
-import type { Reply } from "./reply";
+import { listed, type Reply } from "./reply";
 
 // The last word belongs to the code: an answer is read here, whole, before the visitor sees any of it.
 const writtenSchema = z.object({
   kind: z.enum(["answer", "unstated", "opinion", "offTopic"]),
   sheet: z.string(),
   text: z.string(),
+  items: z.array(z.object({ name: z.string(), text: z.string() })),
   next: z.string(),
   nextSheet: z.string(),
 });
 export type Checked = { reply: Reply } | { problem: string };
 
-const longest = { text: 480, next: 70 };
+const longest = { text: 480, name: 50, item: 80, next: 70 };
 // To judge him, rate him, or say what he lacks.
 const judging = /points? faibles?|faiblesses?|weakness|\b(trop|too) junior|pas assez|not enough|il (lui )?manque|\bhe lacks?\b|\d ?(\/|sur|out of) ?10\b|recommand|recommend|embauch|\bhire\b|meilleur candidat|best candidate|incapable|il ne (sait|connaît|maîtrise) pas|il n’a (pas|jamais)|arthur (ne|n’a) .{0,20}\b(pas|jamais)\b|\b(he|arthur) (does not|doesn’t|has not|hasn’t|has never|did not|didn’t|cannot|can’t|is not|isn’t)\b/i;
 const outside = /https?:|www\.|@|\+?\d(?:[ .]?\d){8,}/i;
@@ -36,14 +37,14 @@ function inventedIn(text: string, known: ReadonlySet<string>): string | undefine
   return undefined;
 }
 // The capital letter that starts a sentence does not make a name.
-const withoutStarts = (text: string) => text.replace(/(^|[.!?:]\s+|[«"“]\s*)(\p{Lu})(?=[\p{Ll}’]|\s)/gu, (_, before: string, letter: string) => before + letter.toLowerCase());
+const withoutStarts = (text: string) => text.replace(/(^|\n|[.!?:]\s+|[«"“]\s*)(\p{Lu})(?=[\p{Ll}’]|\s)/gu, (_, before: string, letter: string) => before + letter.toLowerCase());
 const tidy = (text: string) => text.replace(/[*`#_]+/g, "").replace(/'/g, "’").replace(/\s*[—–]\s*/g, ", ").replace(/\s+/g, " ").trim();
 
 function problemOf(text: string, sheet: string, facts: readonly Sheet[], known: ReadonlySet<string>): string | undefined {
   if (judging.test(text)) return "it judges Arthur or says what he lacks";
   if (outside.test(text)) return "it holds a link, an address or a phone number";
   if (firstPerson.test(text)) return "it speaks as if it were Arthur";
-  const schools = facts.filter(({ id }) => id === "education").flatMap(({ lines }) => lines.map((line) => line.split(", ").slice(2).join(", ")));
+  const schools = facts.filter(({ id }) => id === "education").flatMap(({ lines }) => lines.flatMap((line) => line.split(", ").slice(2).join(", ").split(" · ")));
   if (/douala/i.test(schools.reduce((left, school) => (school ? left.replaceAll(school, "") : left), text))) return "it names a city";
   if (sheet === "project/minerva-hq" || /minerva/i.test(text)) {
     if (alone.test(text) || (made.test(text) && !/équipe|team/i.test(text))) return "Minerva is teamwork and it does not say so";
@@ -66,13 +67,25 @@ export function checkAnswer(raw: string, facts: readonly Sheet[], asked: readonl
   const text = tidy(parsed.data.text);
   if (!ids.has(sheet)) return { problem: "its sheet does not exist" };
   if (!text || text.length > longest.text) return { problem: text ? "it is too long" : "it is empty" };
-  const problem = problemOf(text, sheet, facts, known);
+  const items = parsed.data.items.map((item) => ({ name: tidy(item.name).replace(/\s*:$/, ""), text: tidy(item.text).replace(/[.;]$/, "") }));
+  if (items.length > 0) {
+    if (items.length < listed.least || items.length > listed.most) return { problem: `a list has ${listed.least} or ${listed.most} items, otherwise write sentences` };
+    if (items.some((item) => !item.name || !item.text || item.name.length > longest.name || item.text.length > longest.item)) return { problem: "an item of the list is empty or too long" };
+  }
+  // Each line is read alone, as the visitor may, then with the rest.
+  const lines = items.map((item) => `${item.name}: ${item.text}`);
+  const whole = [text, ...lines].join("\n");
+  if (whole.length > longest.text) return { problem: "it is too long" };
+  const problem = [whole, ...lines].map((part) => problemOf(part, part === whole ? sheet : "", facts, known)).find((found) => found !== undefined);
   if (problem) return { problem };
+  // A name starts with a capital letter wherever it is: none is set aside.
+  const invented = items.map(({ name }) => inventedIn(name, known)).find((found) => found !== undefined);
+  if (invented !== undefined) return { problem: `"${invented}" is not in the facts` };
 
   // A suggestion that is not good enough is left out: the site has its own.
   const next = tidy(parsed.data.next);
   const isGood = next.length > 5 && next.length <= longest.next && next.endsWith("?") && ids.has(nextSheet) && nextSheet !== "practical"
     && !asked.some((question) => wordsOf(question).join(" ") === wordsOf(next).join(" "))
     && problemOf(next, "", facts, known) === undefined;
-  return { reply: { status: "answered", text, sheet, ...(isGood && { next: { question: next, sheet: nextSheet } }) } };
+  return { reply: { status: "answered", text, ...(items.length > 0 && { items }), sheet, ...(isGood && { next: { question: next, sheet: nextSheet } }) } };
 }

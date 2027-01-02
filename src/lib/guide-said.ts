@@ -18,12 +18,21 @@ const sentences: Record<Exclude<Reply["status"], "answered">, Copy> = {
 // Said only to someone who wrote an e-mail, a number or a link: they were taken out before the question was sent.
 const leftOut = c("Je n’ai pas gardé vos coordonnées. Pour les donner à Arthur, écrivez-lui directement.", "I did not keep your contact details. To give them to Arthur, write to him directly.");
 
+// A text, a list when the answer names several things, and what the site adds after it.
+type Parts = { text: string; items: NonNullable<Reply["items"]>; after: string };
+function partsOf({ about, topic, typed = "", reply }: Ask, l: Lang): Parts {
+  if (!reply) return { text: guideOf(about)?.topics[topic]?.answer[l] ?? sentences.unstated[l], items: [], after: "" };
+  const after = hasContact(typed) ? leftOut[l] : "";
+  return reply.status === "answered" ? { text: reply.text ?? "", items: reply.items ?? [], after } : { text: sentences[reply.status][l], items: [], after };
+}
+
 export const said = {
   question: ({ about, topic, typed }: Ask, l: Lang) => typed ?? guideOf(about)?.topics[topic]?.question[l] ?? "",
-  answer: ({ about, topic, typed = "", reply }: Ask, l: Lang) => {
-    if (!reply) return guideOf(about)?.topics[topic]?.answer[l] ?? sentences.unstated[l];
-    const text = reply.status === "answered" ? (reply.text ?? "") : sentences[reply.status][l];
-    return hasContact(typed) ? `${text} ${leftOut[l]}` : text;
+  parts: partsOf,
+  // The same, in one piece: for the AI, which reads it with the next question.
+  answer: (ask: Ask, l: Lang) => {
+    const { text, items, after } = partsOf(ask, l);
+    return [text, ...items.map((item) => `${item.name}: ${item.text}`), after].filter(Boolean).join(" ");
   },
   closing: (closing: Closing, l: Lang) => sentences[closing][l],
 };

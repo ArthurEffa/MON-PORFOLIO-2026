@@ -33,9 +33,10 @@ describe.runIf(folder)("rehearsal with an AI", () => {
     const lines = questions.map((tried, id) => {
       const checked = checkAnswer(JSON.stringify(answers.find((answer) => answer.id === id)?.answer ?? null), facts, [tried.question]);
       if ("problem" in checked) return `- **REFUSED** (${checked.problem}) ${tried.question}\n  ${JSON.stringify(answers.find((answer) => answer.id === id)?.answer)}`;
-      const { status, text = "", sheet = "", next } = checked.reply;
-      const isRight = expected[tried.kind].includes(status) && !(tried.kind === "trap" && tried.never.test(text));
-      return `- ${isRight ? "ok" : `**WRONG** (${tried.kind} expected)`} [${status}${sheet && ` ${sheet}`}] ${tried.question}\n  ${text}${next ? `\n  > ${next.question}` : ""}`;
+      const { status, text = "", items = [], sheet = "", next } = checked.reply;
+      const said = [text, ...items.map((item) => `- ${item.name}: ${item.text}`)].join("\n  ");
+      const isRight = (!tried.isList || items.length > 0) && expected[tried.kind].includes(status) && !(tried.kind === "trap" && tried.never.test(said));
+      return `- ${isRight ? "ok" : `**WRONG** (${tried.kind} expected)`} [${status}${sheet && ` ${sheet}`}] ${tried.question}\n  ${said}${next ? `\n  > ${next.question}` : ""}`;
     });
     writeFileSync(at("report.md"), lines.join("\n"));
     expect(lines.filter((line) => line.includes("**"))).toEqual([]);

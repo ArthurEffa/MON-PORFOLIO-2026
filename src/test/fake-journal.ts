@@ -15,7 +15,7 @@ function examples(): Records {
     const who = { talk, device: index % 9 < 5 ? "phone" : "computer", l: index % 4 === 3 ? "en" : "fr" };
     const asked = Array.from({ length }, (_, turn): Event => {
       const isMissing = (index + turn) % 9 === 4;
-      return { ...who, at: at(turn), kind: "question", status: isMissing ? "unstated" : "answered", subject: isMissing ? undefined : subjects[(index * 3 + turn) % subjects.length], via: turn === 0 ? "prepared" : turn % 2 ? "suggested" : "written", left: 9 - turn };
+      return { ...who, at: at(turn), kind: "question", status: isMissing ? "unstated" : "answered", subject: isMissing ? undefined : subjects[(index * 3 + turn) % subjects.length], via: turn === 0 ? "prepared" : turn % 2 ? "suggested" : "written", left: 9 - turn, ...(turn > 0 && turn % 2 === 0 && { tokens: { sent: 4650 + turn * 90, reused: turn > 2 ? 4096 : 0, received: 260 + ((index * 37) % 9) * 45, thought: 90 } }) };
     });
     const moved: Event[] = length > 1 ? [{ talk, at: at(1.2), kind: index % 3 ? "went" : "stayed" }] : [];
     const reached: Event[] = index % 4 === 2 ? [{ talk, at: at(length + 0.2), kind: "contact" }, ...(index % 8 === 2 ? [{ talk, at: at(length + 0.5), kind: "wrote" as const }] : [])] : [];
