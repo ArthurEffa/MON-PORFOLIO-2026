@@ -180,7 +180,12 @@ describe("Portfolio content rules", () => {
     expect(minervaWith({ photo: old, photos: undefined })?.photos).toHaveLength(4);
     expect(minervaWith({ photo: { ...old, url: "/api/media/1" }, photos: undefined })?.photo?.url).toBe("/api/media/1");
     const stored = withOwnerSpelling([{ fr: "J’ai développé un agent qui crée factures et écritures à partir de consignes ou de justificatifs, en calculant HT, TVA et retenues à la source.", en: "-" }]);
-    expect(minervaWith({ actions: stored })?.actions[0]?.fr).toContain("vérifie et valide");
+    expect(minervaWith({ actions: stored })?.actions[0]?.fr).toContain("fusionné le chatbot");
+    const dropped = { fr: "J’ai coordonné les tutoriels vidéo publiés sur YouTube.", en: "-" };
+    const storedRow = minervaWith({ actions: [...stored, dropped], aiFunctions: undefined, result: { fr: "Un workspace IA intégré aux opérations financières.", en: "-" } });
+    expect(storedRow?.actions).toHaveLength(1);
+    expect(storedRow?.aiFunctions).toHaveLength(3);
+    expect(storedRow?.result.fr).toContain("IA unique");
     expect(JSON.stringify([minervaWith({}), guides["minerva-hq"]])).not.toMatch(/crée (les )?factures|creates invoices/);
     expect(minervaWith({ problem: { fr: "Mon texte", en: "My text" } })?.problem?.fr).toBe("Mon texte");
   });

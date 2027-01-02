@@ -369,6 +369,8 @@ html:has(.site) { scroll-padding-top: 71px; }
   & :is(section > p:not(.todo), li) { color: var(--foreground); font-size: 17px; line-height: 1.55; }
   & section > :is(p, ul) { margin-top: 12px; }
   & ul { display: grid; gap: 14px; }
+  & h3 { margin-top: 28px; font-size: 19px; line-height: 1.25; letter-spacing: -0.02em; }
+  & .ai-functions { gap: 8px; padding-left: 20px; list-style: disc; & li::marker { color: var(--primary); } }
   & .case-result > p:not(.todo) { font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -0.025em; }
 }
 /* Several images take turns in the same place, with their controls on the night blue. */

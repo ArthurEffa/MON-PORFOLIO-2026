@@ -40,6 +40,7 @@ export type Project = {
   role: Copy;
   context: Copy;
   actions: Copy[];
+  aiFunctions?: Copy[] | undefined;
   result: Copy;
   metric: Copy;
   tools: string[];
@@ -69,6 +70,7 @@ export const projectDataSchema = z.object({
   role: copySchema,
   context: copySchema,
   actions: z.array(copySchema),
+  aiFunctions: z.array(copySchema).optional(),
   result: copySchema,
   metric: copySchema,
   tools: z.array(z.string()),

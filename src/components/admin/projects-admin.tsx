@@ -7,9 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { AdminPageHeader, AdminList, BilingualField, TextField, useAdminRefresh, mutationMessage } from "./admin-ui";
 import { deleteCollectionItem, reorderCollection, saveCollectionItem, saveMedia } from "@/lib/admin.functions";
-import { c } from "@/lib/copy";
+import { c, type Copy } from "@/lib/copy";
 import { siteCover } from "@/lib/portfolio";
 import type { PortfolioContent, Project } from "@/lib/portfolio-content";
+
+// One function per line, in each language.
+const functionLines = (items: Copy[] = []) => c(items.map(({ fr }) => fr).join("\n"), items.map(({ en }) => en).join("\n"));
+const functionsOf = (text: Copy): Copy[] => {
+  const [fr, en] = [text.fr.split("\n"), text.en.split("\n")];
+  return Array.from({ length: Math.max(fr.length, en.length) }, (_, index) => c(fr[index] ?? "", en[index] ?? ""));
+};
 
 const blank = (): Project => ({ id: "nouvelle-realisation", name: "", org: "", year: "", subtitle: c("", ""), context: c("", ""), role: c("", ""), actions: [c("", "")], result: c("", ""), metric: c("", ""), tools: [], tags: ["ia"], media: c("", "") });
 
@@ -24,9 +31,10 @@ export function ProjectsAdmin({ content }: { content: PortfolioContent }) {
   const refresh = useAdminRefresh();
   const saveMutation = useMutation({
     mutationFn: async (item: Project) => {
-      const { id, position, published, photo: _photo, photos: _photos, problem, ...rest } = item;
+      const { id, position, published, photo: _photo, photos: _photos, problem, aiFunctions, ...rest } = item;
       const names = (item.technologies ?? item.tools).map((name) => name.trim()).filter(Boolean);
-      const cleaned = { ...rest, tools: names, technologies: names };
+      const functions = aiFunctions?.filter(({ fr, en }) => fr.trim() || en.trim());
+      const cleaned = { ...rest, tools: names, technologies: names, ...(functions && { aiFunctions: functions }) };
       const data = problem && (problem.fr.trim() || problem.en.trim()) ? { ...cleaned, problem } : cleaned;
       await save({ data: { module: "projects", id, data, position: position ?? 0, published: published ?? true } });
       const changed = content.media.filter((media) => {
@@ -82,6 +90,7 @@ export function ProjectsAdmin({ content }: { content: PortfolioContent }) {
           <section className="admin-panel">
             <div className="admin-panel-heading"><h2>Ce que j’ai fait (5 points maximum affichés)</h2><Button type="button" variant="outline" size="sm" onClick={() => update({ actions: [...draft.actions, c("", "")] })}><Plus size={14} /> Ajouter</Button></div>
             {draft.actions.map((action, index) => <div className="admin-repeatable" key={index}><div className="admin-panel-heading"><span>Action {index + 1}</span>{draft.actions.length > 1 && <Button type="button" variant="ghost" size="icon-sm" aria-label={`Retirer l’action ${index + 1}`} onClick={() => update({ actions: draft.actions.filter((_, i) => i !== index) })}><X size={14} /></Button>}</div><BilingualField label="Texte" value={action} textarea required onChange={(value) => update({ actions: draft.actions.map((item, i) => i === index ? value : item) })} /></div>)}
+            <BilingualField label="Fonctions de l’IA du produit, une par ligne (facultatif)" value={functionLines(draft.aiFunctions)} textarea onChange={(text) => update({ aiFunctions: functionsOf(text) })} />
           </section>
           <section className="admin-panel">
             <div className="admin-panel-heading"><h2>Images associées</h2><Link to="/admin/$module" params={{ module: "medias" }} activeOptions={{ exact: true, includeHash: true }} className="text-link">Gérer les médias</Link></div>

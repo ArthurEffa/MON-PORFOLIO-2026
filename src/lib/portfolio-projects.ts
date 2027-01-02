@@ -31,21 +31,27 @@ export const projects: Project[] = [
     "fr": "Agent IA intégré"
   },
   "result": {
-    "en": "An AI workspace integrated into financial operations.",
-    "fr": "Un workspace IA intégré aux opérations financières."
+    "en": "Minerva has a single AI, available throughout the application. Users open it without leaving their page and continue the same conversation from one page to another.",
+    "fr": "Minerva dispose d’une IA unique, disponible dans toute l’application. L’utilisateur y accède sans quitter sa page et poursuit la même discussion d’une page à l’autre."
   },
   "actions": [
     {
-      "en": "As part of a team, I contributed to Minerva’s AI. It answers questions about the company’s finances and reads invoices and receipts. It also prepares expenses, invoices and reminders, which the user checks and approves.",
-      "fr": "J’ai participé, en équipe, à l’IA de Minerva. Elle répond aux questions sur les finances de l’entreprise et lit les factures et les reçus. Elle prépare aussi des dépenses, des factures et des relances, que l’utilisateur vérifie et valide."
+      "en": "I merged Minerva’s chatbot and AI workspace into a single AI, available from every page of the application. This AI identifies the open page and the data on display, in order to give relevant answers. As a team, we then connected it to the database. It can therefore read the information and prepare operations, which the user approves. I also worked on a version of the landing page.",
+      "fr": "J’ai fusionné le chatbot et l’espace de travail IA de Minerva en une seule IA, accessible depuis toutes les pages de l’application. Cette IA identifie la page ouverte et les données affichées, afin de donner des réponses adaptées. En équipe, nous l’avons ensuite connectée à la base de données. Elle peut ainsi consulter les informations et préparer des opérations, que l’utilisateur valide. J’ai également travaillé sur une version de la page de présentation."
+    }
+  ],
+  "aiFunctions": [
+    {
+      "en": "Analysis of budgets, invoices and cash flow",
+      "fr": "Analyse des budgets, des factures et de la trésorerie"
     },
     {
-      "en": "I coordinated the video tutorials published on YouTube.",
-      "fr": "J’ai coordonné les tutoriels vidéo publiés sur YouTube."
+      "en": "Reading of invoices and receipts",
+      "fr": "Lecture des factures et des reçus"
     },
     {
-      "en": "I ran the internal beta tests, then the fixes and improvements drawn from user feedback.",
-      "fr": "J’ai mené les tests bêta internes, puis les corrections et évolutions issues des retours utilisateurs."
+      "en": "Preparation of expenses, invoices and reminders, with user approval",
+      "fr": "Préparation des dépenses, des factures et des relances, avec validation de l’utilisateur"
     }
   ],
   "context": {

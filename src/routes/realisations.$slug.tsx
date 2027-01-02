@@ -65,7 +65,9 @@ function CaseStudy() {
           <div className="case-story">
             <section data-reveal="follow"><h2 data-stop="context">{t("case.context")}</h2><p>{p.context[l]}</p></section>
             <section data-reveal="follow"><h2 data-stop="problem">{t("case.problem")}</h2>{p.problem ? <p>{p.problem[l]}</p> : <ToComplete>{l === "fr" ? "le problème à résoudre." : "the problem to solve."}</ToComplete>}</section>
-            <section data-reveal="follow"><h2 data-stop="actions">{t("case.actions")}</h2><ul>{p.actions.slice(0, 5).map((action) => <li key={action.fr}>{action[l]}</li>)}</ul></section>
+            <section data-reveal="follow"><h2 data-stop="actions">{t("case.actions")}</h2><ul>{p.actions.slice(0, 5).map((action) => <li key={action.fr}>{action[l]}</li>)}</ul>
+              {p.aiFunctions && p.aiFunctions.length > 0 && <><h3>{t("case.aiFunctions")}</h3><ul className="ai-functions">{p.aiFunctions.map((item) => <li key={item.fr}>{item[l]}</li>)}</ul></>}
+            </section>
             <section className="case-result" data-reveal="follow"><h2 data-stop="result">{t("case.result")}</h2><p>{p.result[l]}</p></section>
           </div>
         </div>

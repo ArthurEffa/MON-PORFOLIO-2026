@@ -32,6 +32,7 @@ function projectSheet(project: Project, l: Lang): Sheet {
       ...say(c("Contexte", "Context"), project.context),
       ...say(c("Problème", "Problem"), project.problem),
       ...project.actions.flatMap((action) => say(c("Arthur écrit", "Arthur writes"), action)),
+      ...(project.aiFunctions ?? []).flatMap((item) => say(c("Fonction de l’IA du produit", "What the product’s AI does"), item)),
       ...say(c("Résultat", "Result"), project.result),
       ...line(c("Technologies et méthodes", "Technologies and methods"), [...new Set([...(project.technologies ?? []), ...project.tools])].join(", "), l),
       ...(project.liveUrl ? [c("Le produit est en ligne, le lien est sur sa page.", "The product is online, the link is on its page.")[l]] : []),

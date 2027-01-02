@@ -41,9 +41,12 @@ Chaque action donne une carte de proposition. **Rien n'est enregistré sans conf
 ## Les images du site
 Elles viennent de la page publique de Minerva, avec ses données d'exemple : budget d'un projet (image principale), factures, trésorerie, relance préparée par l'IA. Elles défilent seules en haut de la page du projet, comme les photos des formations. Fichiers dans `public/images/projets/`. Une photo ajoutée dans le back office passe avant.
 
-## À demander à Arthur
-- Sa part dans l'IA.
-- Les tests bêta et les vidéos YouTube.
-- Le résultat de son travail.
+## Le travail d'Arthur
+Raconté par lui, le 2 janvier 2027.
+- Minerva avait un chatbot et un espace de travail IA séparé, sur sa propre page. Il les a fusionnés : une seule IA, présente dans toute l'application, avec la même discussion partout.
+- L'IA sait quelle page est ouverte et quelles données sont affichées. Cette fonction **vient de l'ancien chatbot**, elle a été reprise.
+- En équipe, l'IA a reçu les outils du chatbot et des outils pour travailler avec la base.
+- Il a travaillé sur **une version** de la page de présentation.
+- Les tests bêta et les vidéos YouTube ne sont pas dans son récit : retirés du site.
 
 Toujours écrire que le travail a été fait **en équipe**.

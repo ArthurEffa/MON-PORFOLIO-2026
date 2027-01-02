@@ -44,4 +44,4 @@ Une valeur enregistrée dans l'administration passe toujours avant celle du code
 ## Textes réécrits mais pas encore dans la base
 Le site en ligne lit la même base. En attendant la publication, `portfolio-complete.ts` remplace donc les anciens textes à l’affichage : `replaced` pour un texte, `rewritten` pour les lignes « Ce que j’ai fait » d’un projet (une ligne peut en devenir plusieurs). « Le problème » vient de `problems`, tant qu’il n’est pas rempli dans le back office. Un texte changé dans le back office n’est jamais remplacé.
 
-La page d’un projet montre cinq lignes au plus.
+La page d’un projet montre cinq lignes au plus. `aiFunctions` est une liste facultative, affichée sous « Ce que j’ai fait » : ce que l’IA du produit sait faire.

@@ -24,7 +24,7 @@ describe("guide of the projects", () => {
   it("presents Minerva as teamwork and the Droo agent as planned", () => {
     const minerva = guideOf("minerva-hq");
     expect(minerva.keep.fr).toContain("En équipe");
-    expect(minerva.topics.find(({ question }) => question.fr === "Son rôle ?")?.answer.fr).toContain("travail d’équipe");
+    expect(minerva.topics.find(({ question }) => question.fr === "Son rôle ?")?.answer.fr).toContain("réalisé en équipe");
     for (const { answer } of minerva.topics) expect(answer.fr).not.toMatch(/Arthur a (créé|développé|conçu)/);
     expect(guideOf("droo-vtc").topics.find(({ question }) => question.fr === "Et l’IA ?")?.answer.fr).toContain("prévu");
   });
