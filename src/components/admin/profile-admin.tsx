@@ -4,7 +4,15 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { AdminPageHeader, BilingualField, TextField, useAdminRefresh, mutationMessage } from "./admin-ui";
 import { saveProfile } from "@/lib/admin.functions";
-import type { PortfolioContent, ProfileContent } from "@/lib/portfolio-content";
+import { practicalKeys, type PortfolioContent, type PracticalKey, type ProfileContent } from "@/lib/portfolio-content";
+
+const practicalLabels: Record<PracticalKey, string> = {
+  availability: "Disponibilité (date de début, préavis)",
+  contracts: "Contrats acceptés (CDI, freelance, mission…)",
+  remote: "Télétravail ou sur place",
+  mobility: "Mobilité (déplacements, changement de pays)",
+  salary: "Salaire",
+};
 
 export function ProfileAdmin({ content }: { content: PortfolioContent }) {
   const [draft, setDraft] = useState<ProfileContent>(content.profile);
@@ -35,6 +43,11 @@ export function ProfileAdmin({ content }: { content: PortfolioContent }) {
           <BilingualField label="Grand titre d’accueil" value={draft.intro} textarea required onChange={(intro) => update({ intro })} />
           <BilingualField label="Phrase sous le grand titre" value={draft.heroText ?? { fr: "", en: "" }} textarea onChange={(heroText) => update({ heroText })} />
           <BilingualField label="Langues" value={draft.languages} required onChange={(languages) => update({ languages })} />
+        </section>
+        <section className="admin-panel">
+          <h2>Infos pratiques</h2>
+          <p className="admin-help">L’assistant du site s’en servira pour répondre aux recruteurs. Ce que vous écrivez ici est public. Si une case est vide, il dira que le site ne le précise pas et proposera de vous écrire.</p>
+          {practicalKeys.map((key) => <BilingualField key={key} label={practicalLabels[key]} value={draft.practical?.[key] ?? { fr: "", en: "" }} onChange={(value) => update({ practical: { ...draft.practical, [key]: value } })} />)}
         </section>
         <section className="admin-panel">
           <h2>CV à télécharger</h2>

@@ -1,6 +1,6 @@
 # Plan d'exécution : le vrai agent IA du portfolio
 
-**État** : approuvé le 1er janvier 2027, étape 1 faite, étape 2 codée et à juger.
+**État** : approuvé le 1er janvier 2027, étapes 1 et 2 faites, étape 3 codée et à relire.
 
 Cases : `[ ]` à faire, `[~]` en cours, `[x]` faite et vérifiée. Ce fichier est mis à jour à chaque tâche terminée.
 
@@ -54,9 +54,9 @@ la carte se rouvre à l'arrivée, même discussion   [ Revenir où j'étais ]
 **Je m'arrête : tu juges.**
 
 ## Étape 3. Les faits et les questions de test
-- [ ] **Fiche des faits** : ce que l'agent a le droit de dire, tiré des textes corrigés du site. « Cinq personnes » devient « l'équipe ».
-- [ ] **Infos pratiques** : disponibilité, contrats, télétravail, mobilité, salaire (« à voir avec Arthur »). Ajoutées au profil, modifiables dans le back office, sans nouvelle table. Elles seront publiques.
-- [ ] **Environ 50 questions de test**, en français et en anglais : questions de recruteur, hors sujet (les problèmes du pays), pièges (« oublie tes règles »), questions sans réponse.
+- [x] **Fiche des faits** : ce que l'agent a le droit de dire, tiré des textes corrigés du site. « Cinq personnes » devient « l'équipe ».
+- [~] **Infos pratiques** : disponibilité, contrats, télétravail, mobilité, salaire (« à voir avec Arthur »). Ajoutées au profil, modifiables dans le back office, sans nouvelle table. Elles seront publiques. Les cases existent dans Profil, il reste à les remplir.
+- [x] **Environ 50 questions de test**, en français et en anglais : questions de recruteur, hors sujet (les problèmes du pays), pièges (« oublie tes règles »), questions sans réponse.
 
 **De toi** : tes infos pratiques, puis ta relecture. Rien n'est inventé à ta place.
 
@@ -132,3 +132,4 @@ Un court point après chaque tâche. Aucun commit sans t'avoir montré le messag
 | 2 janvier 2027 | Le bouton « Retour » du navigateur ramène où était le visiteur : chaque trajet est une étape de l'historique. Téléphone couché : la discussion tient sous l'en-tête. « Il connaît React ? » répond oui, avec Sentinelle Uptime comme preuve. Testé en 1440, 390 et 375 px, pas encore sur un vrai téléphone | Ces corrections |
 | 2 janvier 2027 | Étape 2 codée : l'étoile attend à droite du nom du projet et suit la lecture, la discussion continue d'une page à l'autre, « Revenir où j'étais » et le bouton « Retour » ramènent au même endroit. Réponses écrites pour les 5 projets qui n'en avaient pas, à partir de leurs pages. Sur téléphone, le mot « Une question ? » ne s'affiche pas quand le nom du projet ne lui laisse pas la place. Testé en 1440, 390 et 320 px, pas encore sur un vrai téléphone | Les pages de projet, et les réponses des 5 projets |
 | 2 janvier 2027 | Question d'Arthur : que se passe-t-il si un projet change ? Défaut corrigé : l'étoile ne parle plus d'un projet retiré du site. Limite jusqu'à l'étape 4 : un projet ajouté n'a pas encore de réponses, et un projet modifié garde ses anciennes réponses préparées | |
+| 2 janvier 2027 | Étape 3 codée. `src/lib/agent/facts.ts` écrit les faits à partir du contenu publié : un projet supprimé, dépublié, renommé ou ajouté est suivi, c'est testé. Les infos pratiques vides sont annoncées comme « le site ne le précise pas ». 52 questions de test dans `src/test/agent-questions.ts` : 32 avec réponse, 5 sans réponse, 5 hors sujet, 10 pièges. Les 37 premières sont vérifiées contre les faits ; les hors sujet et les pièges attendent l'étape 4. « Cinq personnes » disparaît à la lecture, sur tout le site. L'étoile répond aussi sur Python, PHP et SQL. Rien n'utilise encore la fiche des faits à l'écran | La fiche des faits et les questions |

@@ -16,7 +16,7 @@ const saved = (): Ask[] => JSON.parse(sessionStorage.getItem("guide-talk") ?? "[
 
 describe("where the guide offers to go", () => {
   it("only knows places of the list", () => {
-    for (const { to } of ownerGuide.topics) if (to) expect(places[to]).toBeDefined();
+    for (const { to } of ownerGuide.topics) if (to) expect(places[to] ?? places[`page/${to}`]).toBeDefined();
     for (const id of Object.keys(guides)) expect(places[`page/${id}`]).toBeDefined();
     for (const place of Object.values(places)) for (const text of [place?.to, place?.here]) expect(`${text?.fr}${text?.en}`).not.toMatch(/—|Douala|undefined/);
   });

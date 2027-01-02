@@ -179,6 +179,11 @@ export type ProfileFact = { label: Copy; value: Copy };
 export type ProfileResult = { value: Copy; label: Copy };
 export type CvLink = { url: string; label: Copy };
 
+// What a recruiter needs to know and the pages do not show. An empty one is not stated: the assistant says so.
+export const practicalKeys = ["availability", "contracts", "remote", "mobility", "salary"] as const;
+export type PracticalKey = (typeof practicalKeys)[number];
+export type Practical = { [key in PracticalKey]?: Copy | undefined };
+
 export type ProfileContent = {
   name: string;
   fullName: string;
@@ -187,6 +192,7 @@ export type ProfileContent = {
   intro: Copy;
   proof?: Copy | undefined;
   heroText?: Copy | undefined;
+  practical?: Practical | undefined;
   // The story, contact texts and results are kept because the published site still reads them; no longer shown or edited here.
   aboutIntro: Copy;
   aboutWork: Copy[];
@@ -212,6 +218,13 @@ export const profileSchema = z.object({
   intro: copySchema,
   proof: copySchema.optional(),
   heroText: copySchema.optional(),
+  practical: z.object({
+    availability: copySchema.optional(),
+    contracts: copySchema.optional(),
+    remote: copySchema.optional(),
+    mobility: copySchema.optional(),
+    salary: copySchema.optional(),
+  }).optional(),
   aboutIntro: copySchema,
   aboutWork: z.array(copySchema),
   contactIntro: copySchema,
@@ -307,12 +320,13 @@ export type CollectionRow = {
   data: ContentJson;
 };
 
-// The owner writes the family name in capitals, uses no long dash, took part in Minerva within a team and does not
-// give a city; stored texts may still say otherwise. The names of the schools keep theirs.
+// The owner writes the family name in capitals, uses no long dash, took part in Minerva within a team, speaks of
+// his team without counting it and does not give a city; stored texts may still say otherwise. The names of the schools keep theirs.
 export function withOwnerSpelling<T>(content: T): T {
   const spelled: T = JSON.parse(JSON.stringify(content).replace(/\b(Arthur|Junior) Effa\b/g, "$1 EFFA").replace(/\s*—\s*/g, ", ")
     .replace("J’ai développé un agent qui crée factures", "J’ai participé à l’agent IA qui crée factures")
     .replace("I built an agent that creates invoices", "I contributed to the AI agent that creates invoices")
+    .replaceAll(" de cinq personnes", "").replaceAll(/\bfive-person /g, "")
     .replaceAll(/,? (?:·|à|in) Douala\b/g, "").replaceAll(/\bDouala, (?=Camero)/g, ""));
   return spelled;
 }

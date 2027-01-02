@@ -32,6 +32,10 @@ describe("a technology", () => {
       const found = findAnswer(about, question);
       expect(guideOf(found.about)?.topics[found.topic]?.answer.fr).toMatch(/^Oui\. .*React/);
     }
+    for (const question of ["Il connaît Python ?", "Does he know Next.js?", "Il fait du PHP ?"]) {
+      const found = findAnswer(owner, question);
+      expect(guideOf(found.about)?.topics[found.topic]?.answer.fr).toMatch(/^Oui\./);
+    }
     expect(findAnswer(owner, "Il connaît React Native ?").topic).toBe(-1);
     expect(findAnswer(owner, "Minerva utilise React ?").about).toBe("minerva-hq");
   });

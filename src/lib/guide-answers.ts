@@ -16,7 +16,7 @@ const ai = c("Et l’IA ?", "And the AI?");
 const technical = c("Technique", "Technical");
 
 const react = c("React ?", "React?");
-const reactWords = ["react", "reactjs", "typescript", "nextjs", "frontend"];
+const reactWords = ["react", "reactjs", "typescript", "nextjs", "js", "javascript", "frontend"];
 
 const purposeWords = ["quoi", "sert", "servir", "utile", "but", "objectif", "produit", "fonction", "probleme", "resultat", "client", "utilisateur", "what", "purpose", "use", "product", "problem", "result", "user"];
 const roleWords = ["role", "arthur", "fait", "travail", "seul", "equipe", "developpe", "cree", "responsab", "mission", "poste", "made", "did", "team", "alone", "work", "built", "job"];
@@ -37,6 +37,8 @@ export const ownerGuide: Guide = {
     { question: c("Ses études ?", "His education?"), isHidden: true, to: "skills", places: ["skills"], words: ["etude", "diplome", "ecole", "langue", "anglais", "degree", "education", "school", "english", "language"], answer: c("Il est ingénieur en génie logiciel. Il parle français, et anglais au niveau B2.", "He has a degree in software engineering. He speaks French, and English at B2 level.") },
     { question: c("Le contacter ?", "Contact him?"), isHidden: true, to: "contact", places: ["contact"], words: ["contact", "joindre", "ecrire", "appeler", "mail", "telephone", "whatsapp", "linkedin", "reach", "call", "phone"], answer: c("Par e-mail, téléphone, WhatsApp ou LinkedIn. Tout est en bas de cette page.", "By e-mail, phone, WhatsApp or LinkedIn. Everything is at the bottom of this page.") },
     { question: react, isHidden: true, to: "sentinelle-uptime", words: reactWords, answer: c("Oui. L’interface de Sentinelle Uptime est en React et TypeScript. Next.js fait aussi partie de ses compétences.", "Yes. The interface of Sentinelle Uptime uses React and TypeScript. Next.js is also among his skills.") },
+    { question: c("Python ?", "Python?"), isHidden: true, to: "ova-recettes", words: ["python", "django"], answer: c("Oui. Python et Django REST Framework font partie de ses compétences. Il a créé avec Django les API de l’application de recettes d’OVA Consulting.", "Yes. Python and Django REST Framework are among his skills. He used Django to build the APIs of the revenue application of OVA Consulting.") },
+    { question: c("PHP et SQL ?", "PHP and SQL?"), isHidden: true, to: "skills", words: ["php", "sql"], answer: c("Oui. PHP et SQL font partie de ses compétences, avec PostgreSQL et Supabase pour les données.", "Yes. PHP and SQL are among his skills, with PostgreSQL and Supabase for data.") },
   ],
   keep: c("Arthur EFFA, ingénieur logiciel spécialisé en IA.", "Arthur EFFA, software engineer specialising in AI."),
 };
