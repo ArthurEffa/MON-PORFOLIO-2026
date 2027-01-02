@@ -103,14 +103,22 @@ export const projects: Project[] = [
       "fr": "J’ai développé le module de vente d’assurances : fournisseurs, conventions tarifaires, chiffre d’affaires, reversements automatisés et traçabilité des attestations et cartes roses."
     },
     {
-      "en": "I integrated a conversational agent and an assistant agent that verify sales, create them after human approval and help with analysis and support, all tested in an internal beta.",
-      "fr": "J’ai intégré un agent conversationnel et un agent assistant qui vérifient les ventes, les créent après validation humaine et aident à l’analyse et au support, le tout testé en bêta interne."
+      "en": "I integrated an AI-assisted import. The user sends an Excel file, the AI sorts the data, suggests the missing categories and matches the similar ones. The user checks, then approves.",
+      "fr": "J’ai intégré un import assisté par l’IA. L’utilisateur envoie son fichier Excel, l’IA trie les données, propose les catégories manquantes et associe celles qui se ressemblent. Il vérifie, puis il valide."
+    },
+    {
+      "en": "I integrated an agent that checks insurance sales and creates them after human approval. It also provides analyses and recommendations.",
+      "fr": "J’ai intégré un agent qui vérifie les ventes d’assurance et les crée après validation humaine. Il fournit aussi des analyses et des recommandations."
+    },
+    {
+      "en": "I integrated an AI assistant that answers users. The agent and the assistant were tested in an internal beta.",
+      "fr": "J’ai intégré un assistant IA qui répond aux utilisateurs. L’agent et l’assistant ont été testés en bêta interne."
     }
   ],
   "context": {
-    "en": "A multi-tenant SaaS platform for insurance broker operations in the CIMA region.",
-    "fr": "Une plateforme SaaS multi-tenant pour la gestion opérationnelle des courtiers en assurance de la zone CIMA."
-  },
+      "en": "A web application for the operations of motor insurance brokers in the CIMA region. Each broker has their own space.",
+      "fr": "Une application web pour la gestion opérationnelle des courtiers en assurance automobile de la zone CIMA. Chaque courtier y a son propre espace."
+    },
   "liveUrl": "https://gestock.saas.safewings-insur.cm/login",
   "featured": true,
   "subtitle": {
@@ -122,7 +130,7 @@ export const projects: Project[] = [
 {
   "id": "agents-business-plans",
   "org": "Business Consulting and Services",
-  "name": "Agents IA pour le consulting",
+  "name": "Assistant IA pour le consulting",
   "role": {
     "en": "AI consultant and trainer · December 2025",
     "fr": "Consultant IA et formateur · Décembre 2025"
@@ -151,16 +159,16 @@ export const projects: Project[] = [
   },
   "actions": [
     {
-      "en": "I created specialised GPT agents (RAG) on Cameroonian law and the General Tax Code.",
-      "fr": "J’ai créé des agents GPT spécialisés (RAG) sur le droit camerounais et le Code général des impôts."
+      "en": "I created an AI assistant (Custom GPT) that relies on the 2025 General Tax Code. It answers the consultants’ tax and legal questions, case by case, and quotes the articles used.",
+      "fr": "J’ai créé un assistant IA (Custom GPT) qui s’appuie sur le Code général des impôts 2025. Il répond aux questions fiscales et juridiques des consultants, selon leur cas, et cite les articles utilisés."
     },
     {
-      "en": "I automated business plan production.",
-      "fr": "J’ai automatisé la production des business plans."
+      "en": "The assistant also helps write business plans from templates provided by the team.",
+      "fr": "L’assistant aide aussi à rédiger des business plans à partir de modèles fournis par l’équipe."
     },
     {
-      "en": "I trained the teams on these tools over several days.",
-      "fr": "J’ai formé les équipes à ces outils pendant plusieurs jours."
+      "en": "I trained the team on this tool over several days.",
+      "fr": "J’ai formé l’équipe à cet outil pendant plusieurs jours."
     }
   ],
   "context": {

@@ -189,6 +189,10 @@ export const training: TrainingItem[] = [
     photos: jciaPhotos,
   },
 ];
+export const bcsJob = c(
+  "Assistant IA (Custom GPT) pour les questions fiscales et la rédaction des business plans.",
+  "AI assistant (Custom GPT) for tax questions and for writing business plans.",
+);
 export const currentJob = c(
   "Pilotage de l’équipe, travail sur des produits IA, surveillance des services informatiques et accompagnement des collaborateurs.",
   "Leading the team, working on AI products, monitoring IT services and supporting colleagues.",
@@ -223,10 +227,7 @@ export const timeline: TimelineItem[] = [
   {
     "id": "exp-04",
     "date": "Décembre 2025",
-    "desc": {
-      "en": "Specialised GPT agents and business plan production automation.",
-      "fr": "Agents GPT spécialisés et automatisation de la production des business plans."
-    },
+    "desc": bcsJob,
     "role": {
       "en": "AI consultant and trainer",
       "fr": "Consultant IA et formateur"

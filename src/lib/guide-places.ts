@@ -24,7 +24,7 @@ export const places: Partial<Record<string, Place>> = {
   "page/safewings-gestock": page("Safewings Gestock"),
   "page/droo-vtc": page("Droo Mobility"),
   "page/sentinelle-uptime": page("Sentinelle Uptime"),
-  "page/agents-business-plans": page("Agents IA pour le consulting", "du projet Agents IA pour le consulting"),
+  "page/agents-business-plans": page("Assistant IA pour le consulting", "du projet Assistant IA pour le consulting"),
   "page/seavantis": page("SEAVANTIS"),
   "page/parlym-stocks": page("Stocks de matériel & gasoil", "du projet Stocks de matériel & gasoil"),
   "page/ova-recettes": page("Collecte & ventilation des recettes", "du projet Collecte & ventilation des recettes"),

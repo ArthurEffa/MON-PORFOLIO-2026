@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { Sheet } from "@/lib/agent/facts";
 import type { Counter, Model } from "@/lib/agent/respond";
-import { limits } from "@/lib/agent/reply";
-import { guides, owner, ownerGuide } from "@/lib/guide-answers";
+import { limits, modelId } from "@/lib/agent/reply";
+import { guides, models, owner, ownerGuide } from "@/lib/guide-answers";
 
 // An AI for trying the card on this computer: free, without the network, and never in the published site. It recognises a few
 // words and returns a prepared answer. Two words show what rarely happens: "panne" (or "outage") makes it fail, "lent" (or "slow") makes it late.
@@ -51,7 +51,7 @@ export const fakeModel: Model = async ({ rules, message }, sheets, signal, spend
   if (!best || best.score < 1) return say("unstated");
   const title = sheets.find(({ id }) => id === best.sheet)?.title ?? "";
   const next = best.sheet.startsWith("project/") ? (isFrench ? `Quelles technologies pour ${title} ?` : `Which technologies for ${title}?`) : (isFrench ? "Que fait Sentinelle Uptime ?" : "What does Sentinelle Uptime do?");
-  return JSON.stringify({ kind: "answer", sheet: best.sheet, text: best.topic.answer[l], items: [], next, nextSheet: best.sheet.startsWith("project/") ? best.sheet : "project/sentinelle-uptime" });
+  return JSON.stringify({ kind: "answer", sheet: models.includes(best.topic) ? modelId(models.indexOf(best.topic), l) : best.sheet, text: models.includes(best.topic) ? "" : best.topic.answer[l], items: [], next, nextSheet: best.sheet.startsWith("project/") ? best.sheet : "project/sentinelle-uptime" });
 };
 
 // Kept in memory: starting the site again gives everyone their questions back.

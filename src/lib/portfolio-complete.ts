@@ -1,6 +1,6 @@
 import { c, type Copy } from "./copy";
 import { isFeatured } from "./portfolio";
-import { bcsTeam, currentJob, garoua, kribiPhoto } from "./portfolio-career";
+import { bcsJob, bcsTeam, currentJob, garoua, kribiPhoto } from "./portfolio-career";
 import { defaultProfile, defaultSettings } from "./portfolio-defaults";
 import type { PortfolioContent, ProfileContent, Project, TimelineItem, TrainingItem } from "./portfolio-content";
 
@@ -9,7 +9,7 @@ import type { PortfolioContent, ProfileContent, Project, TimelineItem, TrainingI
 
 const shortLines = new Map<string, Copy>([
   ["minerva-hq", c("SaaS de gestion financière", "Financial management SaaS")],
-  ["safewings-gestock", c("Logiciel pour courtiers en assurance", "Software for insurance brokers")],
+  ["safewings-gestock", c("Application web pour courtiers en assurance automobile", "Web application for motor insurance brokers")],
   ["droo-vtc", c("Application mobile de VTC", "Ride-hailing mobile app")],
   ["sentinelle-uptime", c("Supervision de sites en temps réel", "Real-time website monitoring")],
   ["garoua-2026", c("300 jeunes et environ 50 managers formés à l’IA générative", "300 young people and about 50 managers trained in generative AI")],
@@ -51,6 +51,9 @@ const firstParts = (text: Copy) => c(firstPart(text.fr), firstPart(text.en));
 
 const completeProject = (project: Project): Project => ({
   ...project,
+  name: project.name === "Agents IA pour le consulting" ? "Assistant IA pour le consulting" : project.name,
+  context: current(project.context),
+  actions: project.actions.flatMap((action) => rewritten.get(action.fr) ?? [action]),
   short: project.short ?? shortLines.get(project.id) ?? project.subtitle,
   shownRole: project.shownRole ?? contributions.get(project.id) ?? roles.get(project.id) ?? firstParts(project.role),
   teamWork: project.teamWork ?? contributions.has(project.id),
@@ -73,14 +76,27 @@ const replaced = new Map<string, Copy>([
   ["J’intègre l’IA dans les logiciels de gestion des entreprises.", defaultProfile.intro],
   ["Ingénieur logiciel : agents IA intégrés aux logiciels de gestion, applications métier et pilotage de projets IT.", defaultSettings.seoDescription],
   ["Pilotage d’une équipe, produits IA, supervision et accompagnement des collaborateurs.", currentJob],
+  ["Agents GPT spécialisés et automatisation de la production des business plans.", bcsJob],
   ["300 jeunes formés à l’IA générative pour créer, financer, développer et promouvoir leurs projets.", garoua],
+  ["Une plateforme SaaS multi-tenant pour la gestion opérationnelle des courtiers en assurance de la zone CIMA.", c("Une application web pour la gestion opérationnelle des courtiers en assurance automobile de la zone CIMA. Chaque courtier y a son propre espace.", "A web application for the operations of motor insurance brokers in the CIMA region. Each broker has their own space.")],
   ["Environ 50 managers et cadres formés à l’IA générative ; accompagnement des équipes sur plusieurs jours.", bcsTeam],
+]);
+// The same for the lines of a project, where one line may have become several.
+const rewritten = new Map<string, Copy[]>([
+  ["J’ai intégré un agent conversationnel et un agent assistant qui vérifient les ventes, les créent après validation humaine et aident à l’analyse et au support, le tout testé en bêta interne.", [
+    c("J’ai intégré un import assisté par l’IA. L’utilisateur envoie son fichier Excel, l’IA trie les données, propose les catégories manquantes et associe celles qui se ressemblent. Il vérifie, puis il valide.", "I integrated an AI-assisted import. The user sends an Excel file, the AI sorts the data, suggests the missing categories and matches the similar ones. The user checks, then approves."),
+    c("J’ai intégré un agent qui vérifie les ventes d’assurance et les crée après validation humaine. Il fournit aussi des analyses et des recommandations.", "I integrated an agent that checks insurance sales and creates them after human approval. It also provides analyses and recommendations."),
+    c("J’ai intégré un assistant IA qui répond aux utilisateurs. L’agent et l’assistant ont été testés en bêta interne.", "I integrated an AI assistant that answers users. The agent and the assistant were tested in an internal beta."),
+  ]],
+  ["J’ai créé des agents GPT spécialisés (RAG) sur le droit camerounais et le Code général des impôts.", [c("J’ai créé un assistant IA (Custom GPT) qui s’appuie sur le Code général des impôts 2025. Il répond aux questions fiscales et juridiques des consultants, selon leur cas, et cite les articles utilisés.", "I created an AI assistant (Custom GPT) that relies on the 2025 General Tax Code. It answers the consultants’ tax and legal questions, case by case, and quotes the articles used.")]],
+  ["J’ai automatisé la production des business plans.", [c("L’assistant aide aussi à rédiger des business plans à partir de modèles fournis par l’équipe.", "The assistant also helps write business plans from templates provided by the team.")]],
+  ["J’ai formé les équipes à ces outils pendant plusieurs jours.", [c("J’ai formé l’équipe à cet outil pendant plusieurs jours.", "I trained the team on this tool over several days.")]],
 ]);
 const current = (text: Copy) => replaced.get(text.fr) ?? text;
 
 const heroText = c(
-  "Arthur EFFA, ingénieur logiciel spécialisé en IA. J’automatise les tâches répétitives, je pilote des projets IT et je forme les équipes à l’IA.",
-  "Arthur EFFA, software engineer specialising in AI. I automate repetitive tasks, lead IT projects and train teams in AI.",
+  "Arthur EFFA, ingénieur logiciel spécialisé en IA. Je conçois et développe des applications, je pilote des projets IT et je forme les équipes à l’IA.",
+  "Arthur EFFA, software engineer specialising in AI. I design and develop applications, lead IT projects and train teams in AI.",
 );
 
 const completeProfile = (profile: ProfileContent): ProfileContent => ({

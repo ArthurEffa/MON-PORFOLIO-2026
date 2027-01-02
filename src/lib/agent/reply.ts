@@ -32,5 +32,7 @@ export const replySchema = z.object({
   sheet: z.string().optional(),
   next: z.object({ question: z.string(), sheet: z.string() }).optional(),
 });
+// What the AI writes to ask for an answer the owner approved, in the language of the question.
+export const modelId = (place: number, l: "fr" | "en") => `model/${place}/${l}`;
 export type Reply = z.infer<typeof replySchema>;
 export type Closing = (typeof closings)[number];

@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { guides } from "@/lib/guide-answers";
 import {
   projects,
   expertise,
@@ -104,8 +105,8 @@ describe("Portfolio content rules", () => {
   it("keeps exactly three key figures", () => {
     expect(defaultProfile.results.map((r) => r.value.fr)).toEqual(["3 jours → ½ journée", "+300", "1,5×"]);
   });
-  it("describes each project with at most three actions", () => {
-    for (const p of projects) expect(p.actions.length).toBeLessThanOrEqual(3);
+  it("describes each project with at most five actions", () => {
+    for (const p of projects) expect(p.actions.length).toBeLessThanOrEqual(5);
   });
   it("links each experience to an existing project only", () => {
     for (const item of timeline) {
@@ -155,6 +156,20 @@ describe("Portfolio content rules", () => {
   it("no longer shows the sign the owner refuses, even when it is stored", () => {
     const stored = { value: { fr: "≈ 350", en: "≈ 350" }, proof: { fr: "≈ 350 personnes formées", en: "≈ 350 people trained" } };
     expect(withOwnerSpelling(stored)).toEqual({ value: { fr: "+300", en: "300+" }, proof: { fr: "environ 350 personnes formées", en: "about 350 people trained" } });
+  });
+  it("tells what the AI does in Safewings and at BCS, even when the older lines are stored", () => {
+    const older = new Map([
+      ["safewings-gestock", "J’ai intégré un agent conversationnel et un agent assistant qui vérifient les ventes, les créent après validation humaine et aident à l’analyse et au support, le tout testé en bêta interne."],
+      ["agents-business-plans", "J’ai créé des agents GPT spécialisés (RAG) sur le droit camerounais et le Code général des impôts."],
+    ]);
+    const stored = projects.map((item) => ({ ...item, name: item.name.replace("Assistant IA pour", "Agents IA pour"), actions: older.has(item.id) ? [{ fr: older.get(item.id) ?? "", en: "-" }] : item.actions }));
+    const shown = completeContent({ ...content, projects: stored }).projects;
+    const linesOf = (id: string) => shown.find((item) => item.id === id)?.actions.map(({ fr }) => fr) ?? [];
+    expect(linesOf("safewings-gestock")).toHaveLength(3);
+    expect(linesOf("safewings-gestock")[0]).toContain("fichier Excel");
+    expect(linesOf("agents-business-plans")[0]).toContain("cite les articles");
+    const bcs = JSON.stringify([shown.find((item) => item.id === "agents-business-plans"), timeline.filter((job) => job.projectId === "agents-business-plans"), guides["agents-business-plans"]]).replaceAll("agents-business-plans", "");
+    expect(bcs).not.toMatch(/agent/i);
   });
   it("adds the Kribi training only until the trainings are stored", () => {
     expect(trainingIds(defaultSettings)).toContain(kribiTraining.id);

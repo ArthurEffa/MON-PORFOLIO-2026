@@ -2,6 +2,7 @@ import { z } from "zod";
 import { owner, guideOf } from "../guide-answers";
 import { withoutContact } from "./personal";
 import { closings, type Reply } from "./reply";
+import { sheetOfTopic } from "./sheet-of";
 
 // What is kept about the conversations, for the page "Assistant" of the administration: a subject, a result and an hour.
 // "talk" is a number drawn for one conversation. It is never linked to the visitor, to the cookie or to the address.
@@ -48,11 +49,10 @@ export type Journal = {
   isExample: boolean;
 };
 
-const sheetOf: Partial<Record<string, string>> = { training: "trainings", experience: "jobs", skills: "skills", contact: "contact", projects: "projects" };
 // The subject of a prepared question, named like the sheets of facts.
 export function subjectOf(about: string, topic: number): string {
   if (about !== owner) return guideOf(about) ? `project/${about}` : "more";
-  return sheetOf[guideOf(owner)?.topics[topic]?.to ?? ""] ?? "owner";
+  return sheetOfTopic({ to: guideOf(owner)?.topics[topic]?.to ?? "" });
 }
 
 const isClosing = (status: Reply["status"]) => closings.some((closing) => closing === status);

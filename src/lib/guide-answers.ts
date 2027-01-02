@@ -7,8 +7,10 @@ import { c, type Copy } from "./copy";
 // "isDetailed": its page says more about it than the card of the home page.
 // A detail of the capture, in percent of the picture as it is shown.
 export type Spot = { x: number; y: number; w: number; h: number };
-// "isModel": the owner approved these very words. The AI is shown them, to write like him.
-export type Topic = { question: Copy; answer: Copy; spot?: Spot; isHidden?: boolean; isModel?: boolean; isDetailed?: boolean; places?: readonly string[]; to?: string };
+// "isModel": the owner approved these very words. The AI is shown them, to write like him, and can ask for one as it is.
+// "items": the same answer, cut into cases to be read one by one.
+export type Case = { name: Copy; text: Copy };
+export type Topic = { question: Copy; answer: Copy; spot?: Spot; isHidden?: boolean; isModel?: boolean; items?: readonly Case[]; isDetailed?: boolean; places?: readonly string[]; to?: string };
 export type Guide = { topics: Topic[]; keep: Copy };
 
 const purpose = c("À quoi ça sert ?", "What is it for?");
@@ -16,18 +18,31 @@ const role = c("Son rôle ?", "His role?");
 const ai = c("Et l’IA ?", "And the AI?");
 const technical = c("Technique", "Technical");
 
+// Two cases, each with the name of the project, so that they are read at a glance.
+const aiCases: readonly Case[] = [
+  {
+    name: c("Safewings Gestock, application web pour les courtiers en assurance automobile", "Safewings Gestock, a web application for motor insurance brokers"),
+    text: c("Importer des données y demandait plusieurs étapes et des contrôles à la main. Arthur EFFA a intégré une IA qui s’en charge. On dépose un fichier Excel, elle trie les données, crée les catégories manquantes et associe celles qui se ressemblent. L’utilisateur vérifie et valide. Un agent contrôle aussi les ventes, et un assistant répond aux utilisateurs.", "Importing data took several steps and manual checks. Arthur EFFA integrated an AI that takes care of it. You drop an Excel file, it sorts the data, creates the missing categories and matches the similar ones. The user checks and approves. An agent also checks sales, and an assistant answers users."),
+  },
+  {
+    name: c("Business Consulting and Services, cabinet de conseil", "Business Consulting and Services, a consulting firm"),
+    text: c("Arthur EFFA y a créé un assistant IA (Custom GPT) spécialisé dans le Code général des impôts 2025. Cet assistant répond à un problème fiscal précis et cite les articles qui justifient sa réponse. Il aide aussi à rédiger les business plans : une demi-journée au lieu de trois jours.", "Arthur EFFA created an AI assistant there (a Custom GPT), specialised in the 2025 General Tax Code. This assistant answers a specific tax problem and quotes the articles that support its answer. It also helps write business plans: half a day instead of three days."),
+  },
+];
+const inOneText = (cases: readonly Case[]) => c(cases.map(({ name, text }) => `${name.fr} : ${text.fr}`).join(" "), cases.map(({ name, text }) => `${name.en}: ${text.en}`).join(" "));
+
 // Questions about the owner himself, in the opening and wherever the star is. The hidden ones are only answered when asked.
 export const ownerGuide: Guide = {
   topics: [
-    { question: c("Il forme qui ?", "Who does he train?"), isHidden: true, to: "training", places: ["training"], answer: c("En 2026, à Garoua, il a formé 300 jeunes et environ 50 managers et cadres. Il a aussi formé une équipe chez BCS en 2025, et donné une conférence devant 150 personnes.", "In 2026, in Garoua, he trained 300 young people and about 50 managers and executives. He also trained a team at BCS in 2025, and gave a conference to 150 people.") },
-    { question: c("Sur quoi ?", "On what?"), isHidden: true, to: "training", places: ["training"], answer: c("Sur l’IA générative. Les jeunes s’en servent pour créer, financer et promouvoir leurs projets. Chez BCS, il a accompagné l’équipe sur plusieurs jours.", "On generative AI. Young people use it to create, fund and promote their projects. At BCS, he supported the team over several days.") },
+    { question: c("Il forme qui ?", "Who does he train?"), isHidden: true, isModel: true, to: "training", places: ["training"], answer: c("Arthur EFFA a formé 300 jeunes et environ 50 managers et cadres à Garoua, en 2026. Il a aussi formé une équipe chez BCS en 2025, et donné une conférence devant 150 personnes.", "Arthur EFFA trained 300 young people and about 50 managers and executives in Garoua, in 2026. He also trained a team at BCS in 2025, and gave a conference to 150 people.") },
+    { question: c("Sur quoi ?", "On what?"), isHidden: true, to: "training", places: ["training"], answer: c("Les formations portent sur l’IA générative. Les jeunes l’utilisent pour créer, financer et promouvoir leurs projets. Les équipes apprennent à automatiser des tâches simples et à préparer des documents complexes.", "The training is about generative AI. Young people use it to create, fund and promote their projects. Teams learn to automate simple tasks and to prepare complex documents.") },
     { question: c("Qui est Arthur ?", "Who is Arthur?"), isModel: true, to: "experience", places: ["contact"], answer: c("Arthur EFFA est ingénieur logiciel, spécialisé en IA. Il a travaillé sur des projets dans l’assurance, la finance et le transport. Entré en stage chez IPS Engineering Africa en janvier 2026, il y est aujourd’hui responsable des systèmes d’information.", "Arthur EFFA is a software engineer specialising in AI. He has worked on projects in insurance, finance and transport. He joined IPS Engineering Africa as an intern in January 2026 and is now its head of information systems.") },
-    { question: c("Son expérience en IA ?", "His AI experience?"), to: "safewings-gestock", places: ["projects", "others"], answer: c("Il a intégré des agents IA à Safewings Gestock et participé à celui de Minerva HQ. Il forme aussi les équipes à l’IA.", "He integrated AI agents into Safewings Gestock and contributed to the one in Minerva HQ. He also trains teams in AI.") },
-    { question: c("Ses atouts ?", "His strengths?"), places: ["experience"], answer: c("L’écoute des utilisateurs, la rigueur et la pédagogie. Il relie les besoins d’un métier aux choix techniques.", "Listening to users, rigour and teaching. He connects business needs with technical choices.") },
-    { question: c("Ses projets ?", "His projects?"), isHidden: true, to: "projects", places: ["projects", "others"], answer: c("Quatre projets sont présentés en détail : Minerva HQ, Safewings Gestock, Droo Mobility et Sentinelle Uptime.", "Four projects are shown in detail: Minerva HQ, Safewings Gestock, Droo Mobility and Sentinelle Uptime.") },
-    { question: c("Son poste ?", "His job?"), isHidden: true, to: "experience", places: ["experience"], answer: c("Il est responsable des systèmes d’information chez IPS Engineering Africa. Il y cadre les projets et coordonne l’équipe.", "He is head of information systems at IPS Engineering Africa. He scopes projects and coordinates the team there.") },
-    { question: technical, isHidden: true, to: "skills", places: ["skills"], answer: c("Agents IA, RAG, automatisation avec n8n, PostgreSQL et Supabase.", "AI agents, RAG, automation with n8n, PostgreSQL and Supabase.") },
-    { question: c("Ses études ?", "His education?"), isHidden: true, to: "skills", places: ["skills"], answer: c("Il est ingénieur en génie logiciel. Il parle français, et anglais au niveau B2.", "He has a degree in software engineering. He speaks French, and English at B2 level.") },
+    { question: c("Son expérience en IA ?", "His AI experience?"), to: "safewings-gestock", places: ["projects", "others"], isModel: true, answer: inOneText(aiCases), items: aiCases },
+    { question: c("Ses atouts ?", "His strengths?"), isModel: true, places: ["experience"], answer: c("Arthur EFFA suit un projet du besoin à la livraison : cahier des charges, maquettes, développement et tests. Il écoute les utilisateurs et coordonne l’équipe. Il forme ensuite les personnes qui utilisent les outils.", "Arthur EFFA follows a project from the need to the delivery: specifications, mock-ups, development and tests. He listens to users and coordinates the team. He then trains the people who use the tools.") },
+    { question: c("Ses projets ?", "His projects?"), isHidden: true, isModel: true, to: "projects", places: ["projects", "others"], answer: c("Arthur EFFA a travaillé sur des logiciels de finance et d’assurance, une application de VTC et un outil qui surveille des sites web. Selon le projet, il a rédigé le cahier des charges, conçu les maquettes, développé ou coordonné l’équipe.", "Arthur EFFA has worked on finance and insurance software, a ride-hailing app and a tool that monitors websites. Depending on the project, he wrote the specifications, designed the mock-ups, developed or coordinated the team.") },
+    { question: c("Son poste ?", "His job?"), isHidden: true, isModel: true, to: "experience", places: ["experience"], answer: c("Arthur EFFA est responsable des systèmes d’information chez IPS Engineering Africa depuis juillet 2026. Il pilote l’équipe, suit les services informatiques et accompagne les collaborateurs. Il travaille aussi sur des produits IA.", "Arthur EFFA has been head of information systems at IPS Engineering Africa since July 2026. He leads the team, monitors IT services and supports colleagues. He also works on AI products.") },
+    { question: technical, isHidden: true, isModel: true, to: "skills", places: ["skills"], answer: c("Arthur EFFA conçoit des bases de données, développe des applications web et crée des API. Il utilise notamment Python, Next.js et PostgreSQL. Il y ajoute des agents IA et des automatisations quand le projet en a besoin.", "Arthur EFFA designs databases, develops web applications and builds APIs. He uses Python, Next.js and PostgreSQL, among others. He adds AI agents and automation when the project needs them.") },
+    { question: c("Ses études ?", "His education?"), isHidden: true, isModel: true, to: "skills", places: ["skills"], answer: c("Arthur EFFA a obtenu son diplôme d’ingénieur en génie logiciel en 2026, après une licence en informatique. Il parle français, et anglais au niveau B2.", "Arthur EFFA completed his engineering degree in software engineering in 2026, after a bachelor’s degree in computer science. He speaks French, and English at B2 level.") },
     { question: c("Le contacter ?", "Contact him?"), isHidden: true, to: "contact", places: ["contact"], answer: c("Par e-mail, téléphone, WhatsApp ou LinkedIn. Tout est en bas de cette page.", "By e-mail, phone, WhatsApp or LinkedIn. Everything is at the bottom of this page.") },
   ],
   keep: c("Arthur EFFA, ingénieur logiciel spécialisé en IA.", "Arthur EFFA, software engineer specialising in AI."),
@@ -63,20 +78,20 @@ export const guides: Partial<Record<string, Guide>> = {
   "safewings-gestock": {
     topics: [
       { question: purpose, spot: { x: 10, y: 25, w: 30, h: 16 }, answer: c("Safewings Gestock sert à gérer les ventes des courtiers en assurance, avec moins de saisies à la main et moins d’erreurs.", "Safewings Gestock is for managing the sales of insurance brokers, with less manual input and fewer errors.") },
-      { question: role, isDetailed: true, answer: c("Arthur a conçu la base de données, développé le module de vente d’assurances et intégré les agents IA.", "Arthur designed the database, built the insurance sales module and integrated the AI agents.") },
-      { question: ai, answer: c("Les agents vérifient les ventes et les créent seulement après l’accord d’une personne. Ils aident aussi à l’analyse et au support.", "The agents check sales and create them only once a person agrees. They also help with analysis and support.") },
+      { question: role, isDetailed: true, answer: c("Arthur a conçu la base de données, développé le module de vente d’assurances, puis intégré l’IA.", "Arthur designed the database, built the insurance sales module, then integrated the AI.") },
+      { question: ai, answer: c("L’IA trie les données d’un fichier Excel importé et propose les catégories manquantes. Un agent vérifie les ventes et les crée seulement après l’accord d’une personne. Un assistant répond aux utilisateurs.", "The AI sorts the data of an imported Excel file and suggests the missing categories. One agent checks sales and creates them only once a person agrees. An assistant answers users.") },
       { question: technical, isDetailed: true, answer: c("Chaque courtier ne voit que ses données. Elles sont isolées avec RLS et RBAC, sur PostgreSQL et Supabase.", "Each broker only sees their own data. It is isolated with RLS and RBAC, on PostgreSQL and Supabase.") },
     ],
-    keep: c("Arthur a intégré des agents IA qui vérifient les ventes d’assurance et ne les créent qu’avec l’accord d’une personne.", "Arthur integrated AI agents that check insurance sales and only create them once a person agrees."),
+    keep: c("Arthur a intégré un agent IA qui vérifie les ventes d’assurance et ne les crée qu’avec l’accord d’une personne.", "Arthur integrated an AI agent that checks insurance sales and only creates them once a person agrees."),
   },
   "agents-business-plans": {
     topics: [
-      { question: purpose, answer: c("Ces agents servent à produire les business plans plus vite : une demi-journée au lieu de trois jours.", "These agents are for producing business plans faster: half a day instead of three days.") },
-      { question: role, isDetailed: true, answer: c("Arthur a créé les agents, automatisé la production des business plans et formé les équipes pendant plusieurs jours.", "Arthur created the agents, automated the production of business plans and trained the teams over several days.") },
-      { question: ai, answer: c("Ce sont des agents GPT spécialisés sur le droit camerounais et le Code général des impôts.", "They are GPT agents specialised in Cameroonian law and the General Tax Code.") },
-      { question: technical, isDetailed: true, answer: c("Les agents sont des Custom GPTs avec du RAG : ils s’appuient sur des documents pour répondre.", "The agents are Custom GPTs with RAG: they rely on documents to answer.") },
+      { question: purpose, answer: c("Cet assistant répond aux questions fiscales des consultants. Il aide aussi à rédiger les business plans : une demi-journée au lieu de trois jours.", "This assistant answers the consultants’ tax questions. It also helps write business plans: half a day instead of three days.") },
+      { question: role, isDetailed: true, answer: c("Arthur a créé l’assistant, puis formé l’équipe pendant plusieurs jours.", "Arthur created the assistant, then trained the team over several days.") },
+      { question: ai, answer: c("L’assistant s’appuie sur le Code général des impôts 2025. Il adapte sa réponse au problème posé et cite les articles utilisés.", "The assistant relies on the 2025 General Tax Code. It adapts its answer to the problem and quotes the articles used.") },
+      { question: technical, isDetailed: true, answer: c("L’assistant est un Custom GPT avec du RAG : il s’appuie sur des documents pour répondre.", "The assistant is a Custom GPT with RAG: it relies on documents to answer.") },
     ],
-    keep: c("Arthur a créé des agents IA qui ramènent la production d’un business plan de trois jours à une demi-journée.", "Arthur created AI agents that bring the production of a business plan from three days down to half a day."),
+    keep: c("Arthur a créé un assistant IA qui ramène la production d’un business plan de trois jours à une demi-journée.", "Arthur created an AI assistant that brings the production of a business plan from three days down to half a day."),
   },
   "seavantis": {
     topics: [
@@ -115,3 +130,6 @@ export const guides: Partial<Record<string, Guide>> = {
 
 export const owner = "arthur";
 export const guideOf = (about: string): Guide | undefined => (about === owner ? ownerGuide : guides[about]);
+
+// The answers the owner approved, in the order the AI is shown them: "model/0" is the first one.
+export const models = ownerGuide.topics.filter(({ isModel }) => isModel);

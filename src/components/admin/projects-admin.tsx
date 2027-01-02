@@ -80,7 +80,7 @@ export function ProjectsAdmin({ content }: { content: PortfolioContent }) {
             <label className="admin-checkbox"><input type="checkbox" checked={draft.published !== false} onChange={(event) => update({ published: event.target.checked })} /> Publier cette réalisation</label>
           </section>
           <section className="admin-panel">
-            <div className="admin-panel-heading"><h2>Ce que j’ai fait (3 points maximum affichés)</h2><Button type="button" variant="outline" size="sm" onClick={() => update({ actions: [...draft.actions, c("", "")] })}><Plus size={14} /> Ajouter</Button></div>
+            <div className="admin-panel-heading"><h2>Ce que j’ai fait (5 points maximum affichés)</h2><Button type="button" variant="outline" size="sm" onClick={() => update({ actions: [...draft.actions, c("", "")] })}><Plus size={14} /> Ajouter</Button></div>
             {draft.actions.map((action, index) => <div className="admin-repeatable" key={index}><div className="admin-panel-heading"><span>Action {index + 1}</span>{draft.actions.length > 1 && <Button type="button" variant="ghost" size="icon-sm" aria-label={`Retirer l’action ${index + 1}`} onClick={() => update({ actions: draft.actions.filter((_, i) => i !== index) })}><X size={14} /></Button>}</div><BilingualField label="Texte" value={action} textarea required onChange={(value) => update({ actions: draft.actions.map((item, i) => i === index ? value : item) })} /></div>)}
           </section>
           <section className="admin-panel">

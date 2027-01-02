@@ -21,7 +21,11 @@ const leftOut = c("Je n’ai pas gardé vos coordonnées. Pour les donner à Art
 // A text, a list when the answer names several things, and what the site adds after it.
 type Parts = { text: string; items: NonNullable<Reply["items"]>; after: string };
 function partsOf({ about, topic, typed = "", reply }: Ask, l: Lang): Parts {
-  if (!reply) return { text: guideOf(about)?.topics[topic]?.answer[l] ?? sentences.unstated[l], items: [], after: "" };
+  if (!reply) {
+    const known = guideOf(about)?.topics[topic];
+    if (known?.items) return { text: "", items: known.items.map((item) => ({ name: item.name[l], text: item.text[l] })), after: "" };
+    return { text: known?.answer[l] ?? sentences.unstated[l], items: [], after: "" };
+  }
   const after = hasContact(typed) ? leftOut[l] : "";
   return reply.status === "answered" ? { text: reply.text ?? "", items: reply.items ?? [], after } : { text: sentences[reply.status][l], items: [], after };
 }

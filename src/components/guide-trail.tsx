@@ -275,7 +275,7 @@ export function GuideTrail({ project }: { project?: { id: string; name: string }
     <>
       <svg ref={sky} className="guide-sky" aria-hidden="true" />
       <div className="guide-wake" aria-hidden="true">{pieces}</div>
-      <button ref={star} type="button" className="guide-traveller" aria-expanded={isOpen} aria-label={l === "fr" ? "Demander à l’agent" : "Ask the agent"} onClick={open}>
+      <button ref={star} type="button" className="guide-traveller" aria-expanded={isOpen} aria-label={l === "fr" ? "Demander à l’assistant" : "Ask the assistant"} onClick={open}>
         <GuideStar />
         <span className="guide-hint" data-shown={hint.isShown} aria-hidden="true">
           <span>{hints.map((text, index) => <b key={text.en} data-on={hint.word === index}>{text[l]}</b>)}</span>

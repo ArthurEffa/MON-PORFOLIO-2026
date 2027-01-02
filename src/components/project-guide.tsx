@@ -76,7 +76,7 @@ export function ProjectGuide({ id, name, guide, isOpen, asks, isMinimized, live,
     <div ref={stage} className="shot-stage" data-open={isOpen} data-spot={Boolean(spot)}>
       {children}
       <button type="button" className="guide-open" aria-expanded={isOpen} aria-controls={`guide-${id}`} onClick={onToggle}>
-        <GuideStar />{isFrench ? "Demander à l’agent" : "Ask the agent"}<span className="sr-only"> {isFrench ? "à propos de" : "about"} {name}</span>
+        <GuideStar />{isFrench ? "Demander à l’assistant" : "Ask the assistant"}<span className="sr-only"> {isFrench ? "à propos de" : "about"} {name}</span>
       </button>
       <GuidePanel id={id} name={name} guide={guide} subject={id} at={id} isOpen={isOpen} asks={asks} isMinimized={isMinimized} live={live} onAsk={onAsk} onMinimize={onMinimize} onLeave={leave} onDepart={onDepart} bandRef={band} />
     </div>

@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { checkAnswer } from "@/lib/agent/check";
 import { factSheets } from "@/lib/agent/facts";
-import { limits, type Asked } from "@/lib/agent/reply";
+import { limits, modelId, type Asked } from "@/lib/agent/reply";
 import { respond, type Model } from "@/lib/agent/respond";
-import { ownerGuide } from "@/lib/guide-answers";
+import { models } from "@/lib/guide-answers";
 import { promptFor } from "@/lib/agent/rules";
 import { completeContent } from "@/lib/portfolio-complete";
 import { withOwnerSpelling } from "@/lib/portfolio-content";
@@ -14,6 +14,7 @@ const content = completeContent(withOwnerSpelling(fallbackPortfolioContent()));
 const facts = [...factSheets(content, "fr"), ...factSheets(content, "en")];
 const form = (more: Record<string, unknown>) => JSON.stringify({ kind: "answer", sheet: "project/safewings-gestock", text: "Arthur a développé le module de vente.", items: [], next: "", nextSheet: "", ...more });
 const check = (more: Record<string, unknown>, asked: string[] = []) => checkAnswer(form(more), facts, asked);
+const ofModel = (at: number, l: "fr" | "en" = "fr") => checkAnswer(form({ sheet: modelId(at, l), text: "" }), facts, []);
 const list = (items: unknown) => check({ text: "Voici ses projets :", sheet: "projects", items });
 const asked = (question: string): Asked => ({ l: "fr", question, about: "arthur", past: [] });
 const says = (...texts: string[]): Model => { let turn = 0; return async () => texts[Math.min(turn++, texts.length - 1)] ?? ""; };
@@ -74,12 +75,17 @@ describe("what the visitor may read", () => {
     for (const answer of answers.filter((one) => one.includes("\"answer\""))) expect(checkAnswer(answer, facts, [])).toHaveProperty("problem");
   });
   it("accepts the answers the owner approved, which the AI is given as models", () => {
-    const models = ownerGuide.topics.filter(({ isModel }) => isModel);
     expect(models.length).toBeGreaterThan(0);
-    for (const { answer } of models) for (const l of ["fr", "en"] as const) {
+    for (const { answer, items } of models) for (const l of ["fr", "en"] as const) {
       expect(promptFor(factSheets(content, l), { ...asked("-"), l }).rules).toContain(answer[l]);
-      expect(check({ text: answer[l], sheet: "owner" })).toHaveProperty("reply");
+      for (const text of items ? items.map((item) => item.text) : [answer]) expect(check({ text: text[l], sheet: "owner" })).toHaveProperty("reply");
     }
+  });
+  it("gives an approved answer word for word when the AI asks for it", () => {
+    const place = models.findIndex(({ items }) => items);
+    expect(ofModel(0, "en")).toMatchObject({ reply: { status: "answered", text: models[0]?.answer.en } });
+    expect(ofModel(place)).toMatchObject({ reply: { sheet: "project/safewings-gestock", items: [{ text: models[place]?.items?.[0]?.text.fr }, {}] } });
+    expect(ofModel(models.length)).toHaveProperty("problem");
   });
   it("keeps a good suggestion and leaves out the others", () => {
     const next = "Comment la base est-elle protégée ?";

@@ -40,7 +40,7 @@ pnpm check:build          # ni faux modèle ni clé dans le site construit
 Puis regarder dans un navigateur : ordinateur (1440 et 1280), téléphone (390 et 320), français, anglais, clavier, animations réduites.
 
 ## Répéter avec une IA
-À refaire à chaque changement de règles ou de modèle. Les 63 questions de `src/test/agent-questions.ts` passent sur une IA au choix, puis notre contrôle lit ses réponses.
+À refaire à chaque changement de règles ou de modèle. Les 67 questions de `src/test/agent-questions.ts` passent sur une IA au choix, puis notre contrôle lit ses réponses.
 
 1. Préparer les fichiers, dans un dossier vide hors du projet :
    ```sh

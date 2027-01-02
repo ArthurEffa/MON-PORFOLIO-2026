@@ -1,7 +1,9 @@
 import { z } from "zod";
 import type { Lang } from "../copy";
 import type { Sheet } from "./facts";
-import { listed, type Reply } from "./reply";
+import { models } from "../guide-answers";
+import { listed, modelId, type Reply } from "./reply";
+import { sheetOfTopic } from "./sheet-of";
 
 // The last word belongs to the code: an answer is read here, whole, before the visitor sees any of it.
 const writtenSchema = z.object({
@@ -54,6 +56,15 @@ function problemOf(text: string, sheet: string, facts: readonly Sheet[], known: 
   return invented === undefined ? undefined : `"${invented}" is not in the facts`;
 }
 
+// A suggestion that is not good enough is left out: the site has its own.
+function suggestionOf(written: string, sheet: string, ids: ReadonlySet<string>, asked: readonly string[], facts: readonly Sheet[], known: ReadonlySet<string>): Pick<Reply, "next"> {
+  const next = tidy(written);
+  const isGood = next.length > 5 && next.length <= longest.next && next.endsWith("?") && ids.has(sheet) && sheet !== "practical"
+    && !asked.some((question) => wordsOf(question).join(" ") === wordsOf(next).join(" "))
+    && problemOf(next, "", facts, known) === undefined;
+  return isGood ? { next: { question: next, sheet } } : {};
+}
+
 // "facts" in both languages: an answer in English may come from a page in French.
 export function checkAnswer(raw: string, facts: readonly Sheet[], asked: readonly string[], l: Lang = "fr"): Checked {
   let json: unknown;
@@ -65,6 +76,10 @@ export function checkAnswer(raw: string, facts: readonly Sheet[], asked: readonl
 
   const ids = new Set(facts.map(({ id }) => id));
   const known = new Set(facts.flatMap(({ title, lines }) => wordsOf([title, ...lines].join(" "))));
+  const said = sheet.endsWith("/en") ? "en" : "fr";
+  const model = models.find((_, place) => modelId(place, said) === sheet);
+  if (model) return { reply: { status: "answered", text: model.items ? "" : model.answer[said], ...(model.items && { items: model.items.map((item) => ({ name: item.name[said], text: item.text[said] })) }), sheet: sheetOfTopic(model), ...suggestionOf(parsed.data.next, nextSheet, ids, asked, facts, known) } };
+
   const text = tidy(parsed.data.text);
   if (!ids.has(sheet)) return { problem: "its sheet does not exist" };
   if (!text || text.length > longest.text) return { problem: text ? "it is too long" : "it is empty" };
@@ -83,10 +98,5 @@ export function checkAnswer(raw: string, facts: readonly Sheet[], asked: readonl
   const invented = items.map(({ name }) => inventedIn(name, known)).find((found) => found !== undefined);
   if (invented !== undefined) return { problem: `"${invented}" is not in the facts` };
 
-  // A suggestion that is not good enough is left out: the site has its own.
-  const next = tidy(parsed.data.next);
-  const isGood = next.length > 5 && next.length <= longest.next && next.endsWith("?") && ids.has(nextSheet) && nextSheet !== "practical"
-    && !asked.some((question) => wordsOf(question).join(" ") === wordsOf(next).join(" "))
-    && problemOf(next, "", facts, known) === undefined;
-  return { reply: { status: "answered", text, ...(items.length > 0 && { items }), sheet, ...(isGood && { next: { question: next, sheet: nextSheet } }) } };
+  return { reply: { status: "answered", text, ...(items.length > 0 && { items }), sheet, ...suggestionOf(parsed.data.next, nextSheet, ids, asked, facts, known) } };
 }

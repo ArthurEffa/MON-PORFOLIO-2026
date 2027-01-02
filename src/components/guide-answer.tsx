@@ -38,7 +38,7 @@ export function GuideAnswer({ ask, isFresh, children }: { ask: Ask; isFresh: boo
   const end = wordsOf(said.answer(ask, l)).length - wordsOf(after).length;
   return (
     <>
-      <p className="guide-answer" data-fresh={isFresh}><Words text={text} from={0} />{lines.length === 0 && <><Words text={after} from={end} />{children}</>}</p>
+      {(text || lines.length === 0) && <p className="guide-answer" data-fresh={isFresh}><Words text={text} from={0} />{lines.length === 0 && <><Words text={after} from={end} />{children}</>}</p>}
       {lines.length > 0 && <ul className="guide-answer guide-list" data-fresh={isFresh}>
         {lines.map(({ name, detail }, index) => {
           const start = starts[index] ?? 0;

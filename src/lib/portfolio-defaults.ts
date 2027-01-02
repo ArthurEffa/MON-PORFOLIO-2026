@@ -125,8 +125,8 @@ export const defaultProfile: ProfileContent = {
   "results": [
     {
       "label": {
-        "en": "Business plan production with GPT agents",
-        "fr": "Production des business plans avec des agents GPT"
+        "en": "Business plan production with an AI assistant",
+        "fr": "Production des business plans avec un assistant IA"
       },
       "value": {
         "en": "3 days → ½ day",

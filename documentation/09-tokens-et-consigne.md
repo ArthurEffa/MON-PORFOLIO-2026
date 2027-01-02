@@ -7,7 +7,7 @@ Un morceau de mot, [environ 4 caractères](https://aistudio.google.com/docs/toke
 
 | Pour une question | Tokens, à peu près | Ce que c'est |
 |---|---|---|
-| Envoyés | 4 500 | Les règles, 5 exemples, tous les faits, les 4 derniers échanges, la question |
+| Envoyés | 6 000 | Les règles, 5 exemples, les réponses validées, tous les faits, les 4 derniers échanges, la question |
 | Reçus | 300 | La réponse, et la réflexion que personne ne lit |
 
 Ce sont des **estimations** : la vraie IA n'a pas encore tourné. Les vrais chiffres viendront dans la page « Assistant ».
@@ -79,9 +79,12 @@ Ajouté le 2 janvier 2027. Deux choses dans la consigne :
 
 - **Ses règles** (« How to write ») : phrases courtes, sujet, verbe, complément. Un fait par phrase, pas de remplissage, « Arthur EFFA » quand on le présente.
 - **La justesse**, ajoutée après les essais : le chiffre le plus fort d’abord, les dates de la plus récente à la plus ancienne, et un mot technique expliqué simplement, sauf si la question le demande.
-- **Ses réponses validées** (« MODELS »). Pour en ajouter une : mettre `isModel: true` sur la question, dans `guide-answers.ts`. Au clic, le visiteur lit ce texte mot pour mot. S’il écrit la même question, l’IA le reprend ou s’en approche.
+- **Du concret** : nommer le projet, dire ce qui était long ou difficile, ce qu’Arthur a construit et ce que l’utilisateur y gagne. « Arthur EFFA » au début, puis « il » ne désigne que lui.
+- **L’IA est sa spécialité, pas tout son métier** : besoins, cahier des charges, maquettes, développement, tests et formation comptent aussi.
+- **Ses réponses validées** (« MODELS »), marquées `isModel: true` dans `guide-answers.ts`. Si le visiteur écrit la même question, l’IA renvoie seulement le numéro de la réponse et la langue (`model/0/fr`) et **le site affiche le texte d’Arthur, mot pour mot**. Pour une autre question, elle copie sa façon d’écrire.
+- **Une réponse en plusieurs cas** (`items`) : chaque projet est un bloc, avec son nom en gras.
 
-Un test vérifie que chaque modèle passe notre contrôle. Si un modèle et les faits se contredisent, l’IA suit les faits.
+Un test vérifie que chaque modèle passe notre contrôle, et que le site rend bien le texte d’Arthur.
 
 ### Changer la consigne
 1. Modifier `rules.ts`. Si la forme change : aussi `formFor`, `check.ts` et `reply.ts`.
