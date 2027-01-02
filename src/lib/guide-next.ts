@@ -1,5 +1,6 @@
 import { guideOf, guides, owner } from "./guide-answers";
 import type { Ask } from "./guide-memory";
+import { pageOf } from "./guide-places";
 
 export type Next = { about: string; topic: number };
 
@@ -7,11 +8,13 @@ export type Next = { about: string; topic: number };
 export const leads = ["Ses projets ?", "Ses points forts ?", "Son poste ?", "Il forme qui ?", "Le contacter ?"] as const;
 
 // Two questions to go on with, after an answer: about what was just talked about, never one that was already asked.
-export function nextAsks(asks: readonly Ask[], at: string | undefined): Next[] {
+export function nextAsks(asks: readonly Ask[], at: string | undefined, isOnSite: (project: string) => boolean = () => true): Next[] {
   const last = asks.at(-1);
   if (!last) return [];
   // Brought to a project: it becomes the subject.
-  const subject = last.choice === "arrived" && last.to !== undefined && guides[last.to] ? last.to : last.about;
+  const led = last.choice === "arrived" && last.to !== undefined ? pageOf(last.to) ?? last.to : undefined;
+  const talked = led !== undefined && guides[led] ? led : last.about;
+  const subject = talked === owner || isOnSite(talked) ? talked : owner;
   const ownerTopics = guideOf(owner)?.topics ?? [];
   const named = (question: string): Next => ({ about: owner, topic: ownerTopics.findIndex(({ question: { fr } }) => fr === question) });
   const contact = named("Le contacter ?");

@@ -1,3 +1,4 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useRef, type FormEvent, type Ref } from "react";
 import { ArrowUp, RotateCcw, X } from "lucide-react";
 import { GuideChoice } from "@/components/guide-choice";
@@ -9,7 +10,8 @@ import { comesByItself } from "@/lib/guide-flight";
 import { decide, forget, isWaiting, type Ask, type Origin } from "@/lib/guide-memory";
 import { useLeaveTalk, useTrips } from "@/lib/guide-move";
 import { nextAsks } from "@/lib/guide-next";
-import { destinationOf, isAway } from "@/lib/guide-places";
+import { destinationOf, pageOf, see } from "@/lib/guide-places";
+import { portfolioQueryOptions } from "@/lib/portfolio-query";
 
 // Looking for the answer to the last question, or having just found it.
 export type Live = "thinking" | "fresh" | undefined;
@@ -64,7 +66,9 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
   // While the offer is there, the answer is one of its two buttons.
   const isChoosing = isTalking && isWaiting(last);
   const choice = last?.choice;
-  const next = isTalking && !isChoosing && live !== "thinking" ? nextAsks(asks, at) : [];
+  const { data: { projects, settings: { sections } } } = useSuspenseQuery(portfolioQueryOptions());
+  const isOnSite = (project: string) => projects.some(({ id: known }) => known === project);
+  const next = isTalking && !isChoosing && live !== "thinking" ? nextAsks(asks, at, isOnSite) : [];
   const shown = guide.topics
     .map(({ question, isHidden = false, places }, topic) => ({ question, topic, isHidden, isHere: places?.includes(place ?? "") ?? false }))
     .filter(({ isHidden, isHere }) => (place ? isHere : !isHidden))
@@ -86,9 +90,10 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
   // The button that was pressed goes away with its view: the focus goes to what replaces it.
   const focusNext = (selector: string) => requestAnimationFrame(() => band.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }));
   const ask = (about: string, topic: number, typed?: string) => {
-    const place = destinationOf(about, topic, at, isAway);
-    // Someone who chose to stay is not asked again about the same place.
-    const to = asks.some((past) => past.to === place && past.choice === "stayed") ? undefined : place;
+    const page = /^\/realisations\/([^/]+)/.exec(window.location.pathname)?.[1];
+    const place = destinationOf(about, topic, at, { page, see, isPublished });
+    // Someone who chose to stay is not asked again about the same place, and the page of a project is offered once on its card.
+    const to = asks.some((past) => past.to === place && (past.choice === "stayed" || about === at)) ? undefined : place;
     onAsk({ about, topic, ...(typed !== undefined && { typed }), ...(to !== undefined && { to }) });
   };
   const pick = (topic: number, who = subject) => {
@@ -106,6 +111,14 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
     focusNext(comesByItself() ? "input" : ".guide-thread");
   };
   const trips = useTrips();
+  // What the owner has put on the site.
+  const isPublished = (place: string) => {
+    const project = pageOf(place);
+    if (project !== undefined) return isOnSite(project);
+    if (place === "projects" || place === "others") return sections.projects;
+    if (place === "training") return sections.training;
+    return place !== "experience" || sections.experiences || sections.training;
+  };
   useLeaveTalk(() => {
     if (!isOpen) return false;
     onDepart();
@@ -129,7 +142,7 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
     if (!(field instanceof HTMLInputElement)) return;
     const typed = field.value.trim();
     if (!typed) return field.focus();
-    const found = findAnswer(subject, typed);
+    const found = findAnswer(subject, typed, isOnSite);
     ask(found.about, found.topic, typed);
     field.value = "";
   };

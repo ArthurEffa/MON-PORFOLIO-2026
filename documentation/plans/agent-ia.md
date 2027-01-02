@@ -1,6 +1,6 @@
 # Plan d'exécution : le vrai agent IA du portfolio
 
-**État** : approuvé le 1er janvier 2027, étape 1 en cours.
+**État** : approuvé le 1er janvier 2027, étape 1 faite, étape 2 codée et à juger.
 
 Cases : `[ ]` à faire, `[~]` en cours, `[x]` faite et vérifiée. Ce fichier est mis à jour à chaque tâche terminée.
 
@@ -46,10 +46,10 @@ la carte se rouvre à l'arrivée, même discussion   [ Revenir où j'étais ]
 **Je m'arrête : tu juges sur ton site.**
 
 ## Étape 2. Les pages de projet
-- [ ] L'étoile et la discussion sur chaque page de projet. Les 9 projets deviennent des destinations.
-- [ ] Le passage de l'accueil à la page, puis « Revenir où j'étais » qui ramène au même endroit.
-- [ ] La même discussion partout, avec des questions propres au projet.
-- [ ] Le résumé de Contact lit cette discussion unique.
+- [x] L'étoile et la discussion sur chaque page de projet. Les 9 projets deviennent des destinations.
+- [x] Le passage de l'accueil à la page, puis « Revenir où j'étais » qui ramène au même endroit.
+- [x] La même discussion partout, avec des questions propres au projet.
+- [x] Le résumé de Contact lit cette discussion unique.
 
 **Je m'arrête : tu juges.**
 
@@ -68,6 +68,8 @@ question → limites → tri → notre code lit les faits → rédaction → con
 - [ ] **Limites** : 200 caractères, 10 questions par jour, 600 par mois. Une panne de l'IA n'est pas décomptée.
 - [ ] **Tri** : l'IA choisit un sujet dans une liste fermée, ou « hors sujet ».
 - [ ] **4 outils de lecture** : profil, recherche de projets, détail d'un projet, infos pratiques. Seulement du contenu publié.
+- [ ] **Toujours à jour** : les faits sont relus dans le contenu publié à chaque question, rien n'est gardé par l'IA. Un projet supprimé ou dépublié disparaît de ses réponses, un projet ajouté ou renommé y entre, sans toucher au code. Les réponses préparées, elles, se modifient dans le back office.
+- [ ] **Tests de mise à jour** : projet supprimé, dépublié, renommé, ajouté, et une ancienne discussion qui parle d'un projet supprimé.
 - [ ] **Contrôle** : format, longueur, destination dans la liste, pas de jugement, pas de ville, pas de lien extérieur, Minerva en équipe.
 - [ ] **Secours** : si l'IA est lente, en panne ou au plafond, les réponses préparées prennent le relais.
 - [ ] **Ce que le visiteur lit** sous le champ : « Assistant IA, 10 questions par jour », puis « Encore 7 questions aujourd'hui ». À zéro, les questions prêtes restent ouvertes, avec « Lui écrire ». Les questions prêtes ne comptent pas.
@@ -84,6 +86,11 @@ Un mode simulé, sur ton PC seulement, permet de voir la ligne des questions et 
 - [ ] Publier, seulement avec ton accord.
 
 **D'ici là, n'enregistre pas ton profil depuis le back office en ligne** une fois les infos pratiques ajoutées : l'ancienne version les effacerait.
+
+## À concevoir à la fin : mener vers la prise de contact
+Demande d'Arthur, le 2 janvier 2027. Rien n'est encore conçu ni codé.
+- [ ] Les questions suggérées s'enchaînent pour mener peu à peu vers un contact avec Arthur.
+- [ ] Quand il reste 2 ou 3 questions au visiteur, l'assistant propose de prendre contact. Son message ne parle pas du nombre de questions restantes.
 
 ## Plus tard, pas dans ce plan
 Résumé et e-mail écrits par l'IA, choix du profil du visiteur, statistiques anonymes.
@@ -123,3 +130,5 @@ Un court point après chaque tâche. Aucun commit sans t'avoir montré le messag
 | 2 janvier 2027 | Reste à traiter : retirer l'attente simulée de 1,2 s quand la vraie IA répondra. Lui transmettre les derniers échanges | |
 | 2 janvier 2027 | Défaut trouvé dans Chrome : sur un appareil très lent, le trajet se croyait interrompu et s'arrêtait à Projets sans ouvrir la carte. Corrigé dans `guide-move.ts`, puis revérifié en 1440 et 390 px. Pas encore essayé sur un vrai téléphone | Cette correction |
 | 2 janvier 2027 | Le bouton « Retour » du navigateur ramène où était le visiteur : chaque trajet est une étape de l'historique. Téléphone couché : la discussion tient sous l'en-tête. « Il connaît React ? » répond oui, avec Sentinelle Uptime comme preuve. Testé en 1440, 390 et 375 px, pas encore sur un vrai téléphone | Ces corrections |
+| 2 janvier 2027 | Étape 2 codée : l'étoile attend à droite du nom du projet et suit la lecture, la discussion continue d'une page à l'autre, « Revenir où j'étais » et le bouton « Retour » ramènent au même endroit. Réponses écrites pour les 5 projets qui n'en avaient pas, à partir de leurs pages. Sur téléphone, le mot « Une question ? » ne s'affiche pas quand le nom du projet ne lui laisse pas la place. Testé en 1440, 390 et 320 px, pas encore sur un vrai téléphone | Les pages de projet, et les réponses des 5 projets |
+| 2 janvier 2027 | Question d'Arthur : que se passe-t-il si un projet change ? Défaut corrigé : l'étoile ne parle plus d'un projet retiré du site. Limite jusqu'à l'étape 4 : un projet ajouté n'a pas encore de réponses, et un projet modifié garde ses anciennes réponses préparées | |

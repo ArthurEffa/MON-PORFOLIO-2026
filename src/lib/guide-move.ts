@@ -1,10 +1,10 @@
 import { useRouter } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { comesByItself } from "./guide-flight";
 import { decide, lastChoice, type Origin } from "./guide-memory";
-import { findPlace } from "./guide-places";
+import { findPlace, pageOf } from "./guide-places";
 
-// Takes the visitor somewhere on the page, only after a click. The page scrolls, then the conversation opens again there.
+// Takes the visitor somewhere on the page or to another one, only after a click. The page scrolls, then the conversation opens again there.
 // The visitor can take over at any time: the trip stops, and nothing opens.
 
 declare module "@tanstack/react-router" {
@@ -19,9 +19,9 @@ let trip: AbortController | undefined;
 
 export const isTravelling = () => trip !== undefined;
 
-// While it goes back where the visitor was, the router must not place the page itself.
-let isReturning = false;
-export const isGoingBack = () => isReturning;
+// While the guide places the page itself, the router must not.
+let isPlacing = false;
+export const isPlacingPage = () => isPlacing;
 // The open conversation, if there is one: it closes before the page moves.
 const talks = new Set<() => boolean>();
 export function useLeaveTalk(leave: () => boolean) {
@@ -118,27 +118,76 @@ async function travel(place: string, y?: number, isOpening = true): Promise<bool
   return isDone;
 }
 
-// The choice is kept first: closing the card afterwards no longer drops the offer.
-async function goTo(place: string, from: Origin, leaveMark: () => Promise<void>) {
-  decide("left", from);
-  await leaveMark();
-  if (await travel(place)) decide("arrived");
+// Another page is about to open: where it has to be placed, and who waits for it.
+type Arrival = { path: string; place: string; y: number | undefined; onPlaced: () => void };
+let arrival: Arrival | undefined;
+const homePath = "/";
+const pathOf = (place: string) => {
+  const project = pageOf(place);
+  return project === undefined ? homePath : `/realisations/${project}`;
+};
+
+// The page that opens is put in its place at once, under the crossfade; the star then comes to wait there.
+async function visit(place: string, { path = pathOf(place), y, isOpening = true, open }: { path?: string; y?: number; isOpening?: boolean; open?: () => Promise<void> }) {
+  isPlacing = true;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const giveUp = setTimeout(resolve, 8000);
+      arrival = { path, place, y, onPlaced: () => { clearTimeout(giveUp); resolve(); } };
+      open?.().catch(reject);
+    });
+    const isPlaced = arrival === undefined;
+    arrival = undefined;
+    return isPlaced && await travel(place, y, isOpening);
+  } finally {
+    isPlacing = false;
+  }
 }
-async function goBack({ at, y }: Origin, isOpening = true) {
+export function usePlacing() {
+  useLayoutEffect(() => {
+    if (!arrival || arrival.path !== window.location.pathname) return;
+    const { place, y, onPlaced } = arrival;
+    const element = y === undefined ? findPlace(place) : null;
+    window.scrollTo({ top: element ? topFor(element) : (y ?? 0), behavior: "instant" });
+    arrival = undefined;
+    // Once everything on the page is ready to answer.
+    setTimeout(onPlaced);
+  }, []);
+}
+
+type Router = ReturnType<typeof useRouter>;
+const openPage = (router: Router, path: string, from?: Origin) => {
+  const project = path === homePath ? undefined : path.split("/").at(-1);
+  const common = { search: (search: { lang?: string }) => search, resetScroll: false, state: { ...(from && { guideFrom: from }) } } as const;
+  return project === undefined ? router.navigate({ to: "/", ...common }) : router.navigate({ to: "/realisations/$slug", params: { slug: project }, ...common });
+};
+
+// The choice is kept first: closing the card afterwards no longer drops the offer.
+async function goTo(place: string, from: Origin, router: Router) {
+  decide("left", from);
+  const isHere = findPlace(place) !== null;
+  if (isHere) await router.navigate({ to: ".", search: true, state: (state) => ({ ...state, guideFrom: from }), resetScroll: false, viewTransition: false });
+  const isThere = isHere ? await travel(place) : await visit(place, { ...(pageOf(place) !== undefined && { y: 0 }), open: () => openPage(router, pathOf(place), from) });
+  if (isThere) decide("arrived");
+}
+// "open" is missing when the browser is already on its way back.
+async function goBack({ at, y, path = homePath }: Origin, isOpening = true, isElsewhere = false, open?: () => Promise<void>) {
   const choice = lastChoice();
   if (choice === "arrived" || choice === "left") decide("back");
-  await travel(at, y, isOpening);
+  if (isElsewhere) await visit(at, { path, y, isOpening, ...(open && { open }) });
+  else await travel(at, y, isOpening);
 }
 
 // Each trip is a step in the history of the browser: its own "Back" button returns where the visitor was, as the link does.
 export function useTrips() {
   const router = useRouter();
   return {
-    go: (place: string, from: Origin) => goTo(place, from, () => router.navigate({ to: ".", search: true, state: (state) => ({ ...state, guideFrom: from }), resetScroll: false, viewTransition: false })),
+    go: (place: string, { at, y }: Origin) => goTo(place, { at, y, path: router.history.location.pathname }, router),
     back: (from: Origin, onDepart: () => void) => {
-      const mark = router.history.location.state.guideFrom;
-      if (mark?.at === from.at && mark.y === from.y) return router.history.back();
-      void goBack(from);
+      const { pathname, state: { guideFrom: mark } } = router.history.location;
+      if (mark?.at === from.at && mark.y === from.y && mark.path === from.path) return router.history.back();
+      const path = from.path ?? homePath;
+      void goBack(from, true, path !== pathname, () => openPage(router, path));
       onDepart();
     },
   };
@@ -151,10 +200,10 @@ export function useTripHistory() {
       const left = current;
       current = location;
       const from = left.state.guideFrom;
-      if (action.type !== "BACK" || !from || left.pathname !== location.pathname) return;
+      if (action.type !== "BACK" || !from || (from.path ?? homePath) !== location.pathname) return;
       const wasTalking = [...talks].map((leave) => leave()).includes(true);
-      isReturning = true;
-      void goBack(from, wasTalking).finally(() => { isReturning = false; });
+      isPlacing = true;
+      void goBack(from, wasTalking, left.pathname !== location.pathname).finally(() => { isPlacing = false; });
     });
   }, [router]);
 }

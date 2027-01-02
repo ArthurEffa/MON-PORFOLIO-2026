@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 // the language; -1 is a question the site does not answer.
 // "to" is where the guide offers to go, "choice" what came of it, and "from" the place to come back to.
 export type Choice = "stayed" | "closed" | "left" | "arrived" | "back";
-export type Origin = { at: string; y: number };
+export type Origin = { at: string; y: number; path?: string };
 export type Ask = { about: string; topic: number; typed?: string; to?: string; choice?: Choice; from?: Origin };
 
 const key = "guide-talk";
@@ -15,7 +15,7 @@ const listeners = new Set<() => void>();
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 const isText = (value: unknown) => value === undefined || typeof value === "string";
-const isOrigin = (value: unknown) => value === undefined || (isRecord(value) && typeof value["at"] === "string" && typeof value["y"] === "number");
+const isOrigin = (value: unknown) => value === undefined || (isRecord(value) && typeof value["at"] === "string" && typeof value["y"] === "number" && isText(value["path"]));
 const isAsk = (value: unknown): value is Ask => isRecord(value) && typeof value["about"] === "string" && typeof value["topic"] === "number" && isText(value["typed"]) && isText(value["to"]) && isText(value["choice"]) && isOrigin(value["from"]);
 
 function read(): readonly Ask[] {

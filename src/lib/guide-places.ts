@@ -1,10 +1,11 @@
 import { c, type Copy } from "./copy";
-import { guideOf, owner } from "./guide-answers";
+import { guideOf, guides, owner } from "./guide-answers";
 
-// Where the guide can take the visitor on the home page: a closed list. The sections carry their name in data-stop, the
-// projects in data-project.
+// Where the guide can take the visitor: a closed list. On the home page, the sections carry their name in data-stop and the
+// projects in data-project. "page/…" is the page of a project.
 type Place = { to: Copy; here: Copy };
 const section = (fr: string, en: string): Place => ({ to: c(`à la section ${fr}`, `to the ${en} section`), here: c(`la section ${fr}`, `the ${en} section`) });
+const page = (name: string, of = `de ${name}`): Place => ({ to: c(`à la page ${of}`, `to the ${name} page`), here: c(`la page ${of}`, `the ${name} page`) });
 const project = (name: string): Place => ({ to: c(`à ${name}`, `to ${name}`), here: c(name, name) });
 
 export const places: Partial<Record<string, Place>> = {
@@ -18,7 +19,19 @@ export const places: Partial<Record<string, Place>> = {
   "safewings-gestock": project("Safewings Gestock"),
   "droo-vtc": project("Droo Mobility"),
   "sentinelle-uptime": project("Sentinelle Uptime"),
+  "page/minerva-hq": page("Minerva HQ"),
+  "page/safewings-gestock": page("Safewings Gestock"),
+  "page/droo-vtc": page("Droo Mobility"),
+  "page/sentinelle-uptime": page("Sentinelle Uptime"),
+  "page/agents-business-plans": page("Agents IA pour le consulting", "du projet Agents IA pour le consulting"),
+  "page/seavantis": page("SEAVANTIS"),
+  "page/parlym-stocks": page("Stocks de matériel & gasoil", "du projet Stocks de matériel & gasoil"),
+  "page/ova-recettes": page("Collecte & ventilation des recettes", "du projet Collecte & ventilation des recettes"),
+  "page/pakazure": page("Digital Twin Assistant", "du projet Digital Twin Assistant"),
 };
+
+// The project whose page this is.
+export const pageOf = (place: string) => (place.startsWith("page/") ? place.slice(5) : undefined);
 
 export const findPlace = (place: string) => document.querySelector<HTMLElement>(`[data-stop="${place}"], [data-project="${place}"]`);
 
@@ -27,19 +40,35 @@ export function isInSight({ top, bottom }: { top: number; bottom: number }, isPr
   if (isProject) return Math.min(bottom, height) - Math.max(top, header) >= (bottom - top) * 0.8;
   return top >= header && bottom <= header + (height - header) * 0.6;
 }
-// On the page, but not in front of the visitor.
-export function isAway(place: string) {
+// In front of the visitor, further on the page, or not on this page.
+export type Sight = "here" | "away" | "missing";
+export function see(place: string): Sight {
   const element = findPlace(place);
+  if (!element) return "missing";
   const header = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-  return element !== null && !isInSight(element.getBoundingClientRect(), element.dataset["project"] !== undefined, header, window.innerHeight);
+  return isInSight(element.getBoundingClientRect(), element.dataset["project"] !== undefined, header, window.innerHeight) ? "here" : "away";
 }
 
-// Where an answer leads, or nowhere: unknown place, missing from the page, or the visitor is already there.
-export function destinationOf(about: string, topic: number, at: string | undefined, canGo: (place: string) => boolean): string | undefined {
+// What the visitor is looking at: the project whose page is open, what shows on it, and what the site has.
+export type Look = { page: string | undefined; see: (place: string) => Sight; isPublished: (place: string) => boolean };
+
+// Where an answer leads, or nowhere: unknown place, not published, or the visitor is already there.
+export function destinationOf(about: string, topic: number, at: string | undefined, look: Look): string | undefined {
   const known = guideOf(about)?.topics[topic];
   const to = known?.to ?? (known && about !== owner ? about : undefined);
-  if (to === undefined || !places[to] || to === at || !canGo(to)) return undefined;
+  if (!known || to === undefined) return undefined;
+  if (guides[to]) {
+    const itsPage = `page/${to}`;
+    if (look.page === to || !look.isPublished(itsPage)) return undefined;
+    const sight = look.see(to);
+    if (sight === "missing") return itsPage;
+    // Already in front of its card: its page, when it says more.
+    if (to === at || sight === "here") return known.isDetailed && about === to ? itsPage : undefined;
+    return to;
+  }
+  if (!places[to] || to === at || !look.isPublished(to)) return undefined;
   // A project is already among the projects.
   if (to === "projects" && at !== undefined && guideOf(at)) return undefined;
-  return to;
+  const sight = look.see(to);
+  return sight === "away" || (sight === "missing" && look.page !== undefined) ? to : undefined;
 }

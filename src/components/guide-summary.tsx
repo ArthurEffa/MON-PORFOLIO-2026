@@ -3,6 +3,7 @@ import { CopyButton } from "@/components/copy-button";
 import { useLang } from "@/components/portfolio-hooks";
 import { guides } from "@/lib/guide-answers";
 import { useAsks } from "@/lib/guide-memory";
+import { pageOf } from "@/lib/guide-places";
 import type { PortfolioContent } from "@/lib/portfolio-content";
 
 type Kind = "summary" | "message";
@@ -15,7 +16,7 @@ export function GuideSummary({ content }: { content: PortfolioContent }) {
   const [edited, setEdited] = useState<Partial<Record<Kind, string>>>({});
   const { profile, projects } = content;
   // The projects the conversation was about, and those it led to.
-  const seen = new Set(asks.flatMap(({ about, to, choice }) => (to && (choice === "arrived" || choice === "back") ? [about, to] : [about])));
+  const seen = new Set(asks.flatMap(({ about, to, choice }) => (to && (choice === "arrived" || choice === "back") ? [about, pageOf(to) ?? to] : [about])));
   const viewed = [...seen].flatMap((id) => projects.find((project) => project.id === id && guides[id]) ?? []);
   if (viewed.length === 0) return null;
 

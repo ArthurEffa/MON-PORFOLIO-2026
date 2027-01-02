@@ -23,6 +23,8 @@ let guide: Guide | undefined;
 export const landOn = (slot: HTMLElement) => guide?.land(slot);
 export const leaveSlot = (slot: HTMLElement) => guide?.leave(slot);
 
+const isAfter = (element: HTMLElement) => element.dataset["side"] === "end";
+
 // Where an element is laid out in the page, whatever is moving it at the moment.
 function placeOf(element: HTMLElement, page: HTMLElement) {
   let [left, top] = [0, 0];
@@ -59,7 +61,7 @@ export function startGuide({ page, star, sky, onMove, onRest }: { page: HTMLElem
 
   const measure = () => {
     bands = [...page.querySelectorAll<HTMLElement>(nightBands)].map((band) => { const { top, height } = placeOf(band, page); return { top, bottom: top + height }; });
-    captures = [...page.querySelectorAll<HTMLElement>(".shot-stage, .home-hero img")].map((capture) => placeOf(capture, page));
+    captures = [...page.querySelectorAll<HTMLElement>(".shot-stage, .home-hero img, .case-cover")].map((capture) => placeOf(capture, page));
   };
   // What is under the star: a capture may be light or dark, and asks for a blue that shows on both.
   const groundAt = ({ x, y }: Point) =>
@@ -77,11 +79,13 @@ export function startGuide({ page, star, sky, onMove, onRest }: { page: HTMLElem
     const words = document.createRange();
     words.selectNodeContents(element);
     const lines = [...words.getClientRects()];
-    const line = isWide ? lines[0] : lines.at(-1);
+    // After the name of a project too, where the room is free.
+    const isBefore = isWide && !isAfter(element);
+    const line = isBefore ? lines[0] : lines.at(-1);
     const shown = element.getBoundingClientRect();
     const { left, top } = placeOf(element, page);
     if (!line) return { x: left, y: top };
-    if (isWide) return { x: left - 30, y: top + (line.top + line.bottom) / 2 - shown.top + 2 };
+    if (isBefore) return { x: left - 30, y: top + (line.top + line.bottom) / 2 - shown.top + 2 };
     return { x: Math.min(left + line.right - shown.left + 30, page.clientWidth - 22), y: top + (line.top + line.bottom) / 2 - shown.top + 2 };
   };
 
@@ -214,13 +218,16 @@ export function startGuide({ page, star, sky, onMove, onRest }: { page: HTMLElem
       : previous && !isFar ? bow(pointOf(previous), to)
       : bow({ x: to.x, y: to.y + (isUp ? 520 : -420) }, to);
     current = index;
+    star.dataset["side"] = next.element.dataset["side"] ?? "start";
     fly(line, to);
   };
 
   const wanted = () => {
     const top = pageTop();
     const height = window.innerHeight;
-    if (isWide && window.scrollY < 60 && stops[0]?.slot) return 0;
+    // At the top, it stays in the opening, or beside the name of the project even if the first titles already show.
+    const first = stops[0];
+    if (window.scrollY < 60 && first && (isWide && first.slot || isAfter(first.element))) return 0;
     const seen = stops.map((stop) => (pointOf(stop).y + top));
     // The field of the opening is at the bottom of its screen: it counts as soon as it is whole.
     const isSeen = (y: number | undefined, index = current) => y !== undefined && y > headerHeight + 24 && y < (index !== undefined && stops[index]?.slot ? height - 24 : height * 0.8);
@@ -299,6 +306,11 @@ export function startGuide({ page, star, sky, onMove, onRest }: { page: HTMLElem
   const observer = new ResizeObserver(() => {
     measure();
     const stop = current === undefined ? undefined : stops[current];
+    if (flight && stop && !slot) {
+      // The title moved while the star was on its way: it changes course.
+      const [to, end] = [pointOf(stop), pointAt(flight.line, flight.length)];
+      if (Math.hypot(to.x - end.x, to.y - end.y) > 2) fly(direct(point, to), to, { longest: 700 });
+    }
     if (flight || isParked || isEntering || (slot && slot !== stop?.slot)) return;
     if (stop) place(pointOf(stop));
   });

@@ -1,19 +1,23 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { findAnswer, guides, owner, ownerGuide } from "@/lib/guide-answers";
 import { decide, dropOffer, isWaiting, rememberAsk, type Ask } from "@/lib/guide-memory";
-import { destinationOf, isInSight, places } from "@/lib/guide-places";
+import { nextAsks } from "@/lib/guide-next";
+import { destinationOf, isInSight, places, type Look } from "@/lib/guide-places";
 
-const everywhere = () => true;
-const leadsTo = (at: string, question: string, isOnPage: (place: string) => boolean = everywhere) => {
+
+const home: Look = { page: undefined, see: (place) => (place.startsWith("page/") || ["seavantis", "pakazure"].includes(place) ? "missing" : "away"), isPublished: () => true };
+const onPage = (page: string): Look => ({ ...home, page, see: (place) => (place === "contact" ? "away" : "missing") });
+const isOnSite = (project: string) => project !== "seavantis";
+const leadsTo = (at: string, question: string, look = home) => {
   const { about, topic } = findAnswer(at in guides ? at : owner, question);
-  return destinationOf(about, topic, at, isOnPage);
+  return destinationOf(about, topic, at, look);
 };
 const saved = (): Ask[] => JSON.parse(sessionStorage.getItem("guide-talk") ?? "[]");
 
 describe("where the guide offers to go", () => {
   it("only knows places of the list", () => {
     for (const { to } of ownerGuide.topics) if (to) expect(places[to]).toBeDefined();
-    for (const id of Object.keys(guides)) expect(places[id]).toBeDefined();
+    for (const id of Object.keys(guides)) expect(places[`page/${id}`]).toBeDefined();
     for (const place of Object.values(places)) for (const text of [place?.to, place?.here]) expect(`${text?.fr}${text?.en}`).not.toMatch(/—|Douala|undefined/);
   });
   it("leads from a question to its place", () => {
@@ -25,10 +29,27 @@ describe("where the guide offers to go", () => {
   });
   it("offers nothing when already there, unknown or missing from the page", () => {
     expect(leadsTo("contact", "Comment le joindre ?")).toBeUndefined();
-    expect(leadsTo("minerva-hq", "Son rôle ?")).toBeUndefined();
+    expect(leadsTo("minerva-hq", "À quoi ça sert ?")).toBeUndefined();
     expect(leadsTo("minerva-hq", "Ses projets ?")).toBeUndefined();
     expect(leadsTo("hero", "Quelle heure est-il ?")).toBeUndefined();
-    expect(leadsTo("hero", "C’est quoi Minerva ?", () => false)).toBeUndefined();
+    expect(leadsTo("hero", "C’est quoi Minerva ?", { ...home, isPublished: () => false })).toBeUndefined();
+    expect(leadsTo("hero", "Il forme qui ?", { ...home, see: () => "missing" })).toBeUndefined();
+  });
+  it("leads to the page of a project", () => {
+    expect(leadsTo("minerva-hq", "Son rôle ?")).toBe("page/minerva-hq");
+    expect(leadsTo("hero", "C’est quoi SEAVANTIS ?")).toBe("page/seavantis");
+    expect(leadsTo("page/droo-vtc", "C’est quoi Minerva ?", onPage("droo-vtc"))).toBe("page/minerva-hq");
+    expect(leadsTo("page/droo-vtc", "Et Droo, son rôle ?", onPage("droo-vtc"))).toBeUndefined();
+  });
+  it("no longer talks about a project that left the site", () => {
+    expect(findAnswer(owner, "C’est quoi SEAVANTIS ?", isOnSite)).toEqual({ about: owner, topic: -1 });
+    expect(findAnswer(owner, "C’est quoi Droo ?", isOnSite).about).toBe("droo-vtc");
+    expect(nextAsks([{ about: "seavantis", topic: 0 }], "hero", isOnSite).every(({ about }) => about === owner)).toBe(true);
+  });
+  it("leads from a page back to the sections of the home page", () => {
+    expect(leadsTo("page/droo-vtc", "Il forme qui ?", onPage("droo-vtc"))).toBe("training");
+    for (const id of Object.keys(guides)) expect(leadsTo(id, "Who does he train?", onPage(id))).toBe("training");
+    expect(leadsTo("actions", "Comment le joindre ?", onPage("droo-vtc"))).toBe("contact");
   });
   it("knows what the visitor already sees", () => {
     // Header of 80, screen of 800: a project beside this one, the next row, then a title near the top, at the bottom and passed.
