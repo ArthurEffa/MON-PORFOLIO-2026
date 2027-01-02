@@ -70,6 +70,8 @@
 .site .guide-field input:read-only + button { opacity: 0.5; cursor: default; }
 /* Under the field: that an AI answers, then how many questions are left. */
 .site .guide-left { margin: 0; padding: 8px 6px 0; color: var(--muted-foreground); font-size: 14px; line-height: 18px; }
+/* Before it is seen, an offer cannot be pressed. */
+@keyframes guide-wait { from { visibility: hidden; } }
 @keyframes guide-think { 50% { transform: rotate(45deg) scale(0.7); } to { transform: rotate(90deg); } }
 @keyframes guide-shimmer { to { background-position: 0 0; } }
 @keyframes guide-word { from { color: var(--primary); opacity: 0; } 50% { color: var(--primary); opacity: 1; } }
@@ -108,7 +110,7 @@
 /* The offer to go somewhere: one full button, the other one quiet. The field waits for the choice. */
 .site .guide-thread {
   & .guide-said { margin-top: 12px; }
-  & .guide-offer { margin-top: 6px; animation: appear 0.35s ease backwards; & > div { display: flex; align-items: center; gap: 6px; margin-top: 10px; } }
+  & .guide-offer { margin-top: 6px; animation: appear 0.35s ease backwards, guide-wait 0.35s backwards; & > div { display: flex; align-items: center; gap: 6px; margin-top: 10px; } }
   & .guide-over { margin-top: 12px; animation: appear 0.35s ease backwards; &:first-of-type { margin-top: 0; } }
   & .guide-acts { display: flex; align-items: center; gap: 6px; margin-top: 10px; animation: appear 0.35s ease backwards; }
   & .guide-offer button, & .guide-acts > * {

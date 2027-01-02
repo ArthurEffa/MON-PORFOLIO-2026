@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type Ref } from "react";
 import { ArrowUp, RotateCcw, X } from "lucide-react";
-import { GuideAnswer, writingTime } from "@/components/guide-answer";
+import { GuideAnswer, useWriting, writingTime } from "@/components/guide-answer";
 import { GuideChoice, GuideInvite } from "@/components/guide-choice";
 import { SectionLink } from "@/components/section-link";
 import { useLang } from "@/components/portfolio-hooks";
@@ -76,6 +76,8 @@ export function GuidePanel({ id, name, guide, subject, at, about, place, isOpen,
   const choice = last?.choice;
   // The AI may still be looking when the card is opened again, here or on another page.
   const isThinking = live === "thinking" || isPending(last);
+  // After a choice the answer is already there: only what follows it is new.
+  const isWriting = useWriting(last, live === "fresh" && choice === undefined && last?.invite !== "declined");
   const questionsLeft = useLeft();
   const closing = questionsLeft?.closing;
   // The ten questions are used: nothing more can be asked, and writing to him remains. When only the AI has reached its
@@ -241,7 +243,7 @@ export function GuidePanel({ id, name, guide, subject, at, about, place, isOpen,
         </div>}
         <form className="guide-field" onSubmit={send}>
           <span><GuideStar /></span>
-          <input name="question" type="text" maxLength={200} autoComplete="off" enterKeyHint="send" readOnly={isChoosing || closing !== undefined} placeholder={closing ? (closing === "month" ? (isFrench ? "De retour le mois prochain" : "Back next month") : (isFrench ? "De retour demain" : "Back tomorrow")) : isChoosing && !isThinking ? (isFrench ? "Choisissez une réponse ci-dessus" : "Choose an answer above") : isTalking ? (isFrench ? "Continuer la discussion" : "Continue the conversation") : (about ?? (isFrench ? "Posez votre question" : "Ask your question"))} aria-label={isFrench ? `Votre question sur ${name}` : `Your question about ${name}`} />
+          <input name="question" type="text" maxLength={200} autoComplete="off" enterKeyHint="send" readOnly={isChoosing || closing !== undefined} placeholder={isTalking && (isThinking || isWriting) ? (isFrench ? "Continuer la discussion" : "Continue the conversation") : closing ? (closing === "month" ? (isFrench ? "De retour le mois prochain" : "Back next month") : (isFrench ? "De retour demain" : "Back tomorrow")) : isChoosing ? (isFrench ? "Choisissez une réponse ci-dessus" : "Choose an answer above") : isTalking ? (isFrench ? "Continuer la discussion" : "Continue the conversation") : (about ?? (isFrench ? "Posez votre question" : "Ask your question"))} aria-label={isFrench ? `Votre question sur ${name}` : `Your question about ${name}`} />
           <button type="submit" disabled={isChoosing || isThinking || closing !== undefined} aria-label={isFrench ? "Envoyer la question" : "Send the question"}><ArrowUp size={18} aria-hidden="true" /></button>
         </form>
         <p className="guide-left" aria-live="polite">{note}</p>

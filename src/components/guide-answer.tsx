@@ -1,14 +1,28 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLang } from "@/components/portfolio-hooks";
 import type { Ask } from "@/lib/guide-memory";
 import { said } from "@/lib/guide-said";
 
-// Between two words.
+// Between two words, then the breath before what follows the answer.
 const wordTime = 55;
+const breath = 400;
 const wordsOf = (text: string) => (text ? text.split(" ") : []);
 
 // What follows an answer comes once it is written.
-export const writingTime = (ask: Ask | undefined, l: "fr" | "en") => (ask ? wordsOf(said.answer(ask, l)).length * wordTime + 150 : 0);
+export const writingTime = (ask: Ask | undefined, l: "fr" | "en") => (ask ? wordsOf(said.answer(ask, l)).length * wordTime + breath : 0);
+
+// Whether the answer is still being written: until then, nothing around it speaks of what comes after it.
+export function useWriting(ask: Ask | undefined, isFresh: boolean) {
+  const l = useLang();
+  const [written, setWritten] = useState<Ask>();
+  useEffect(() => {
+    if (!isFresh || !ask) return;
+    const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = setTimeout(() => setWritten(ask), isStill ? 0 : writingTime(ask, l));
+    return () => clearTimeout(timer);
+  }, [ask, isFresh, l]);
+  return isFresh && ask !== undefined && written !== ask;
+}
 
 function Words({ text, from }: { text: string; from: number }) {
   return wordsOf(text).map((word, place) => <span key={place} style={{ animationDelay: `${(from + place) * wordTime}ms` }}>{word} </span>);
