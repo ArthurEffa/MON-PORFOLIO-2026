@@ -43,14 +43,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Ingénieur logiciel : agents IA intégrés aux logiciels de gestion, applications métier et pilotage de projets IT.",
+          "Ingénieur logiciel : applications métier avec des agents IA intégrés, pilotage de projets IT et formation à l’IA.",
       },
       { name: "author", content: "Arthur Junior EFFA Mekinda" },
       { property: "og:title", content: "Arthur EFFA | Ingénieur logiciel, IA et projets IT" },
       {
         property: "og:description",
         content:
-          "Ingénieur logiciel : agents IA intégrés aux logiciels de gestion, applications métier et pilotage de projets IT.",
+          "Ingénieur logiciel : applications métier avec des agents IA intégrés, pilotage de projets IT et formation à l’IA.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

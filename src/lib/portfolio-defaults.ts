@@ -16,8 +16,8 @@ export const defaultProfile: ProfileContent = {
     "fr": "Ingénieur logiciel"
   },
   "intro": {
-    "en": "I build AI into business management software.",
-    "fr": "J’intègre l’IA dans les logiciels de gestion des entreprises."
+    "en": "I build business applications with built-in AI agents.",
+    "fr": "Je développe des applications métier avec des agents IA intégrés."
   },
   "proof": {
     "en": "AI agents built into financial management and insurance SaaS · ≈ 350 people trained in generative AI.",
@@ -190,8 +190,8 @@ export const defaultSettings: SiteSettings = {
     "Arthur EFFA | Software engineering, AI and IT projects",
   ),
   seoDescription: c(
-    "Ingénieur logiciel : agents IA intégrés aux logiciels de gestion, applications métier et pilotage de projets IT.",
-    "Software engineer: AI agents built into management software, business applications and IT project leadership.",
+    "Ingénieur logiciel : applications métier avec des agents IA intégrés, pilotage de projets IT et formation à l’IA.",
+    "Software engineer: business applications with built-in AI agents, IT project leadership and AI training.",
   ),
   sections: {
     projects: true,

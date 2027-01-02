@@ -22,6 +22,7 @@ const content: PortfolioContent = {
 };
 const trainingIds = (settings: PortfolioContent["settings"]) =>
   completeContent({ ...content, settings }).training.map((item) => item.id);
+const shownTitle = (fr: string) => completeContent({ ...content, profile: { ...defaultProfile, intro: { fr, en: "Title" } } }).profile.intro.fr;
 const project = (id: string) => projects.find((item) => item.id === id);
 const publicTexts = [
   ...projects.flatMap((p) => [p.name, p.org, p.subtitle, p.role, p.context, p.result, ...p.actions]),
@@ -38,6 +39,10 @@ const publicTexts = [
 ].flatMap((text) => (typeof text === "string" ? [text] : [text.fr, text.en]));
 
 describe("Portfolio content rules", () => {
+  it("shows the current title over the one stored before, and keeps a title written in the administration", () => {
+    expect(shownTitle("J’intègre l’IA dans les logiciels de gestion des entreprises.")).toBe(defaultProfile.intro.fr);
+    expect(shownTitle("Mon titre")).toBe("Mon titre");
+  });
   it("shows four featured projects first, in the requested order", () => {
     expect(projects.filter(isFeatured).map((p) => p.id)).toEqual([
       "minerva-hq",

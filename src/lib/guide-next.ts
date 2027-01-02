@@ -7,7 +7,7 @@ import { aboutOf, isSaidBy, pageOf } from "./guide-places";
 export type Next = { about: string; topic: number; written?: string };
 
 // What is offered about the owner, in this order, once the questions of the section are asked.
-export const leads = ["Ses projets ?", "Ses points forts ?", "Son poste ?", "Il forme qui ?", "Le contacter ?"] as const;
+export const leads = ["Ses projets ?", "Ses atouts ?", "Son poste ?", "Il forme qui ?", "Le contacter ?"] as const;
 
 // The questions of the site that can follow an answer: about what was just talked about, never one that was already asked.
 function preparedAsks(asks: readonly Ask[], at: string | undefined, isOnSite: (project: string) => boolean): Next[] {

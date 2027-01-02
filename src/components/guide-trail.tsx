@@ -88,7 +88,7 @@ export function HeroGuide() {
   } });
   return (
     <div ref={area} className="hero-guide" data-stop="hero">
-      <GuidePanel id="hero" name="Arthur EFFA" guide={ownerGuide} subject={owner} at="hero" isOpen about={l === "fr" ? "Posez une question sur Arthur" : "Ask a question about Arthur"} purpose={l === "fr" ? "Assistant IA : projets, parcours, contact" : "AI assistant: projects, background, contact"} onLeave={leave} onDepart={() => onMinimize(true)} {...talk} />
+      <GuidePanel id="hero" name="Arthur EFFA" guide={ownerGuide} subject={owner} at="hero" isOpen about={l === "fr" ? "Posez une question sur Arthur" : "Ask a question about Arthur"} onLeave={leave} onDepart={() => onMinimize(true)} {...talk} />
     </div>
   );
 }

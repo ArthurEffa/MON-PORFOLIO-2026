@@ -1,6 +1,7 @@
 import { c, type Copy } from "./copy";
 import { isFeatured } from "./portfolio";
 import { kribiPhoto } from "./portfolio-career";
+import { defaultProfile, defaultSettings } from "./portfolio-defaults";
 import type { PortfolioContent, ProfileContent, Project, TimelineItem, TrainingItem } from "./portfolio-content";
 
 // Starting values of the fields added after the content was stored. The first save in the administration
@@ -66,14 +67,23 @@ const completeTraining = (item: TrainingItem): TrainingItem => ({
   ...(item.id === kribiTraining.id && !item.photos ? { photos: [kribiPhoto] } : {}),
 });
 
-const sentence = (text: string) => (text ? ` ${text.replace(/\.?$/, ".")}` : "");
-function completeProfile(profile: ProfileContent): ProfileContent {
-  const proof = profile.proof ? firstParts(profile.proof) : c("", "");
-  return {
-    ...profile,
-    heroText: profile.heroText ?? c(`${profile.name}, ingénieur logiciel.${sentence(proof.fr)}`, `${profile.name}, software engineer.${sentence(proof.en)}`),
-  };
-}
+// Texts the owner has replaced since they were stored. A text changed in the administration is left as it is.
+const replaced = new Map<string, Copy>([
+  ["J’intègre l’IA dans les logiciels de gestion des entreprises.", defaultProfile.intro],
+  ["Ingénieur logiciel : agents IA intégrés aux logiciels de gestion, applications métier et pilotage de projets IT.", defaultSettings.seoDescription],
+]);
+const current = (text: Copy) => replaced.get(text.fr) ?? text;
+
+const heroText = c(
+  "Arthur EFFA, ingénieur logiciel spécialisé en IA. J’automatise les tâches répétitives, je pilote des projets IT et je forme les équipes à l’IA.",
+  "Arthur EFFA, software engineer specialising in AI. I automate repetitive tasks, lead IT projects and train teams in AI.",
+);
+
+const completeProfile = (profile: ProfileContent): ProfileContent => ({
+  ...profile,
+  intro: current(profile.intro),
+  heroText: profile.heroText ?? heroText,
+});
 
 export function completeContent(content: PortfolioContent): PortfolioContent {
   const kribiMissing = !content.settings.trainingStored && !content.training.some((item) => item.id === kribiTraining.id);
@@ -81,6 +91,7 @@ export function completeContent(content: PortfolioContent): PortfolioContent {
   return {
     ...content,
     profile: completeProfile(content.profile),
+    settings: { ...content.settings, seoDescription: current(content.settings.seoDescription) },
     projects: content.projects.map(completeProject),
     timeline: content.timeline.map(completeJob),
     training: training.map(completeTraining),

@@ -48,8 +48,6 @@ type Props = {
   at: string | undefined;
   // What the field says before the first question.
   about?: string;
-  // What it can help with, in one line.
-  purpose?: string;
   // The section it is opened in: its own questions come first.
   place?: string | undefined;
   isOpen: boolean;
@@ -66,7 +64,7 @@ type Props = {
 
 // The prepared questions in small, a wide field under them. The first question turns it into a conversation, which can be
 // closed and taken up again.
-export function GuidePanel({ id, name, guide, subject, at, about, purpose, place, isOpen, asks, isMinimized, live, onAsk, onMinimize, onLeave, onDepart, bandRef }: Props) {
+export function GuidePanel({ id, name, guide, subject, at, about, place, isOpen, asks, isMinimized, live, onAsk, onMinimize, onLeave, onDepart, bandRef }: Props) {
   const l = useLang();
   const isFrench = l === "fr";
   const band = useRef<HTMLDivElement>(null);
@@ -193,8 +191,9 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
   const left = questionsLeft?.left;
   const note = isDayOver ? (isFrench ? `Vos ${limits.perDay} questions du jour sont posées` : `Your ${limits.perDay} questions for today are asked`)
     : closing ? (isFrench ? "Les questions ci-dessus restent ouvertes" : "The questions above stay open")
-    : left === undefined && purpose ? (isFrench ? `${limits.perDay} questions par jour` : `${limits.perDay} questions a day`)
     : left === undefined ? (isFrench ? `Assistant IA, ${limits.perDay} questions par jour` : `AI assistant, ${limits.perDay} questions a day`)
+    // Out of a conversation, it still says that an AI answers.
+    : !isTalking ? (isFrench ? `Assistant IA, encore ${left} question${left > 1 ? "s" : ""} aujourd’hui` : `AI assistant, ${left} question${left > 1 ? "s" : ""} left today`)
     : isFrench ? `Encore ${left} question${left > 1 ? "s" : ""} aujourd’hui` : `${left} question${left > 1 ? "s" : ""} left today`;
 
   return (
@@ -202,7 +201,6 @@ export function GuidePanel({ id, name, guide, subject, at, about, purpose, place
       <div ref={band}>
         <button type="button" className="guide-close" aria-label={isTalking ? (isFrench ? "Fermer la discussion" : "Close the conversation") : (isFrench ? "Fermer" : "Close")} onClick={onLeave}><X size={16} aria-hidden="true" /></button>
         {isTalking && <button type="button" className="guide-close guide-restart" aria-label={isFrench ? "Recommencer la discussion" : "Start the conversation again"} onClick={restart}><RotateCcw size={15} aria-hidden="true" /></button>}
-        {purpose && !isTalking && <p className="guide-purpose">{purpose}</p>}
         {isTalking
           ? <div ref={thread} className="guide-thread" data-more={asks.length > 1 || (choice !== undefined && choice !== "closed")} role="log" tabIndex={-1} aria-label="Messages">
             {asks.map((past, index) => {

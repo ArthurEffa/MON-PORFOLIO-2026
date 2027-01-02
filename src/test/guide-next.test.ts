@@ -19,14 +19,14 @@ describe("questions to go on with", () => {
     expect(offered([ask("À quoi ça sert ?", safewings)], "hero")).toEqual(["safewings-gestock: Son rôle ?", "safewings-gestock: Et l’IA ?"]);
   });
   it("starts with the section, and never asks twice", () => {
-    expect(offered([ask("Son poste ?")], "experience")).toEqual(["arthur: Ses points forts ?", "arthur: Ses projets ?"]);
-    expect(offered([ask("Son poste ?"), ask("Ses points forts ?")], "experience")).toEqual(["arthur: Ses projets ?", "arthur: Il forme qui ?"]);
+    expect(offered([ask("Son poste ?")], "experience")).toEqual(["arthur: Ses atouts ?", "arthur: Ses projets ?"]);
+    expect(offered([ask("Son poste ?"), ask("Ses atouts ?")], "experience")).toEqual(["arthur: Ses projets ?", "arthur: Il forme qui ?"]);
   });
   it("does not ask for the projects again once they were listed", () => {
     expect(offered([typed({ status: "answered", text: "Voici :", sheet: "projects" })], "projects")).not.toContain("arthur: Ses projets ?");
   });
   it("speaks of the project it led to", () => {
-    expect(offered([ask("Et l’IA ?", owner, { to: safewings, choice: "arrived" })], safewings)[0]).toMatch(/^safewings-gestock/);
+    expect(offered([ask("Son expérience en IA ?", owner, { to: safewings, choice: "arrived" })], safewings)[0]).toMatch(/^safewings-gestock/);
   });
   it("leads to the owner when the site does not answer", () => {
     for (const status of ["unstated", "opinion", "offTopic"] as const) expect(offered([typed({ status })], "hero")[0]).toBe("arthur: Le contacter ?");

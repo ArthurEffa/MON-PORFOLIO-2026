@@ -54,7 +54,6 @@
   /* Beside the cross, without covering its room. */
   &.guide-restart { right: 44px; &::after { inset: -8px 0 -8px -8px; } }
 }
-.site .guide-purpose { margin-bottom: 4px; color: var(--muted-foreground); font-size: 14px; line-height: 20px; }
 /* After an answer: where to go on from, above the field. */
 .site .guide-next.guide-next.guide-next { margin: 0; padding-bottom: 8px; animation: appear 0.35s ease backwards; }
 

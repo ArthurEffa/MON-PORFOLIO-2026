@@ -45,7 +45,7 @@ function Home() {
       <section className="home-hero">
         <AiWatermark />
         <div className="home-hero-text">
-          <h1>{profile.intro[l].split(" ").map((word, index) => <Fragment key={index}>{index > 0 && " "}<span style={{ animationDelay: `${(index * 0.035).toFixed(3)}s` }}>{word}</span></Fragment>)}</h1>
+          <h1>{profile.intro[l].replaceAll(" IA ", "\u00a0IA ").split(" ").map((word, index) => <Fragment key={index}>{index > 0 && " "}<span style={{ animationDelay: `${(index * 0.035).toFixed(3)}s` }}>{word}</span></Fragment>)}</h1>
           {profile.heroText?.[l] && <p>{profile.heroText[l]}</p>}
           <div className="home-hero-actions">
             {settings.sections.projects && <SectionLink section="projets" className="button">{t("home.button")}<ArrowRight size={18} aria-hidden="true" /></SectionLink>}
