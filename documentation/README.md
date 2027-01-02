@@ -22,6 +22,13 @@ Pour lancer le site, voir le [README principal](../README.md). Ici, on explique 
 | [L'agent qui se déplace](plans/agent-qui-se-deplace.md) | Approuvé, en cours |
 | [Le vrai agent IA](plans/agent-ia.md) | Approuvé, en cours |
 
+## Ce qu'on sait des projets
+Notes de travail, pas affichées sur le site.
+
+| Projet | Fiche |
+|---|---|
+| Minerva HQ | [Ce qu'on sait du produit](projets/minerva-hq.md) |
+
 ## Tenir la documentation à jour
 
 - Une partie en cours de travail reste dans `plans/`. Elle entre dans les fichiers ci-dessus une fois validée par Arthur.

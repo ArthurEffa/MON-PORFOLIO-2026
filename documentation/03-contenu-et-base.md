@@ -42,6 +42,6 @@ Une valeur enregistrée dans l'administration passe toujours avant celle du code
 - **Photos de formation** : des copies aux couleurs adoucies sont dans `public/images/photos` (`photo-source.ts`).
 
 ## Textes réécrits mais pas encore dans la base
-Le site en ligne lit la même base. En attendant la publication, `portfolio-complete.ts` remplace donc les anciens textes à l’affichage : `replaced` pour un texte, `rewritten` pour les lignes « Ce que j’ai fait » d’un projet (une ligne peut en devenir plusieurs). Un texte changé dans le back office n’est jamais remplacé.
+Le site en ligne lit la même base. En attendant la publication, `portfolio-complete.ts` remplace donc les anciens textes à l’affichage : `replaced` pour un texte, `rewritten` pour les lignes « Ce que j’ai fait » d’un projet (une ligne peut en devenir plusieurs). « Le problème » vient de `problems`, tant qu’il n’est pas rempli dans le back office. Un texte changé dans le back office n’est jamais remplacé.
 
 La page d’un projet montre cinq lignes au plus.

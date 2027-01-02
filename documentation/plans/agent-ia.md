@@ -123,8 +123,16 @@ Demande d'Arthur, le 2 janvier 2027. La partie contact est faite avant l'étape 
 - [x] Les questions suggérées s'enchaînent pour mener peu à peu vers un contact avec Arthur.
 - [x] Quand il reste 2 ou 3 questions au visiteur, l'assistant propose de prendre contact. Son message ne parle pas du nombre de questions restantes.
 
+## Étape 7. Le mail écrit par l'IA, après Lovable
+Décision d'Arthur, le 2 janvier 2027. À faire après l'étape 5, car la qualité des messages se juge avec la vraie IA.
+- [ ] Le visiteur clique pour préparer un message. L'IA écrit un brouillon à partir de la discussion. Il le corrige et **l'envoie lui-même**.
+- [ ] Ne rien inventer sur le visiteur : ni son nom, ni son entreprise, ni une offre.
+- [ ] Ne jamais envoyer le message à sa place.
+- [ ] Si l'IA est en panne ou au plafond, garder le message préparé par le code.
+- [ ] Décider si ce brouillon compte dans les 10 questions du jour.
+
 ## Plus tard, pas dans ce plan
-Résumé et e-mail écrits par l'IA, choix du profil du visiteur, sections du site les plus vues.
+Résumé écrit par l'IA, vrai agent qui agit dans plusieurs outils (proposer un rendez-vous selon l'agenda), choix du profil du visiteur, sections du site les plus vues.
 
 ## Fichiers
 **Étapes 1 et 2**
@@ -176,3 +184,4 @@ Un court point après chaque tâche. Aucun commit sans t'avoir montré le messag
 | 2 janvier 2027 | Style d'Arthur ajouté à la consigne : ses règles, et ses réponses validées comme modèles. 62 questions, puis 25 après correction (chiffres, ordre des dates, jargon, texte du poste actuel). Le champ attend la fin de la réponse avant de proposer un choix | Les prochaines réponses à valider |
 | 2 janvier 2027 | Formations corrigées par Arthur : 300 jeunes et environ 50 managers à Garoua en 2026, une équipe sans nombre à BCS en 2025. Le chiffre de l’accueil reste « +300 », et le signe « environ égal » n’est plus utilisé : il est remplacé à la lecture de la base (`withOwnerSpelling`) et dans les réponses de l’IA (`check.ts`). Nos textes remplacent ceux de la base à l’affichage (`replaced`, dans `portfolio-complete.ts`) | « Son expérience en IA ? » et « Ses atouts ? » |
 | 2 janvier 2027 | Textes validés par Arthur : expérience en IA (Safewings et BCS en deux cas), atouts, poste, projets, technique, études, phrase de l’accueil. Fiches Safewings (import par l’IA) et BCS (un assistant IA, Code général des impôts 2025) réécrites. Ses réponses sont rendues mot pour mot, même quand la question est écrite. Un Custom GPT est un « assistant IA », jamais un agent : un agent agit avec des outils | Ces textes sur le site |
+| 2 janvier 2027 | Les anciens textes du site contiennent des erreurs : Arthur les reprend projet par projet. Minerva : contexte et problème écrits. Son IA lit les factures et en prépare, mais l'utilisateur valide toujours : elle ne crée rien seule. Vu dans le compte test (plan Essentiel) : l'IA y répond seulement, et l'application renvoie au plan Intégral (mode Agent) pour préparer une facture. Ce mode n'a pas été essayé. À chaque page réécrite, les réponses préparées du projet sont reprises en même temps | « Ce que j'ai fait » et le résultat de Minerva |

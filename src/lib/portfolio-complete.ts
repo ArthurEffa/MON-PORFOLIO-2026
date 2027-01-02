@@ -1,6 +1,6 @@
 import { c, type Copy } from "./copy";
 import { isFeatured } from "./portfolio";
-import { bcsJob, bcsTeam, currentJob, garoua, kribiPhoto } from "./portfolio-career";
+import { bcsJob, bcsTeam, currentJob, garoua, kribiPhoto, minervaScreens } from "./portfolio-career";
 import { defaultProfile, defaultSettings } from "./portfolio-defaults";
 import type { PortfolioContent, ProfileContent, Project, TimelineItem, TrainingItem } from "./portfolio-content";
 
@@ -16,6 +16,11 @@ const shortLines = new Map<string, Copy>([
   ["enspy-jcia-2025", c("Panéliste aux Journées Camerounaises de l’IA", "Panellist at the Cameroon AI Days")],
   ["bcs-2025", c("Une équipe formée à l’IA générative", "A team trained in generative AI")],
   ["eisam-2026", c("Conférence sur l’IA et les mathématiques, 150 participants", "Talk on AI and mathematics, 150 attendees")],
+]);
+
+// The problem each product solves. It was never stored: the page shows a placeholder where it is missing.
+const problems = new Map<string, Copy>([
+  ["minerva-hq", c("Ces entreprises n’ont pas de service financier. Elles suivent souvent leurs projets dans Excel et découvrent trop tard qu’un projet coûte plus que prévu ou qu’un client n’a pas payé.", "These businesses have no finance department. They often track their projects in Excel and find out too late that a project costs more than planned or that a client has not paid.")],
 ]);
 
 // Work done within a team: the share is named instead of the job title.
@@ -49,10 +54,14 @@ export const kribiTraining: TrainingItem = {
 const firstPart = (text: string) => text.split(" · ")[0] ?? text;
 const firstParts = (text: Copy) => c(firstPart(text.fr), firstPart(text.en));
 
+// Minerva's first screenshot gives way to the new ones. Photos added in the back office are kept.
+const hasOldScreen = ({ id, photo, photos }: Project) => id === "minerva-hq" && !photos && (!photo || photo.url.endsWith("/minerva-hq.webp"));
+
 const completeProject = (project: Project): Project => ({
   ...project,
   name: project.name === "Agents IA pour le consulting" ? "Assistant IA pour le consulting" : project.name,
   context: current(project.context),
+  ...(!project.problem && problems.has(project.id) && { problem: problems.get(project.id) }),
   actions: project.actions.flatMap((action) => rewritten.get(action.fr) ?? [action]),
   short: project.short ?? shortLines.get(project.id) ?? project.subtitle,
   shownRole: project.shownRole ?? contributions.get(project.id) ?? roles.get(project.id) ?? firstParts(project.role),
@@ -60,6 +69,7 @@ const completeProject = (project: Project): Project => ({
   technologies: project.technologies ?? technologies.get(project.id) ?? project.tools,
   home: isFeatured(project),
   noImage: project.noImage ?? withoutImage.has(project.id),
+  ...(hasOldScreen(project) && { photo: minervaScreens[0], photos: minervaScreens }),
 });
 
 const completeJob = (job: TimelineItem): TimelineItem => ({ ...job, desc: current(job.desc), shownRole: job.shownRole ?? firstParts(job.role) });
@@ -78,11 +88,13 @@ const replaced = new Map<string, Copy>([
   ["Pilotage d’une équipe, produits IA, supervision et accompagnement des collaborateurs.", currentJob],
   ["Agents GPT spécialisés et automatisation de la production des business plans.", bcsJob],
   ["300 jeunes formés à l’IA générative pour créer, financer, développer et promouvoir leurs projets.", garoua],
+  ["Développement du workspace IA et de la page de présentation d’un SaaS de gestion financière.", c("Minerva HQ est une application web de gestion financière pour les petites entreprises de services, comme les agences et les cabinets de conseil. Elle suit le budget, les factures et la trésorerie de chaque projet. Une IA répond aux questions sur les chiffres et alerte quand un budget dérape.", "Minerva HQ is a financial management web application for small service businesses, such as agencies and consulting firms. It tracks the budget, invoices and cash flow of each project. An AI answers questions about the figures and sends an alert when a budget drifts.")],
   ["Une plateforme SaaS multi-tenant pour la gestion opérationnelle des courtiers en assurance de la zone CIMA.", c("Une application web pour la gestion opérationnelle des courtiers en assurance automobile de la zone CIMA. Chaque courtier y a son propre espace.", "A web application for the operations of motor insurance brokers in the CIMA region. Each broker has their own space.")],
   ["Environ 50 managers et cadres formés à l’IA générative ; accompagnement des équipes sur plusieurs jours.", bcsTeam],
 ]);
 // The same for the lines of a project, where one line may have become several.
 const rewritten = new Map<string, Copy[]>([
+  ["J’ai participé à l’agent IA qui crée factures et écritures à partir de consignes ou de justificatifs, en calculant HT, TVA et retenues à la source.", [c("J’ai participé, en équipe, à l’IA de Minerva. Elle répond aux questions sur les finances de l’entreprise et lit les factures et les reçus. Elle prépare aussi des dépenses, des factures et des relances, que l’utilisateur vérifie et valide.", "As part of a team, I contributed to Minerva’s AI. It answers questions about the company’s finances and reads invoices and receipts. It also prepares expenses, invoices and reminders, which the user checks and approves.")]],
   ["J’ai intégré un agent conversationnel et un agent assistant qui vérifient les ventes, les créent après validation humaine et aident à l’analyse et au support, le tout testé en bêta interne.", [
     c("J’ai intégré un import assisté par l’IA. L’utilisateur envoie son fichier Excel, l’IA trie les données, propose les catégories manquantes et associe celles qui se ressemblent. Il vérifie, puis il valide.", "I integrated an AI-assisted import. The user sends an Excel file, the AI sorts the data, suggests the missing categories and matches the similar ones. The user checks, then approves."),
     c("J’ai intégré un agent qui vérifie les ventes d’assurance et les crée après validation humaine. Il fournit aussi des analyses et des recommandations.", "I integrated an agent that checks insurance sales and creates them after human approval. It also provides analyses and recommendations."),

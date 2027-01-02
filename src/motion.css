@@ -88,7 +88,7 @@
 [data-state="closed"]:has(+ .menu-panel) { animation-duration: 0.38s; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
 
 /* Page changes: a short crossfade, while the clicked capture grows into the project page. */
-.site .case-cover img { view-transition-name: project-cover; }
+.site .case-cover .photo-track, .site .case-cover > img { view-transition-name: project-cover; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
 ::view-transition-group(project-cover) { animation-duration: 0.7s; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
 

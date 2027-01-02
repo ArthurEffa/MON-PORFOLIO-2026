@@ -10,7 +10,6 @@ import garouaSession from "@/assets/garoua-2026-session.jpg.asset.json";
 import garouaAtelier from "@/assets/garoua-2026-atelier.jpg.asset.json";
 import kribiAccompagnement from "@/assets/kribi-2024-accompagnement.jpg.asset.json";
 import soutenance from "@/assets/soutenance-2026.jpg.asset.json";
-import minerva from "@/assets/minerva-hq.webp.asset.json";
 import droo from "@/assets/droo-mobility.webp.asset.json";
 import safewings from "@/assets/safewings-gestock.webp.asset.json";
 import sentinelle from "@/assets/sentinelle-uptime.webp.asset.json";
@@ -113,11 +112,29 @@ export const soutenancePhoto: PhotoItem = {
   caption: c("Soutenance · Diplôme d’ingénieur", "Graduation defence · Engineering degree"),
 };
 
-export const minervaScreen: PhotoItem = {
-  url: minerva.url, width: 1477, height: 872,
-  alt: c("Minerva HQ : aperçu de la gestion des prévisions de trésorerie", "Minerva HQ: cash flow forecast interface"),
-  caption: c("Minerva HQ · Prévisions de trésorerie", "Minerva HQ · Cash flow forecasts"),
-};
+// The screens of Minerva's public page, with its own example data. The first one is the cover.
+export const minervaScreens: [PhotoItem, ...PhotoItem[]] = [
+  {
+    url: "/images/projets/minerva-budget.webp", width: 2880, height: 1800,
+    alt: c("Minerva HQ : budget d’un projet, avec son coût, son prix de vente et sa marge", "Minerva HQ: budget of a project, with its cost, selling price and margin"),
+    caption: c("Le budget et la marge d’un projet", "The budget and margin of a project"),
+  },
+  {
+    url: "/images/projets/minerva-factures.webp", width: 2880, height: 1800,
+    alt: c("Minerva HQ : liste des factures, avec les montants à encaisser et en retard", "Minerva HQ: list of invoices, with the amounts due and overdue"),
+    caption: c("Les factures à encaisser et en retard", "The invoices due and overdue"),
+  },
+  {
+    url: "/images/projets/minerva-tresorerie.webp", width: 2880, height: 1800,
+    alt: c("Minerva HQ : revenus, dépenses et solde prévus pour le mois suivant", "Minerva HQ: expected income, expenses and balance for the next month"),
+    caption: c("Les prévisions de trésorerie du mois suivant", "The cash flow forecast for the next month"),
+  },
+  {
+    url: "/images/projets/minerva-relance.webp", width: 1784, height: 1116,
+    alt: c("Minerva HQ : relance de facture préparée par l’IA, à vérifier avant l’envoi", "Minerva HQ: invoice reminder prepared by the AI, to check before sending"),
+    caption: c("Une relance préparée par l’IA, à vérifier avant l’envoi", "A reminder prepared by the AI, to check before sending"),
+  },
+];
 export const drooScreen: PhotoItem = {
   url: droo.url, width: 1883, height: 906,
   alt: c("Page d’accueil de Droo Mobility", "Droo Mobility homepage"),

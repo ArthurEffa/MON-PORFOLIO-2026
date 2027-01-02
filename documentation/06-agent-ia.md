@@ -40,7 +40,10 @@ guide-panel ─> guide-ask ─────────> ask.functions (serveur)
 L'IA ne lit pas la base, n'a aucun outil et n'agit sur rien. Elle remplit un formulaire : le type de question, la fiche utilisée, le texte, une liste courte si besoin, une suggestion. Les formes de réponse, les tokens et le coût sont dans [Tokens et consigne](09-tokens-et-consigne.md). **Le code décide du reste** : la destination, les phrases fixes, les limites.
 
 ### Pourquoi pas d'outils ni de recherche
-Tout le contenu tient dans une seule consigne (environ 17 000 caractères avec les règles). Un seul appel est plus rapide, moins cher et plus simple à contrôler que plusieurs. À revoir si le contenu devient dix fois plus grand.
+Tout le contenu tient dans une seule consigne (environ 24 000 caractères avec les règles). Un seul appel est plus rapide, moins cher et plus simple à contrôler que plusieurs. À revoir si le contenu devient dix fois plus grand.
+
+### Assistant ou agent ?
+C'est un **assistant avec des actions guidées**. L'IA écrit la réponse et indique la fiche dont elle vient. Le code trouve la page de cette fiche, propose d'y aller et se déplace après un clic. La réponse et la destination viennent de la même fiche, pour rester en accord. Le risque qui reste : une fiche qui existe, mais qui n'est pas la meilleure. Les questions de test vérifient la fiche choisie.
 
 ## Ce que le contrôle refuse (`check.ts`)
 - un nom ou un nombre absent des faits ;

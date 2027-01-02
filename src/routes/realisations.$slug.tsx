@@ -6,6 +6,7 @@ import { useTexts } from "@/components/portfolio-hooks";
 import { ToComplete } from "@/components/portfolio-media";
 import { PublicError, PublicNotFound } from "@/components/public-state";
 import { portfolioQueryOptions } from "@/lib/portfolio-query";
+import { PhotoCarousel } from "@/components/photo-carousel";
 import { c, langOf, meta, projectCover } from "@/lib/portfolio";
 import { photoSource } from "@/lib/photo-source";
 import { guides } from "@/lib/guide-answers";
@@ -37,7 +38,7 @@ function CaseStudy() {
   const index = projects.findIndex((item) => item.id === p.id);
   const next = projects.length > 1 ? projects[(index + 1) % projects.length] : undefined;
   const cover = projectCover(p);
-  const gallery = p.photos && p.photos.length > 1 ? p.photos.slice(1, 5) : [];
+  const photos = p.photos?.slice(0, 5) ?? [];
   const technologies = projectTechnologies(p);
   return (
     <main id="top" className="guided">
@@ -52,7 +53,7 @@ function CaseStudy() {
           </div>}
           {!cover && !p.noImage && <ToComplete>{l === "fr" ? "une capture ou un schéma de ce projet." : "a screenshot or diagram of this project."}</ToComplete>}
         </header>
-        {cover && <figure className="case-cover"><img src={photoSource(cover)} alt={cover.alt[l]} width={cover.width} height={cover.height} fetchPriority="high" /></figure>}
+        {cover && <figure className="case-cover">{photos.length > 1 ? <PhotoCarousel photos={photos} isCover /> : <img src={photoSource(cover)} alt={cover.alt[l]} width={cover.width} height={cover.height} fetchPriority="high" />}</figure>}
 
         <div className="container case-body" data-cover={Boolean(cover)}>
           <dl>
@@ -68,7 +69,6 @@ function CaseStudy() {
             <section className="case-result" data-reveal="follow"><h2 data-stop="result">{t("case.result")}</h2><p>{p.result[l]}</p></section>
           </div>
         </div>
-        {gallery.length > 0 && <div className="container shots case-gallery">{gallery.map((photo) => <figure key={photo.url} data-reveal="caption"><img src={photoSource(photo)} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" /><figcaption>{photo.caption[l].replaceAll(" · ", ", ")}</figcaption></figure>)}</div>}
       </article>
 
       {next && <nav className="container next-project" aria-labelledby="next-title">

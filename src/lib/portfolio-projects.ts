@@ -1,5 +1,5 @@
 import type { Project } from "./portfolio-content";
-import { kribiPhoto, minervaScreen, drooScreen, safewingsScreen, sentinelleScreen } from "./portfolio-career";
+import { kribiPhoto, minervaScreens, drooScreen, safewingsScreen, sentinelleScreen } from "./portfolio-career";
 
 // Projects in display order: the four featured ones first, then the others.
 export const projects: Project[] = [
@@ -36,8 +36,8 @@ export const projects: Project[] = [
   },
   "actions": [
     {
-      "en": "I contributed to the AI agent that creates invoices and accounting entries from instructions or supporting documents, calculating net amounts, VAT and withholding tax.",
-      "fr": "J’ai participé à l’agent IA qui crée factures et écritures à partir de consignes ou de justificatifs, en calculant HT, TVA et retenues à la source."
+      "en": "As part of a team, I contributed to Minerva’s AI. It answers questions about the company’s finances and reads invoices and receipts. It also prepares expenses, invoices and reminders, which the user checks and approves.",
+      "fr": "J’ai participé, en équipe, à l’IA de Minerva. Elle répond aux questions sur les finances de l’entreprise et lit les factures et les reçus. Elle prépare aussi des dépenses, des factures et des relances, que l’utilisateur vérifie et valide."
     },
     {
       "en": "I coordinated the video tutorials published on YouTube.",
@@ -49,8 +49,8 @@ export const projects: Project[] = [
     }
   ],
   "context": {
-    "en": "Development of the AI workspace and landing page of a financial management SaaS.",
-    "fr": "Développement du workspace IA et de la page de présentation d’un SaaS de gestion financière."
+    "en": "Minerva HQ is a financial management web application for small service businesses, such as agencies and consulting firms. It tracks the budget, invoices and cash flow of each project. An AI answers questions about the figures and sends an alert when a budget drifts.",
+    "fr": "Minerva HQ est une application web de gestion financière pour les petites entreprises de services, comme les agences et les cabinets de conseil. Elle suit le budget, les factures et la trésorerie de chaque projet. Une IA répond aux questions sur les chiffres et alerte quand un budget dérape."
   },
   "liveUrl": "https://hq.minervax.co",
   "featured": true,
@@ -58,7 +58,8 @@ export const projects: Project[] = [
     "en": "AI workspace for a financial management SaaS.",
     "fr": "Workspace IA d’un SaaS de gestion financière."
   },
-  "photo": minervaScreen
+  "photo": minervaScreens[0],
+  "photos": minervaScreens
 },
 {
   "id": "safewings-gestock",

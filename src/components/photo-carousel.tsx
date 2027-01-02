@@ -4,9 +4,9 @@ import { useLang } from "@/components/portfolio-hooks";
 import type { PhotoItem } from "@/lib/portfolio-content";
 import { photoSource } from "@/lib/photo-source";
 
-// Photos of one event that move on by themselves. The line of the current photo fills up; when it is full,
+// Photos of one event or one project that move on by themselves. The line of the current photo fills up; when it is full,
 // the next photo slides in from the side over the current one, which moves away more slowly underneath.
-export function PhotoCarousel({ photos }: { photos: PhotoItem[] }) {
+export function PhotoCarousel({ photos, isCover = false }: { photos: PhotoItem[]; isCover?: boolean }) {
   const l = useLang();
   const track = useRef<HTMLDivElement>(null);
   const [{ current, before, from }, setShown] = useState<{ current: number; before: number | null; from: "left" | "right" }>({ current: 0, before: null, from: "right" });
@@ -53,7 +53,7 @@ export function PhotoCarousel({ photos }: { photos: PhotoItem[] }) {
         onTouchEnd={(event) => { setHeld(false); swipe(event.changedTouches[0]?.clientX ?? 0); }}
         onTouchCancel={() => { setHeld(false); touchStart.current = null; }}
       >
-        {photos.map((photo, index) => <img key={photo.url} data-place={index === current ? (before === null ? "first" : "over") : index === before ? "under" : undefined} aria-hidden={index !== current} src={photoSource(photo)} alt={photo.alt[l]} width={photo.width} height={photo.height} loading="lazy" />)}
+        {photos.map((photo, index) => <img key={photo.url} data-place={index === current ? (before === null ? "first" : "over") : index === before ? "under" : undefined} aria-hidden={index !== current} src={photoSource(photo)} alt={photo.alt[l]} width={photo.width} height={photo.height} loading={isCover && index === 0 ? "eager" : "lazy"} fetchPriority={isCover && index === 0 ? "high" : undefined} />)}
       </div>
       <div className="photo-controls">
         {count > 1 && photos.map((photo, index) => (

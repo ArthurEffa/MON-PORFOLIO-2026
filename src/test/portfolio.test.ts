@@ -21,6 +21,7 @@ const content: PortfolioContent = {
   profile: defaultProfile, settings: defaultSettings, projects, expertise, timeline, training,
   education: defaultEducation, complementary: [], media: [],
 };
+const minervaWith = (more: object) => completeContent({ ...content, projects: projects.filter(({ id }) => id === "minerva-hq").map((item) => ({ ...item, ...more })) }).projects[0];
 const trainingIds = (settings: PortfolioContent["settings"]) =>
   completeContent({ ...content, settings }).training.map((item) => item.id);
 const shownTitle = (fr: string) => completeContent({ ...content, profile: { ...defaultProfile, intro: { fr, en: "Title" } } }).profile.intro.fr;
@@ -170,6 +171,18 @@ describe("Portfolio content rules", () => {
     expect(linesOf("agents-business-plans")[0]).toContain("cite les articles");
     const bcs = JSON.stringify([shown.find((item) => item.id === "agents-business-plans"), timeline.filter((job) => job.projectId === "agents-business-plans"), guides["agents-business-plans"]]).replaceAll("agents-business-plans", "");
     expect(bcs).not.toMatch(/agent/i);
+  });
+  it("explains Minerva and its problem, even when the older context is stored, and keeps what the owner wrote", () => {
+    const older = { fr: "Développement du workspace IA et de la page de présentation d’un SaaS de gestion financière.", en: "-" };
+    expect(minervaWith({ context: older })?.context.fr).toContain("petites entreprises de services");
+    expect(minervaWith({})?.problem?.fr).toContain("Excel");
+    const old = { url: "/a/minerva-hq.webp", width: 1, height: 1, alt: older, caption: older };
+    expect(minervaWith({ photo: old, photos: undefined })?.photos).toHaveLength(4);
+    expect(minervaWith({ photo: { ...old, url: "/api/media/1" }, photos: undefined })?.photo?.url).toBe("/api/media/1");
+    const stored = withOwnerSpelling([{ fr: "J’ai développé un agent qui crée factures et écritures à partir de consignes ou de justificatifs, en calculant HT, TVA et retenues à la source.", en: "-" }]);
+    expect(minervaWith({ actions: stored })?.actions[0]?.fr).toContain("vérifie et valide");
+    expect(JSON.stringify([minervaWith({}), guides["minerva-hq"]])).not.toMatch(/crée (les )?factures|creates invoices/);
+    expect(minervaWith({ problem: { fr: "Mon texte", en: "My text" } })?.problem?.fr).toBe("Mon texte");
   });
   it("adds the Kribi training only until the trainings are stored", () => {
     expect(trainingIds(defaultSettings)).toContain(kribiTraining.id);
